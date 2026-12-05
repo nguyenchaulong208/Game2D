@@ -1,69 +1,126 @@
+import { createWatercolorTexture } from "../watercolor.js";
+import { addButton, addText, COLORS } from "../lib/ui.js";
+import { getActiveCharacter, loadGameSave, persistGameSave } from "../lib/save.js";
+import { getRootName, levelLabel, getLevelCount, gainCultivation } from "../lib/characters.js";
+
 export default class GameScene extends Phaser.Scene {
   constructor() {
     super("GameScene");
   }
 
+  init(data) {
+    this.characterId = data?.characterId ?? null;
+    this.statusMessage = data?.message ?? "";
+  }
+
   create() {
+    createWatercolorTexture(this, "watercolor-bg");
+
+    this.add
+      .image(480, 300, "watercolor-bg")
+      .setDisplaySize(960, 600);
+
+    const save = loadGameSave();
+    const selected = this.characterId
+      ? save.characters.find((character) => character.id === this.characterId)
+      : null;
+    const character = selected ?? getActiveCharacter(save);
+
+    if (!character) {
+      this.scene.start("CharacterSelectScene");
+      return;
+    }
+
+    this.character = character;
+    this.save = save;
+
     this.cameras.main.setBackgroundColor("#f4ead8");
 
-    this.add
-      .text(480, 150, "BÍ CẢNH MVP", {
-        fontFamily: 'Georgia, "Times New Roman", serif',
-        fontSize: "42px",
-        color: "#3d3126",
-        fontStyle: "bold",
-        align: "center",
-      })
-      .setOrigin(0.5);
+    addText(this, 480, 110, "NHÂN VẬT", {
+      fontSize: "38px",
+      fontStyle: "bold",
+    });
 
-    this.add
-      .text(
-        480,
-        225,
-        "Nội dung chi tiết sẽ được thêm sau khi bản chạy thử ổn định.",
-        {
-          fontFamily: "Georgia, serif",
-          fontSize: "20px",
-          color: "#5d4f3f",
-          align: "center",
-          wordWrap: { width: 700 },
-        },
-      )
-      .setOrigin(0.5);
+    addText(this, 480, 180, character.name, {
+      fontSize: "32px",
+    });
 
-    const buttonX = 480;
-    const buttonY = 360;
-    const buttonWidth = 240;
-    const buttonHeight = 60;
+    addText(this, 480, 240, levelLabel(character), {
+      fontSize: "20px",
+      color: COLORS.muted,
+    });
 
-    const button = this.add
-      .rectangle(buttonX, buttonY, buttonWidth, buttonHeight, 0x6f5b46)
-      .setInteractive({ useHandCursor: true });
+    addText(
+      this,
+      480,
+      285,
+      `Linh căn: ${getRootName(character.rootCode)} · Ngộ tính: ${character.talent}`,
+      { fontSize: "18px", color: COLORS.muted },
+    );
 
-    this.add
-      .text(buttonX, buttonY, "Về Chính", {
-        fontFamily: "Georgia, serif",
-        fontSize: "22px",
-        color: "#f7efe2",
-        align: "center",
-      })
-      .setOrigin(0.5);
+    addText(
+      this,
+      480,
+      325,
+      `Tu vi: ${character.cultivation.toLocaleString("vi-VN")}`,
+      { fontSize: "18px", color: COLORS.muted },
+    );
 
-    button.on("pointerdown", () => this.scene.start("MainMenuScene"));
+    this.statusText = addText(this, 480, 470, this.statusMessage, {
+      fontSize: "16px",
+      color: COLORS.ink,
+    });
 
-    this.add
-      .text(
-        480,
-        470,
-        "Đây là điểm khởi đầu cho hệ thống tu vi, bí cảnh và công pháp.",
-        {
-          fontFamily: "Georgia, serif",
-          fontSize: "16px",
-          color: "#6f5f4d",
-          align: "center",
-          wordWrap: { width: 720 },
-        },
-      )
-      .setOrigin(0.5);
+    addButton(
+      this,
+      330,
+      420,
+      240,
+      60,
+      "Tu Trì",
+      () => this.tuTri(),
+      { fontSize: "22px" },
+    );
+
+    addButton(
+      this,
+      630,
+      420,
+      240,
+      60,
+      "Về Chính",
+      () => this.scene.start("MainMenuScene"),
+      { fill: 0x8a7359, hoverFill: 0x6f5b46, textColor: "#3d3126", fontSize: "22px" },
+    );
+
+    addText(
+      this,
+      480,
+      510,
+      "Tu Trì tăng tu vi ngay lập tức (demo hệ thống nhân vật).",
+      { fontSize: "14px", color: COLORS.muted },
+    );
+  }
+
+  tuTri() {
+    const previousLevel = this.character.levelIndex;
+    const updated = gainCultivation(this.character, 100);
+    this.character = updated;
+
+    const index = this.save.characters.findIndex((item) => item.id === updated.id);
+    if (index >= 0) {
+      this.save.characters[index] = updated;
+    }
+
+    persistGameSave(this.save);
+
+    const maxed = updated.levelIndex >= getLevelCount(updated);
+    const message = updated.levelIndex > previousLevel
+      ? `Lên bậc ${updated.levelIndex}/${getLevelCount(updated)}`
+      : maxed
+        ? "Đã đạt bậc cuối"
+        : "Tu vi +100";
+
+    this.scene.restart({ characterId: updated.id, message });
   }
 }

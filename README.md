@@ -1,12 +1,15 @@
 # Game Tiên Hiệp 2D
 
-Webgame 2D phong cách thủy mặc dựa trên Phaser 3. Bản khởi đầu hiện có menu chính và một scene bí cảnh mẫu.
+Webgame 2D phong cách thủy mặc dựa trên Phaser 3 + Vite. Bản hiện có menu, chọn/tạo nhân vật, màn hình nhân vật và tu trì demo.
 
 ## Cấu trúc
 
 - `index.html`: điểm vào trình duyệt.
 - `src/main.js`: cấu hình game Phaser.
 - `src/watercolor.js`: tạo nền thủy mặc bằng canvas.
+- `src/lib/ui.js`: component UI dùng chung.
+- `src/lib/characters.js`: tạo nhân vật, nhãn cảnh giới/linh căn, tăng tu vi.
+- `src/lib/save.js`: lưu/trải lòng save versioned trong `localStorage`.
 - `src/scenes/`: các scene chính.
 
 ## Chạy
@@ -25,6 +28,13 @@ npm run build
 npm run preview
 ```
 
+## Hệ thống nhân vật
+
+- Lưu trong `localStorage` key `game2d.save.v1`.
+- Có thể tạo nhiều nhân vật; mỗi nhân vật có tên, linh căn, cảnh giới/bậc, ngộ tính và tu vi.
+- Nút **Tu Trì** tăng tu vi +100 và tự lên bậc theo ngưỡng của Luyện Khí/Trúc Cơ/Kim Đan.
+- Schema Supabase đã tạo tách riêng: master content, player progress, runtime/save. Frontend hiện lưu local; nối Supabase ở bước sau.
+
 ## Phạm vi
 
-Bản hiện tại chỉ là khung chạy thử. Các hệ thống sau chưa được triển khai: dữ liệu Supabase, API backend, quản lý nhân vật, tu vi, công pháp, bí cảnh, lưu game và cập nhật nội dung online.
+Bản hiện tại là vertical slice menu → chọn/tạo nhân vật → màn hình nhân vật → tu trì. Chưa có combat, crafting, online save và cập nhật nội dung.

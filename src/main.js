@@ -2,6 +2,8 @@ import Phaser from "phaser";
 
 import BootScene from "./scenes/BootScene.js";
 import MainMenuScene from "./scenes/MainMenuScene.js";
+import CharacterSelectScene from "./scenes/CharacterSelectScene.js";
+import CharacterCreateScene from "./scenes/CharacterCreateScene.js";
 import GameScene from "./scenes/GameScene.js";
 
 const config = {
@@ -10,7 +12,13 @@ const config = {
   width: 960,
   height: 600,
   backgroundColor: "#f4ead8",
-  scene: [BootScene, MainMenuScene, GameScene],
+  scene: [
+    BootScene,
+    MainMenuScene,
+    CharacterSelectScene,
+    CharacterCreateScene,
+    GameScene,
+  ],
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
