@@ -17,8 +17,18 @@ export default class GameScene extends Phaser.Scene {
     createWatercolorTexture(this, "watercolor-bg");
 
     this.add
-      .image(480, 300, "watercolor-bg")
+      .image(480, 300, "game-background")
       .setDisplaySize(960, 600);
+
+    this.add
+      .image(480, 300, "watercolor-bg")
+      .setDisplaySize(960, 600)
+      .setAlpha(0.18);
+
+    this.add
+      .sprite(205, 400, "player-sprite", 0)
+      .setScale(1.5)
+      .setAlpha(0.95);
 
     const save = loadGameSave();
     const selected = this.characterId

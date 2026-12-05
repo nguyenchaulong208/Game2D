@@ -10,6 +10,8 @@ Webgame 2D phong cách thủy mặc dựa trên Phaser 3 + Vite. Bản hiện c�
 - `src/lib/ui.js`: component UI dùng chung.
 - `src/lib/characters.js`: tạo nhân vật, nhãn cảnh giới/linh căn, tăng tu vi.
 - `src/lib/save.js`: lưu/trải lòng save versioned trong `localStorage`.
+- `public/assets/fly-to-freedom/`: bộ asset handpainted watercolor từ OpenGameArt.
+- `ASSET-CREDITS.md`: ghi nguồn và giấy phép asset.
 - `src/scenes/`: các scene chính.
 
 ## Chạy
@@ -34,6 +36,13 @@ npm run preview
 - Có thể tạo nhiều nhân vật; mỗi nhân vật có tên, linh căn, cảnh giới/bậc, ngộ tính và tu vi.
 - Nút **Tu Trì** tăng tu vi +100 và tự lên bậc theo ngưỡng của Luyện Khí/Trúc Cơ/Kim Đan.
 - Schema Supabase đã tạo tách riêng: master content, player progress, runtime/save. Frontend hiện lưu local; nối Supabase ở bước sau.
+- `src/lib/supabase.js` đã chuẩn bị client Supabase; cấu hình bằng `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+
+## Assets
+
+- `public/assets/fly-to-freedom/`: pack handpainted watercolor của Chibizilla, CC0.
+- Dùng `background_00.png`, `startscreen.png`, `player1-sprite.png` cho menu/màn hình nhân vật.
+- Chi tiết nguồn và giấy phép: `ASSET-CREDITS.md`.
 
 ## Phạm vi
 
