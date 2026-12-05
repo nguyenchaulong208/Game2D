@@ -10,8 +10,17 @@ export default class MainMenuScene extends Phaser.Scene {
     createWatercolorTexture(this, "watercolor-bg");
 
     this.add
-      .image(480, 300, "watercolor-bg")
+      .image(480, 300, "game-background")
       .setDisplaySize(960, 600);
+
+    this.add
+      .image(480, 300, "watercolor-bg")
+      .setDisplaySize(960, 600)
+      .setAlpha(0.18);
+
+    this.add
+      .image(760, 300, "start-screen")
+      .setDisplaySize(250, 383);
 
     this.add
       .text(480, 160, "TIÊN HIỆP", {
