@@ -1,3 +1,4 @@
+import { mountLobbyHome } from "./lobby-home.js";
 import { mountCharacterProfile } from "./character-profile.js";
 import { mountCharacterForm } from "./character-form.js";
 import { normalizeAncestry, RACES } from "./lib/ancestry.js";
@@ -22,6 +23,8 @@ export function mountLobby() {
 
   function show(view, heading) {
     home.hidden = view !== home;
+    element.classList.toggle("lobby-at-home", view === home);
+    if (view === home) lobbyHome.refresh();
     selection.hidden = view !== selection;
     form.hidden = view !== form;
     profilePanel.hidden = view !== profilePanel;
@@ -97,11 +100,17 @@ export function mountLobby() {
     }
   }
 
-  document.querySelector("#choose-character").addEventListener("click", showCharacters);
-  document.querySelector("#new-character").addEventListener("click", () => {
+  function showCreation() {
     creator.reset();
     show(form, "Tạo nhân vật");
+  }
+
+  const lobbyHome = mountLobbyHome(home, {
+    onContinue: showProfile,
+    onChoose: showCharacters,
+    onCreate: showCreation,
   });
+  document.querySelector("#new-character").addEventListener("click", showCreation);
   document.querySelector("#back-to-lobby").addEventListener("click", () => show(home, "Tiên Đạo"));
   document.querySelector("#cancel-character").addEventListener("click", showCharacters);
   const creator = mountCharacterForm(form, (attributes) => {
