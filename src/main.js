@@ -31,6 +31,12 @@ const config = {
   },
 };
 
-export function startGame() {
-  return new Phaser.Game(config);
+export function startGame(entry) {
+  const portrait = window.matchMedia("(orientation: portrait)").matches;
+  return new Phaser.Game({
+    ...config,
+    width: portrait ? 420 : config.width,
+    height: portrait ? 760 : config.height,
+    callbacks: { preBoot: (game) => game.registry.set("entry", entry) },
+  });
 }

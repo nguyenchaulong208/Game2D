@@ -1,4 +1,5 @@
 import "./login.css";
+import { mountLobby } from "./lobby.js";
 import { supabase } from "./lib/supabase.js";
 
 const login = document.querySelector("#login-screen");
@@ -7,7 +8,7 @@ const submit = document.querySelector("#login-submit");
 const status = document.querySelector("#login-status");
 const password = document.querySelector("#password");
 const toggle = document.querySelector("#toggle-password");
-const container = document.querySelector("#game-container");
+const lobby = mountLobby();
 
 toggle.addEventListener("click", () => {
   const reveal = password.type === "password";
@@ -16,30 +17,9 @@ toggle.addEventListener("click", () => {
   toggle.setAttribute("aria-pressed", String(reveal));
 });
 
-let game;
-let sessionRevision = 0;
-
-async function showSession(session) {
-  const revision = ++sessionRevision;
-  if (!session) {
-    game?.destroy(true);
-    game = undefined;
-    container.hidden = true;
-    login.hidden = false;
-    return;
-  }
-
-  if (game) return;
-  try {
-    const { startGame } = await import("./main.js");
-    if (revision !== sessionRevision) return;
-    container.hidden = false;
-    game = startGame();
-    login.hidden = true;
-  } catch {
-    container.hidden = true;
-    status.textContent = "Không thể tải game. Vui lòng thử lại.";
-  }
+function showSession(session) {
+  login.hidden = Boolean(session);
+  lobby.setUser(session?.user.id);
 }
 
 if (!supabase) {

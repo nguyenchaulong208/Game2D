@@ -18,7 +18,7 @@ export default class WorldMapScene extends Phaser.Scene {
       ?? getActiveCharacter(this.save);
 
     if (!this.character) {
-      this.scene.start("CharacterSelectScene");
+      this.registry.get("entry").onBack();
       return;
     }
 
@@ -32,19 +32,31 @@ export default class WorldMapScene extends Phaser.Scene {
     this.elapsed = 0;
     this.skipFrame = true;
 
-    this.add.image(480, 300, "world-map").setDisplaySize(1067, 600);
-    this.add.rectangle(480, 33, 960, 66, 0x142320, 0.95);
-    this.add.rectangle(480, 510, 960, 180, 0x142320, 0.95);
+    const { width, height } = this.scale.gameSize;
+    const portrait = width < height;
+    const headerHeight = portrait ? 125 : 66;
+    const detailsY = portrait ? 476 : 420;
+    const padding = 18;
+    const contentWidth = width - padding * 2;
 
-    this.profile = this.text(24, 12, "", "17px");
-    this.clock = this.text(24, 38, "", "13px");
-    addButton(this, 860, 33, 154, 38, "Đổi nhân vật", () => {
-      this.scene.start("CharacterSelectScene");
+    const background = this.add.image(width / 2, height / 2, "world-map");
+    background.setScale(Math.max(width / background.width, height / background.height));
+    this.add.rectangle(width / 2, headerHeight / 2, width, headerHeight, 0x142320, 0.95);
+    this.add.rectangle(width / 2, (detailsY + height) / 2, width, height - detailsY, 0x142320, 0.95);
+
+    this.profile = this.text(padding, 10, "", portrait ? "18px" : "17px", portrait ? contentWidth : 725);
+    this.clock = this.text(padding, portrait ? 58 : 38, "", "13px", contentWidth);
+    addButton(this, portrait ? 92 : 860, portrait ? 100 : 33, 148, portrait ? 44 : 38, "Đổi nhân vật", () => {
+      this.registry.get("entry").onBack();
     }, { fontSize: "16px" });
 
+    const markerWidth = portrait ? 92 : 106;
+    const mapHeight = detailsY - headerHeight;
     this.markers = LOCATIONS.map((location) => {
+      const x = Phaser.Math.Clamp(location.x * width / 100, markerWidth / 2 + 4, width - markerWidth / 2 - 4);
+      const y = headerHeight + location.y * mapHeight / 100;
       const marker = addButton(
-        this, location.x * 9.6, 72 + location.y * 4.6, 106, 34, location.short,
+        this, x, y, markerWidth, portrait ? 46 : 34, location.short,
         () => {
           this.location = location;
           this.notice = "";
@@ -55,14 +67,16 @@ export default class WorldMapScene extends Phaser.Scene {
       return { location, marker };
     });
 
-    this.title = this.text(24, 434, "", "22px");
-    this.description = this.text(24, 468, "", "15px", 640);
-    this.requirement = this.text(24, 516, "", "14px");
-    this.status = this.text(24, 552, "", "15px", 900);
-    this.action = addButton(this, 830, 474, 200, 42, "", () => this.startActivity(), {
+    this.title = this.text(padding, detailsY + 14, "", "22px", contentWidth);
+    this.description = this.text(padding, detailsY + 48, "", "16px", portrait ? contentWidth : 640);
+    this.requirement = this.text(padding, detailsY + (portrait ? 126 : 96), "", "14px", contentWidth);
+    this.status = this.text(padding, detailsY + (portrait ? 150 : 132), "", "15px", contentWidth);
+    const actionX = portrait ? width / 2 : 830;
+    const actionY = portrait ? height - 44 : 474;
+    this.action = addButton(this, actionX, actionY, portrait ? contentWidth : 200, 46, "", () => this.startActivity(), {
       fontSize: "16px",
     });
-    this.actionLabel = this.text(830, 474, "", "16px").setOrigin(0.5);
+    this.actionLabel = this.text(actionX, actionY, "", "16px").setOrigin(0.5);
     this.notice = this.character.mapJournal ?? "";
 
     const skipNextFrame = () => { this.skipFrame = true; };
@@ -110,6 +124,7 @@ export default class WorldMapScene extends Phaser.Scene {
       ? (mode ? "Đã mở khóa" : "Hoạt động đang phát triển")
       : `Cần Luyện Khí tầng ${this.location.minLevel}`);
     this.action.setVisible(Boolean(canStart));
+    this.action.input.enabled = Boolean(canStart);
     this.actionLabel.setVisible(Boolean(canStart)).setText(mode?.label ?? "");
     const activeLocation = LOCATIONS.find((item) => item.id === this.activity?.locationId);
     this.status.setText(activeLocation

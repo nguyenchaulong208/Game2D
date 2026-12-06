@@ -16,6 +16,7 @@ export default class BootScene extends Phaser.Scene {
 
   create() {
     createWatercolorTexture(this, "watercolor-bg");
-    this.scene.start("MainMenuScene");
+    const entry = this.registry.get("entry");
+    this.scene.start("WorldMapScene", { characterId: entry.characterId });
   }
 }
