@@ -1,5 +1,5 @@
 import { createWatercolorTexture } from "../watercolor.js";
-import { addButton, addPanel, addText, COLORS, FONT } from "../lib/ui.js";
+import { addButton, addPanel, addText, COLORS } from "../lib/ui.js";
 import { loadGameSave } from "../lib/save.js";
 import { getRootName, levelLabel } from "../lib/characters.js";
 
@@ -18,7 +18,7 @@ export default class CharacterSelectScene extends Phaser.Scene {
     addText(this, 480, 70, "CHỌN NHÂN VẬT", {
       fontSize: "40px",
       fontStyle: "bold",
-    });
+    }).setOrigin(0.5);
 
     const save = loadGameSave();
     const characters = save.characters.slice(0, 3);
@@ -34,18 +34,8 @@ export default class CharacterSelectScene extends Phaser.Scene {
           color: COLORS.muted,
           wordWrap: { width: 700 },
         },
-      );
+      ).setOrigin(0.5);
 
-      addButton(
-        this,
-        480,
-        360,
-        300,
-        60,
-        "Tạo Nhân Vật Mới",
-        () => this.scene.start("CharacterCreateScene"),
-        { fontSize: "20px" },
-      );
     } else {
       const startY = 150;
       const step = 120;
@@ -99,6 +89,6 @@ export default class CharacterSelectScene extends Phaser.Scene {
       565,
       "Dữ liệu lưu trên trình duyệt. Supabase sẽ nối ở bước online.",
       { fontSize: "13px", color: COLORS.muted },
-    );
+    ).setOrigin(0.5);
   }
 }
