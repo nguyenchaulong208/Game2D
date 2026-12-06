@@ -27,7 +27,18 @@
       <section class="login-card lobby-card">
         <h1 id="lobby-title" tabindex="-1">Tiên Đạo</h1>
         <div id="lobby-home">
-          <button type="button" id="choose-character">Chọn nhân vật</button>
+          <div id="recent-disciple" class="disciple-art" role="img"></div>
+          <div class="lobby-home-content">
+            <div class="recent-character">
+              <h2 id="recent-name"></h2>
+              <p id="recent-level"></p>
+            </div>
+            <nav class="lobby-actions" aria-label="Menu Tiên Đạo">
+              <button type="button" id="continue-character">Tiếp tục hành trình</button>
+              <button type="button" id="choose-character" class="secondary">Chọn nhân vật</button>
+              <button type="button" id="create-from-menu">Tạo nhân vật mới</button>
+            </nav>
+          </div>
         </div>
         <div id="character-selection" hidden>
           <ul id="character-list"></ul>
