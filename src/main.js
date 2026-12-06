@@ -31,4 +31,6 @@ const config = {
   },
 };
 
-new Phaser.Game(config);
+export function startGame() {
+  return new Phaser.Game(config);
+}
