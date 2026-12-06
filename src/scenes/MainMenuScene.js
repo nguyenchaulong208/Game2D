@@ -1,5 +1,5 @@
 import { createWatercolorTexture } from "../watercolor.js";
-import { addButton, addText } from "../lib/ui.js";
+import { addButton } from "../lib/ui.js";
 
 export default class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -18,42 +18,30 @@ export default class MainMenuScene extends Phaser.Scene {
       .setDisplaySize(960, 600)
       .setAlpha(0.18);
 
-    this.add
-      .image(760, 300, "start-screen")
-      .setDisplaySize(250, 383);
+    this.add.rectangle(480, 300, 500, 310, 0x152822, 0.88)
+      .setStrokeStyle(1, 0xc7aa72);
 
     this.add
-      .text(480, 160, "TIÊN HIỆP", {
+      .text(480, 222, "TIÊN ĐẠO", {
         fontFamily: 'Georgia, "Times New Roman", serif',
         fontSize: "64px",
-        color: "#3d3126",
+        color: "#fff2d6",
         fontStyle: "bold",
         align: "center",
       })
       .setOrigin(0.5);
 
     this.add
-      .text(480, 224, "2D · Phong cách thủy mặc", {
+      .text(480, 286, "Webgame tu tiên 2D", {
         fontFamily: "Georgia, serif",
         fontSize: "22px",
-        color: "#5d4f3f",
+        color: "#e6d9bb",
         align: "center",
       })
       .setOrigin(0.5);
 
-    addButton(this, 480, 408, 300, 64, "Chọn Nhân Vật", () => {
+    addButton(this, 480, 375, 300, 60, "Chọn Nhân Vật", () => {
       this.scene.start("CharacterSelectScene");
     }, { fontSize: "24px" });
-
-    addText(
-      this,
-      480,
-      520,
-      "Chọn hoặc tạo nhân vật để bắt đầu",
-      {
-        fontSize: "16px",
-        color: "#6f5f4d",
-      },
-    );
   }
 }

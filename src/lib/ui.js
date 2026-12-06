@@ -4,8 +4,8 @@ export const COLORS = {
   bg: "#f4ead8",
   ink: "#3d3126",
   muted: "#5d4f3f",
-  primary: "#6f5b46",
-  panel: "#f7efe2",
+  primary: 0x6f5b46,
+  panel: 0xf7efe2,
 };
 
 export function addText(scene, x, y, text, options = {}) {
