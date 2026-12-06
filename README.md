@@ -46,7 +46,7 @@ npm run preview
 - `public/assets/fly-to-freedom/`: pack handpainted watercolor của Chibizilla, CC0.
 - Dùng `background_00.png`, `startscreen.png`, `player1-sprite.png` cho menu/màn hình nhân vật.
 - Chi tiết nguồn và giấy phép: `ASSET-CREDITS.md`.
-- `public/assets/xianxia/world-map-background.png`: nền bản đồ tiên cảnh lấy từ mẫu `xianxia-main-screen`; ảnh concept chỉ dùng để tham chiếu thiết kế.
+- `public/assets/xianxia/world-map-background.png` (1672x941): nền bản đồ tiên cảnh đã copy từ `Templates/xianxia-main-screen/assets/`; ảnh concept chỉ dùng để tham chiếu thiết kế.
 
 ## Phạm vi
 

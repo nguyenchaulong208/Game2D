@@ -31,53 +31,18 @@ export default class WorldMapScene extends Phaser.Scene {
   }
 
   create() {
-    createWatercolorTexture(this, "watercolor-bg");
-
-    this.add
-      .image(480, 300, "watercolor-bg")
-      .setDisplaySize(960, 600)
-      .setAlpha(0.18);
-
     const background = this.add.image(480, 300, "world-map");
     const scale = 960 / 1672;
     background.setScale(scale);
     background.setY(300 - (941 * scale) / 2);
 
-    const save = loadGameSave();
-    const selected = this.characterId
-      ? save.characters.find((character) => character.id === this.characterId)
-      : null;
-    const character = selected ?? getActiveCharacter(save);
+    const world = this.add.rectangle(480, 300, 960, 600, 0x17211f, 0.9).setStrokeStyle(0);
 
-    if (!character) {
-      this.scene.start("CharacterSelectScene");
-      return;
-    }
+    const top = this.add.rectangle(480, 16, 926, 104, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
 
-    this.character = character;
-    this.save = save;
-    this.cultivation = character.cultivation > 0 ? character.cultivation : 12580;
-    this.power = 1000 + (character.levelIndex || 1) * 250 + (character.talent || 50) * 20 + Math.floor(this.cultivation / 10);
+    const profile = this.add.rectangle(48, 16, 210, 86, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
 
-    this.drawTopBar(character);
-    this.drawQuestPanel();
-    this.drawLocations();
-    this.drawBottomNav();
-    this.drawCultivateCta();
-
-    this.statusText = addText(this, 120, 470, this.statusMessage, {
-      fontSize: "14px",
-      color: "#f4ead4",
-      backgroundColor: "rgba(23,33,31,0.9)",
-      padding: { left: 12, right: 12, top: 8, bottom: 8 },
-    }).setAlpha(0);
-
-    this.toastTimer = null;
-  }
-
-  drawTopBar(character) {
-    this.add.rectangle(24, 16, 268, 86, 0x1c2726, 0.88).setStrokeStyle(1, 0xb89554, 0.55);
-    this.add.circle(52, 58, 24, 0x667b76).setStrokeStyle(2, 0xb89554);
+    const avatar = this.add.circle(52, 58, 24, 0x667b76).setStrokeStyle(2, 0xb89554);
     this.add.text(52, 58, "☯", {
       fontFamily: FONT,
       fontSize: "24px",
@@ -100,20 +65,17 @@ export default class WorldMapScene extends Phaser.Scene {
       align: "left",
     });
 
-    this.add.circle(278, 24, 5, 0xa84f46);
+    const resources = this.add.rectangle(300, 16, 412, 56, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
+    addText(this, 312, 44, `💎 ${"12.500".toLocaleString("vi-VN")}`, { fontSize: "14px", color: "#f2d99d", align: "left" });
+    addText(this, 430, 44, `🪙 ${"2.450".toLocaleString("vi-VN")}`, { fontSize: "14px", color: "#f2d99d", align: "left" });
+    addText(this, 540, 44, `☯ ${"85/120".toLocaleString("vi-VN")}`, { fontSize: "14px", color: "#f2d99d", align: "left" });
 
-    this.add.rectangle(300, 16, 250, 56, 0x1c2726, 0.86).setStrokeStyle(1, 0xb89554, 0.35);
-    addText(this, 312, 44, "Ngọc 12.500", { fontSize: "13px", color: "#f2d99d", align: "left" });
-    addText(this, 420, 44, "Gold 2.450", { fontSize: "13px", color: "#f2d99d", align: "left" });
-    addText(this, 530, 44, "Năng lượng 85/120", { fontSize: "13px", color: "#f2d99d", align: "left" });
-
-    this.add.rectangle(680, 16, 256, 56, 0x1c2726, 0.86).setStrokeStyle(1, 0xb89554, 0.35);
-
+    const quick = this.add.rectangle(680, 16, 256, 56, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
     const quickItems = [
-      { x: 717, label: "Phúc lợi", message: "Phúc lợi đang được phát triển" },
-      { x: 777, label: "Nạp đầu", message: "Nạp đầu đang được phát triển" },
-      { x: 837, label: "Sự kiện", message: "Sự kiện đang được phát triển" },
-      { x: 897, label: "Cài đặt", message: "Cài đặt" },
+      { x: 717, label: "🎁 Phúc lợi", message: "Phúc lợi đang được phát triển" },
+      { x: 777, label: "🪙 Nạp đầu", message: "Nạp đầu đang được phát triển" },
+      { x: 837, label: "📜 Sự kiện", message: "Sự kiện đang được phát triển" },
+      { x: 897, label: "⚙ Cài đặt" },
     ];
 
     quickItems.forEach((item) => {
@@ -123,18 +85,16 @@ export default class WorldMapScene extends Phaser.Scene {
 
       this.add.text(item.x, 44, item.label, {
         fontFamily: FONT,
-        fontSize: "11px",
+        fontSize: "12px",
         color: "#f4ead4",
         align: "center",
       }).setOrigin(0.5);
 
       rect.on("pointerdown", () => this.toast(item.message));
     });
-  }
 
-  drawQuestPanel() {
-    this.add.rectangle(16, 108, 250, 210, 0x1c2726, 0.84).setStrokeStyle(1, 0xb89554, 0.35);
-    addText(this, 36, 130, "NHIỆM VỤ", { fontSize: "17px", color: "#f3dfb5", align: "left" });
+    const quests = this.add.rectangle(16, 108, 250, 210, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
+    addText(this, 36, 130, "☷ Nhiệm vụ", { fontSize: "17px", color: "#f3dfb5", align: "left" });
 
     addText(this, 36, 165, "[Chính] Tu luyện tăng cường", { fontSize: "12px", color: "#d8c17f", align: "left" });
     addText(this, 36, 185, "Đột phá đến Luyện Khí · Tầng 4", { fontSize: "11px", color: "#d5c9ac", align: "left" });
@@ -143,13 +103,24 @@ export default class WorldMapScene extends Phaser.Scene {
     addText(this, 36, 240, "[Ngày] Thưởng tu luyện", { fontSize: "12px", color: "#d8c17f", align: "left" });
     addText(this, 36, 260, "Tích lũy tu vi 8 giờ", { fontSize: "11px", color: "#d5c9ac", align: "left" });
     addText(this, 36, 278, "Tiến độ: 6/8 giờ", { fontSize: "11px", color: "#a9d9b8", align: "left" });
-  }
 
-  drawLocations() {
-    LOCATIONS.forEach((location) => {
+    const mapPoints = this.add.rectangle(480, 280, 820, 160, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
+    const mapPointsY = 280;
+    const mapPointsX = 480;
+    const mapPointsScale = 1;
+
+    const locationPositions = [
+      { x: 480, y: 270, label: "Tông Môn", message: "Tông Môn — nơi nhận nhiệm vụ và gia nhập môn phái" },
+      { x: 260, y: 230, label: "Động Phủ", message: "Động Phủ — khu vực tu luyện cá nhân" },
+      { x: 700, y: 190, label: "Bí Cảnh", message: "Bí Cảnh — khám phá và nhận kỳ ngộ" },
+      { x: 710, y: 400, label: "Pháp Trận", message: "Pháp Trận — tính năng đang được phát triển" },
+      { x: 820, y: 430, label: "Linh Phủ", message: "Linh Phủ — nơi mua bán và đổi linh thạch" },
+    ];
+
+    locationPositions.forEach((location) => {
       const banner = this.add
         .rectangle(location.x, location.y, 20, 78, 0x17211f, 0.92)
-        .setStrokeStyle(1, 0xb89554, 0.7)
+        .setStrokeStyle(1, 0xa3b5b1, 0.7)
         .setInteractive({ useHandCursor: true });
 
       this.add
@@ -164,23 +135,22 @@ export default class WorldMapScene extends Phaser.Scene {
 
       banner.on("pointerdown", () => this.toast(location.message));
     });
-  }
 
-  drawBottomNav() {
-    this.add.rectangle(80, 512, 620, 80, 0x1c2726, 0.84).setStrokeStyle(1, 0xb89554, 0.35);
+    const nav = this.add.rectangle(80, 512, 620, 80, 0x1c2726, 0.82).setStrokeStyle(1, 0xa3b5b1, 0.5);
+    const navY = 512;
 
     NAV_ITEMS.forEach((item, index) => {
       const x = 145 + index * 100;
-      const rect = this.add.rectangle(x, 552, 88, 58, 0x000000, 0).setInteractive({ useHandCursor: true });
+      const rect = this.add.rectangle(x, navY, 88, 58, 0x000000, 0).setInteractive({ useHandCursor: true });
 
-      this.add.text(x, 541, item.icon, {
+      this.add.text(x, navY - 12, item.icon, {
         fontFamily: FONT,
         fontSize: "18px",
         color: "#e2bd72",
         align: "center",
       }).setOrigin(0.5);
 
-      this.add.text(x, 566, item.label, {
+      this.add.text(x, navY + 12, item.label, {
         fontFamily: FONT,
         fontSize: "11px",
         color: "#f4ead4",
@@ -195,10 +165,8 @@ export default class WorldMapScene extends Phaser.Scene {
         this.toast(item.message);
       });
     });
-  }
 
-  drawCultivateCta() {
-    const cta = this.add
+    const cultivate = this.add
       .circle(850, 540, 48, 0xb89554)
       .setStrokeStyle(3, 0xf4ead4, 0.9)
       .setInteractive({ useHandCursor: true });
@@ -207,7 +175,7 @@ export default class WorldMapScene extends Phaser.Scene {
     this.add.circle(850, 528, 7, 0xf4ead4);
     this.add.rectangle(850, 546, 22, 26, 0xf4ead4);
 
-    this.add.text(775, 540, "Bắt Đầu\nTu Luyện", {
+    this.add.text(775, 540, "☯\nBắt Đầu\nTu Luyện", {
       fontFamily: FONT,
       fontSize: "12px",
       color: "#e2bd72",
@@ -215,8 +183,18 @@ export default class WorldMapScene extends Phaser.Scene {
       lineSpacing: 2,
     }).setOrigin(1, 0.5);
 
-    cta.on("pointerdown", () => this.cultivate());
+    cultivate.on("pointerdown", () => this.cultivate());
   }
+
+  drawTopBar(character) {}
+
+  drawQuestPanel() {}
+
+  drawLocations() {}
+
+  drawBottomNav() {}
+
+  drawCultivateCta() {}
 
   cultivate() {
     this.cultivation += 10;
