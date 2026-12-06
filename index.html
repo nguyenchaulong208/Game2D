@@ -35,6 +35,15 @@
           <button type="button" class="secondary" id="back-to-lobby">Về menu</button>
         </div>
         <form id="character-form" hidden>
+          <div id="character-art" role="img"></div>
+          <button type="button" class="secondary" id="random-character">Bốc ngẫu nhiên</button>
+          <label for="appearance">Ngoại hình</label>
+          <select id="appearance" name="appearance"><option value="male">Nam</option><option value="female">Nữ</option></select>
+          <label for="race">Chủng tộc</label>
+          <select id="race" name="race"></select>
+          <p id="race-talent"></p>
+          <label for="bloodline">Huyết mạch</label>
+          <select id="bloodline" name="bloodline"></select>
           <label for="character-name">Tên nhân vật</label>
           <input id="character-name" name="name" maxlength="24" />
           <label for="character-root">Linh căn</label>

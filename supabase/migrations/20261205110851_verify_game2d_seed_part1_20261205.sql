@@ -1,0 +1,1 @@
+select (select count(*) from public.elements) as elements_count, (select count(*) from public.cultivation_realms) as realms_count, (select count(*) from public.cultivation_levels) as levels_count, (select count(*) from public.root_types) as roots_count;

@@ -1,4 +1,6 @@
-import { createCharacter, DEFAULT_ROOT, getRootName, levelLabel, ROOT_NAMES } from "./lib/characters.js";
+import { mountCharacterForm } from "./character-form.js";
+import { normalizeAncestry, RACES } from "./lib/ancestry.js";
+import { createCharacter, getRootName, levelLabel } from "./lib/characters.js";
 import { createCharacterAndSave, loadGameSave } from "./lib/save.js";
 
 export function mountLobby() {
@@ -8,16 +10,11 @@ export function mountLobby() {
   const selection = document.querySelector("#character-selection");
   const list = document.querySelector("#character-list");
   const form = document.querySelector("#character-form");
-  const root = document.querySelector("#character-root");
   const status = document.querySelector("#lobby-status");
   const container = document.querySelector("#game-container");
   let game;
   let userId;
   let opening = false;
-
-  for (const [code, name] of Object.entries(ROOT_NAMES)) {
-    root.add(new Option(name, code, code === DEFAULT_ROOT, code === DEFAULT_ROOT));
-  }
 
   function show(view, heading) {
     home.hidden = view !== home;
@@ -38,7 +35,7 @@ export function mountLobby() {
       const name = document.createElement("strong");
       name.textContent = character.name;
       const detail = document.createElement("small");
-      detail.textContent = `${levelLabel(character)} · ${getRootName(character.rootCode)}`;
+      detail.textContent = `${RACES[normalizeAncestry(character).race].name} · ${levelLabel(character)} · ${getRootName(character.rootCode)}`;
       button.append(name, detail);
       button.addEventListener("click", () => void enter(character.id));
       row.append(button);
@@ -83,15 +80,14 @@ export function mountLobby() {
 
   document.querySelector("#choose-character").addEventListener("click", showCharacters);
   document.querySelector("#new-character").addEventListener("click", () => {
-    form.reset();
+    creator.reset();
     show(form, "Tạo nhân vật");
   });
   document.querySelector("#back-to-lobby").addEventListener("click", () => show(home, "Tiên Đạo"));
   document.querySelector("#cancel-character").addEventListener("click", showCharacters);
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+  const creator = mountCharacterForm(form, (attributes) => {
     if (opening || !userId) return;
-    const character = createCharacter({ name: form.elements.name.value, rootCode: root.value });
+    const character = createCharacter(attributes);
     try {
       createCharacterAndSave(character);
       showCharacters();

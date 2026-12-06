@@ -1,0 +1,1 @@
+select (select count(*) from public.content_packages) as packages_count, (select count(*) from public.item_tiers) as tiers_count, (select count(*) from public.item_categories) as categories_count, (select count(*) from public.equipment_sets) as sets_count, (select count(*) from public.factions) as factions_count;
