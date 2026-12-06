@@ -14,16 +14,10 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
-    createWatercolorTexture(this, "watercolor-bg");
-
-    this.add
-      .image(480, 300, "game-background")
-      .setDisplaySize(960, 600);
-
-    this.add
-      .image(480, 300, "watercolor-bg")
-      .setDisplaySize(960, 600)
-      .setAlpha(0.18);
+    const background = this.add.image(480, 300, "game-background");
+    const scale = 960 / 1920;
+    background.setScale(scale);
+    background.setY(300 - (1080 * scale) / 2);
 
     this.add
       .sprite(205, 400, "player-sprite", 0)
@@ -43,39 +37,6 @@ export default class GameScene extends Phaser.Scene {
 
     this.character = character;
     this.save = save;
-
-    this.cameras.main.setBackgroundColor("#f4ead8");
-
-    addText(this, 480, 110, "NHÂN VẬT", {
-      fontSize: "38px",
-      fontStyle: "bold",
-    });
-
-    addText(this, 480, 180, character.name, {
-      fontSize: "32px",
-    });
-
-    addText(this, 480, 240, levelLabel(character), {
-      fontSize: "20px",
-      color: COLORS.muted,
-    });
-
-    addText(
-      this,
-      480,
-      285,
-      `Linh căn: ${getRootName(character.rootCode)} · Ngộ tính: ${character.talent}`,
-      { fontSize: "18px", color: COLORS.muted },
-    );
-
-    addText(
-      this,
-      480,
-      325,
-      `Tu vi: ${character.cultivation.toLocaleString("vi-VN")}`,
-      { fontSize: "18px", color: COLORS.muted },
-    );
-
     this.statusText = addText(this, 480, 470, this.statusMessage, {
       fontSize: "16px",
       color: COLORS.ink,
@@ -99,7 +60,7 @@ export default class GameScene extends Phaser.Scene {
       240,
       60,
       "Về Chính",
-      () => this.scene.start("MainMenuScene"),
+      () => this.scene.start("WorldMapScene"),
       { fill: 0x8a7359, hoverFill: 0x6f5b46, textColor: "#3d3126", fontSize: "22px" },
     );
 

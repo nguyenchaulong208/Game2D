@@ -5,6 +5,7 @@ import MainMenuScene from "./scenes/MainMenuScene.js";
 import CharacterSelectScene from "./scenes/CharacterSelectScene.js";
 import CharacterCreateScene from "./scenes/CharacterCreateScene.js";
 import GameScene from "./scenes/GameScene.js";
+import WorldMapScene from "./scenes/WorldMapScene.js";
 
 const config = {
   type: Phaser.AUTO,
@@ -18,6 +19,7 @@ const config = {
     CharacterSelectScene,
     CharacterCreateScene,
     GameScene,
+    WorldMapScene,
   ],
   scale: {
     mode: Phaser.Scale.FIT,

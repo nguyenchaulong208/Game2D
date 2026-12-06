@@ -10,6 +10,9 @@ Webgame 2D phong cách thủy mặc dựa trên Phaser 3 + Vite. Bản hiện c�
 - `src/lib/ui.js`: component UI dùng chung.
 - `src/lib/characters.js`: tạo nhân vật, nhãn cảnh giới/linh căn, tăng tu vi.
 - `src/lib/save.js`: lưu/trải lòng save versioned trong `localStorage`.
+- `src/scenes/WorldMapScene.js`: bản đồ tiên cảnh HUD theo hướng main screen.
+- `src/scenes/CharacterSelectScene.js`: chọn/tạo nhân vật.
+- `public/assets/xianxia/world-map-background.png`: nền bản đồ tiên cảnh.
 - `public/assets/fly-to-freedom/`: bộ asset handpainted watercolor từ OpenGameArt.
 - `ASSET-CREDITS.md`: ghi nguồn và giấy phép asset.
 - `src/scenes/`: các scene chính.
@@ -43,6 +46,7 @@ npm run preview
 - `public/assets/fly-to-freedom/`: pack handpainted watercolor của Chibizilla, CC0.
 - Dùng `background_00.png`, `startscreen.png`, `player1-sprite.png` cho menu/màn hình nhân vật.
 - Chi tiết nguồn và giấy phép: `ASSET-CREDITS.md`.
+- `public/assets/xianxia/world-map-background.png` (1672x941): nền bản đồ tiên cảnh đã copy từ `Templates/xianxia-main-screen/assets/`; ảnh concept chỉ dùng để tham chiếu thiết kế.
 
 ## Phạm vi
 
