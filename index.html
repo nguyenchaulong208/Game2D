@@ -25,20 +25,36 @@
     </main>
     <main id="lobby" class="login-screen" hidden>
       <section class="login-card lobby-card">
-        <h1 id="lobby-title" tabindex="-1">Tiên Đạo</h1>
+        <header class="game-home-header">
+          <p class="game-home-place">Vân Mộng Châu · Ngoại môn</p>
+          <h1 id="lobby-title" tabindex="-1">Tiên Đạo</h1>
+          <p class="game-home-caption">Một bước nhập đạo, vạn dặm trường sinh</p>
+        </header>
         <div id="lobby-home">
-          <div id="recent-disciple" class="disciple-art" role="img"></div>
-          <div class="lobby-home-content">
-            <div class="recent-character">
-              <h2 id="recent-name"></h2>
-              <p id="recent-level"></p>
+          <section class="journey-card" aria-labelledby="recent-name">
+            <div class="journey-portrait">
+              <div id="recent-disciple" class="disciple-art" role="img"></div>
             </div>
-            <nav class="lobby-actions" aria-label="Menu Tiên Đạo">
-              <button type="button" id="continue-character">Tiếp tục hành trình</button>
-              <button type="button" id="choose-character" class="secondary">Chọn nhân vật</button>
-              <button type="button" id="create-from-menu">Tạo nhân vật mới</button>
-            </nav>
-          </div>
+            <div class="journey-content">
+              <p id="journey-state" class="journey-state">Đạo lộ của bạn</p>
+              <div class="recent-character">
+                <h2 id="recent-name"></h2>
+                <p id="recent-level"></p>
+              </div>
+              <p id="journey-description" class="journey-description"></p>
+              <button type="button" id="continue-character" class="journey-primary">
+                <span>Tiếp tục hành trình</span><small>Hồ sơ nhân vật</small>
+              </button>
+            </div>
+          </section>
+          <nav class="lobby-actions" aria-label="Quản lý nhân vật">
+            <button type="button" id="choose-character" class="home-action secondary">
+              <span>Nhân vật</span><small>Xem và đổi nhân vật</small>
+            </button>
+            <button type="button" id="create-from-menu" class="home-action">
+              <span>Tạo nhân vật</span><small>Khởi đầu một đạo lộ mới</small>
+            </button>
+          </nav>
         </div>
         <div id="character-selection" hidden>
           <ul id="character-list"></ul>
