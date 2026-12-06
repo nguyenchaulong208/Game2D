@@ -51,3 +51,6 @@ npm run preview
 ## Phạm vi
 
 Bản hiện tại là vertical slice menu → chọn/tạo nhân vật → màn hình nhân vật → tu trì. Chưa có combat, crafting, online save và cập nhật nội dung.
+## Bản đồ và hoạt động thử nghiệm
+
+Bản đồ Phaser dùng bảy địa điểm từ template v0.2. Động Phủ mở hoạt động Bế quan. Vân Mộng Bí Cảnh và U Minh Yêu Lâm mở hoạt động Ngao du khi đạt yêu cầu cảnh giới. Mỗi lượt thử kéo dài 10 giây chơi và lưu tu vi, đồng hồ thiên địa, hoạt động đang dở và kết quả gần nhất theo nhân vật. Đồng hồ chạy ở màn bản đồ và dừng khi chuyển tab hoặc rời màn.
