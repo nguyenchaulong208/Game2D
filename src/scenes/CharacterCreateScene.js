@@ -36,16 +36,17 @@ export default class CharacterCreateScene extends Phaser.Scene {
     addText(this, 480, 70, "TẠO NHÂN VẬT", {
       fontSize: "40px",
       fontStyle: "bold",
-    });
+    }).setOrigin(0.5);
 
     addText(this, 480, 125, "Tên nhân vật", {
       fontSize: "18px",
       color: COLORS.muted,
-    });
+    }).setOrigin(0.5);
 
     const input = document.createElement("input");
     input.type = "text";
     input.placeholder = "Tên nhân vật";
+    input.setAttribute("aria-label", "Tên nhân vật");
     input.maxLength = 24;
     input.style.width = "320px";
     input.style.padding = "10px 12px";
@@ -60,7 +61,7 @@ export default class CharacterCreateScene extends Phaser.Scene {
     addText(this, 480, 225, "Chọn linh căn", {
       fontSize: "18px",
       color: COLORS.muted,
-    });
+    }).setOrigin(0.5);
 
     this.selectedRoot = DEFAULT_ROOT;
     this.rootButtons = [];
@@ -105,7 +106,7 @@ export default class CharacterCreateScene extends Phaser.Scene {
       410,
       "Bạn sẽ bắt đầu tại Luyện Khí · Bậc 1/9.",
       { fontSize: "16px", color: COLORS.muted },
-    );
+    ).setOrigin(0.5);
 
     addButton(
       this,
@@ -151,6 +152,6 @@ export default class CharacterCreateScene extends Phaser.Scene {
     });
 
     createCharacterAndSave(character);
-    this.scene.start("CharacterSelectScene", { selectedCharacterId: character.id });
+    this.scene.start("WorldMapScene", { characterId: character.id });
   }
 }

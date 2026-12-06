@@ -19,11 +19,6 @@ export default class GameScene extends Phaser.Scene {
     background.setScale(scale);
     background.setY(300 - (1080 * scale) / 2);
 
-    this.add
-      .sprite(205, 400, "player-sprite", 0)
-      .setScale(1.5)
-      .setAlpha(0.95);
-
     const save = loadGameSave();
     const selected = this.characterId
       ? save.characters.find((character) => character.id === this.characterId)

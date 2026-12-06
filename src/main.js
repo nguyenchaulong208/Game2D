@@ -10,6 +10,7 @@ import WorldMapScene from "./scenes/WorldMapScene.js";
 const config = {
   type: Phaser.AUTO,
   parent: "game-container",
+  dom: { createContainer: true },
   width: 960,
   height: 600,
   backgroundColor: "#f4ead8",
