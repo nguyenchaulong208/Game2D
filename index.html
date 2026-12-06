@@ -35,7 +35,7 @@
           <button type="button" class="secondary" id="back-to-lobby">Về menu</button>
         </div>
         <form id="character-form" hidden>
-          <div id="character-art" role="img"></div>
+          <div id="character-art" class="disciple-art" role="img"></div>
           <button type="button" class="secondary" id="random-character">Bốc ngẫu nhiên</button>
           <label for="appearance">Ngoại hình</label>
           <select id="appearance" name="appearance"><option value="male">Nam</option><option value="female">Nữ</option></select>
@@ -51,6 +51,29 @@
           <button type="submit">Tạo và vào game</button>
           <button type="button" class="secondary" id="cancel-character">Quay lại</button>
         </form>
+        <section id="character-profile" aria-labelledby="profile-name" hidden>
+          <div class="disciple-art" role="img"></div>
+          <header class="profile-heading">
+            <h2 id="profile-name"></h2>
+            <p id="profile-level"></p>
+          </header>
+          <div class="profile-progress">
+            <label id="profile-cultivation" for="cultivation-progress"></label>
+            <progress id="cultivation-progress"></progress>
+          </div>
+          <dl class="profile-details">
+            <div><dt>Chủng tộc</dt><dd id="profile-race"></dd></div>
+            <div><dt>Linh căn</dt><dd id="profile-root"></dd></div>
+            <div><dt>Huyết mạch</dt><dd id="profile-bloodline"></dd></div>
+            <div><dt>Ngộ tính</dt><dd id="profile-insight"></dd></div>
+            <div class="profile-talent">
+              <dt>Thiên phú</dt>
+              <dd><strong id="profile-talent"></strong><small id="profile-talent-detail"></small></dd>
+            </div>
+          </dl>
+          <button type="button" id="enter-world">Vào thế giới</button>
+          <button type="button" class="secondary" id="back-from-profile">Chọn nhân vật khác</button>
+        </section>
         <p id="lobby-status" role="status"></p>
       </section>
     </main>

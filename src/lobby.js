@@ -1,3 +1,4 @@
+import { mountCharacterProfile } from "./character-profile.js";
 import { mountCharacterForm } from "./character-form.js";
 import { normalizeAncestry, RACES } from "./lib/ancestry.js";
 import { createCharacter, getRootName, levelLabel } from "./lib/characters.js";
@@ -9,17 +10,22 @@ export function mountLobby() {
   const home = document.querySelector("#lobby-home");
   const selection = document.querySelector("#character-selection");
   const list = document.querySelector("#character-list");
+  const profilePanel = document.querySelector("#character-profile");
   const form = document.querySelector("#character-form");
   const status = document.querySelector("#lobby-status");
   const container = document.querySelector("#game-container");
   let game;
   let userId;
   let opening = false;
+  let selectedId;
+  const profile = mountCharacterProfile(profilePanel, { onEnter: enter, onBack: showCharacters });
 
   function show(view, heading) {
     home.hidden = view !== home;
     selection.hidden = view !== selection;
     form.hidden = view !== form;
+    profilePanel.hidden = view !== profilePanel;
+    if (view !== profilePanel) selectedId = undefined;
     title.textContent = heading;
     status.textContent = "";
     title.focus();
@@ -37,12 +43,23 @@ export function mountLobby() {
       const detail = document.createElement("small");
       detail.textContent = `${RACES[normalizeAncestry(character).race].name} · ${levelLabel(character)} · ${getRootName(character.rootCode)}`;
       button.append(name, detail);
-      button.addEventListener("click", () => void enter(character.id));
+      button.addEventListener("click", () => showProfile(character.id));
       row.append(button);
       list.append(row);
     }
     show(selection, "Chọn nhân vật");
     if (!characters.length) status.textContent = "Chưa có nhân vật.";
+  }
+
+  function showProfile(id) {
+    const character = loadGameSave().characters.find((item) => item.id === id);
+    if (!character) {
+      showCharacters();
+      return;
+    }
+    selectedId = id;
+    profile.render(character);
+    show(profilePanel, "Hồ sơ nhân vật");
   }
 
   function closeGame() {
@@ -52,13 +69,14 @@ export function mountLobby() {
   }
 
   async function enter(characterId) {
-    if (opening || game || !userId) return;
+    if (opening || game || !userId || characterId !== selectedId) return;
     opening = true;
+    profile.setLoading(true);
     const owner = userId;
     status.textContent = "Đang tải bản đồ…";
     try {
       const { startGame } = await import("./main.js");
-      if (owner !== userId) return;
+      if (owner !== userId || selectedId !== characterId) return;
       element.hidden = true;
       container.hidden = false;
       game = startGame({
@@ -75,6 +93,7 @@ export function mountLobby() {
       status.textContent = "Không thể tải bản đồ. Vui lòng thử lại.";
     } finally {
       opening = false;
+      profile.setLoading(false);
     }
   }
 
@@ -90,8 +109,7 @@ export function mountLobby() {
     const character = createCharacter(attributes);
     try {
       createCharacterAndSave(character);
-      showCharacters();
-      void enter(character.id);
+      showProfile(character.id);
     } catch {
       status.textContent = "Không thể lưu nhân vật trên trình duyệt.";
     }
