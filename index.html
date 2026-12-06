@@ -23,6 +23,28 @@
         </form>
       </section>
     </main>
+    <main id="lobby" class="login-screen" hidden>
+      <section class="login-card lobby-card">
+        <h1 id="lobby-title" tabindex="-1">Tiên Đạo</h1>
+        <div id="lobby-home">
+          <button type="button" id="choose-character">Chọn nhân vật</button>
+        </div>
+        <div id="character-selection" hidden>
+          <ul id="character-list"></ul>
+          <button type="button" id="new-character">Tạo nhân vật mới</button>
+          <button type="button" class="secondary" id="back-to-lobby">Về menu</button>
+        </div>
+        <form id="character-form" hidden>
+          <label for="character-name">Tên nhân vật</label>
+          <input id="character-name" name="name" maxlength="24" />
+          <label for="character-root">Linh căn</label>
+          <select id="character-root" name="root"></select>
+          <button type="submit">Tạo và vào game</button>
+          <button type="button" class="secondary" id="cancel-character">Quay lại</button>
+        </form>
+        <p id="lobby-status" role="status"></p>
+      </section>
+    </main>
     <div id="game-container" hidden></div>
     <script type="module" src="/src/login.js"></script>
   </body>
