@@ -70,13 +70,17 @@ export function levelLabel(character) {
   return `${getRealmName(character.realmCode)} · Bậc ${character.levelIndex}/${getLevelCount(character)}`;
 }
 
+export function getCultivationThreshold({ realmCode, levelIndex }) {
+  return LEVEL_THRESHOLDS[realmCode]?.[levelIndex - 1];
+}
+
 export function gainCultivation(character, amount = 100) {
   let cultivation = character.cultivation + amount;
   let levelIndex = character.levelIndex;
   const maxLevel = getLevelCount(character);
 
   while (levelIndex < maxLevel) {
-    const threshold = LEVEL_THRESHOLDS[character.realmCode]?.[levelIndex - 1];
+    const threshold = getCultivationThreshold({ realmCode: character.realmCode, levelIndex });
     if (threshold === undefined || cultivation < threshold) break;
 
     cultivation -= threshold;

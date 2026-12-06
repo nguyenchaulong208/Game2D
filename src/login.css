@@ -63,12 +63,27 @@ button:disabled { cursor: default; opacity: .65; }
 #character-list button { text-align: left; background: #233a32; color: inherit; }
 #character-list strong, #character-list small { display: block; overflow-wrap: anywhere; }
 #character-list small { margin-top: 4px; }
-#character-art {
+.disciple-art {
   width: min(100%, 220px);
   aspect-ratio: 3 / 4;
   justify-self: center;
   background: #233a32 url("/assets/xianxia/novice-disciples.webp") left center / 200% auto no-repeat;
   border-radius: 8px;
 }
-#character-art[data-appearance="female"] { background-position: right center; }
+.disciple-art[data-appearance="female"] { background-position: right center; }
 #race-talent { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+
+#character-profile .disciple-art { margin-inline: auto; }
+.profile-heading { text-align: center; overflow-wrap: anywhere; }
+.profile-heading h2 { margin-bottom: 5px; font: 700 25px Georgia, serif; }
+.profile-heading p { margin: 0 0 14px; color: #e3c483; }
+.profile-progress { display: grid; gap: 5px; }
+.profile-progress progress { width: 100%; accent-color: #e3c483; }
+.profile-details {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  padding: 14px 0; margin: 0 0 8px;
+}
+.profile-details dt { font-size: 13px; color: #dbc99f; }
+.profile-details dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.profile-talent { grid-column: 1 / -1; }
+.profile-talent small { display: block; margin-top: 4px; }
