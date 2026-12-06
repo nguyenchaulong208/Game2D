@@ -8,7 +8,7 @@ export default class CharacterSelectScene extends Phaser.Scene {
     super("CharacterSelectScene");
   }
 
-  create() {
+  create({ page = 0 } = {}) {
     createWatercolorTexture(this, "watercolor-bg");
 
     this.add
@@ -21,7 +21,9 @@ export default class CharacterSelectScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     const save = loadGameSave();
-    const characters = save.characters.slice(0, 3);
+    const pageSize = 3;
+    const pageCount = Math.ceil(save.characters.length / pageSize);
+    const characters = save.characters.slice(page * pageSize, (page + 1) * pageSize);
 
     if (characters.length === 0) {
       addText(
@@ -35,7 +37,6 @@ export default class CharacterSelectScene extends Phaser.Scene {
           wordWrap: { width: 700 },
         },
       ).setOrigin(0.5);
-
     } else {
       const startY = 150;
       const step = 120;
@@ -82,6 +83,22 @@ export default class CharacterSelectScene extends Phaser.Scene {
       () => this.scene.start("CharacterCreateScene"),
       { fontSize: "20px" },
     );
+
+    if (page > 0) {
+      addButton(this, 160, 520, 112, 44, "Trang trước", () => {
+        this.scene.restart({ page: page - 1 });
+      }, { fontSize: "16px" });
+    }
+
+    if (page + 1 < pageCount) {
+      addButton(this, 800, 520, 112, 44, "Trang sau", () => {
+        this.scene.restart({ page: page + 1 });
+      }, { fontSize: "16px" });
+    }
+
+    addButton(this, 90, 52, 120, 40, "Menu", () => {
+      this.scene.start("MainMenuScene");
+    }, { fontSize: "16px" });
 
     addText(
       this,

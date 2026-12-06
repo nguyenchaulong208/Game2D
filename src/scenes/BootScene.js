@@ -11,10 +11,6 @@ export default class BootScene extends Phaser.Scene {
     });
 
     this.load.image("game-background", "assets/xianxia/world-map-background.png");
-    this.load.spritesheet("player-sprite", "assets/fly-to-freedom/Duck/player1-sprite.png", {
-      frameWidth: 128,
-      frameHeight: 128,
-    });
     this.load.image("world-map", "assets/xianxia/world-map-background.png");
   }
 
