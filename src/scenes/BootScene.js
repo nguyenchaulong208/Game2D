@@ -16,6 +16,7 @@ export default class BootScene extends Phaser.Scene {
       frameWidth: 128,
       frameHeight: 128,
     });
+    this.load.image("world-map", "assets/xianxia/world-map-background.png");
   }
 
   create() {

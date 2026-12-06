@@ -1,5 +1,11 @@
 # Asset credits
 
+## xianxia-main-screen
+
+- `world-map-background.png`: dùng làm nền bản đồ tiên cảnh trong `WorldMapScene`.
+- `main-screen-concept.png`: chỉ dùng để tham chiếu bố cục/HUD, không đưa vào game.
+- Người đưa asset: user, nằm trong thư mục `xianxia-main-screen/`.
+
 ## Fly to Freedom - handpainted Asset Pack
 
 - Author: Chibizilla

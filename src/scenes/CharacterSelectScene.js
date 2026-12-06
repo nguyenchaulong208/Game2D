@@ -76,7 +76,7 @@ export default class CharacterSelectScene extends Phaser.Scene {
           160,
           52,
           "Vào Game",
-          () => this.scene.start("GameScene", { characterId: character.id }),
+          () => this.scene.start("WorldMapScene", { characterId: character.id }),
           { fontSize: "18px" },
         );
       });
