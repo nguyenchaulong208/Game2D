@@ -1,0 +1,1 @@
+select r.code, count(l.id)::int as level_count, min(l.level_index) as first_level, max(l.level_index) as last_level, max(l.tu_vi_max) as last_max, bool_or(l.is_max) as has_max from public.cultivation_realms r join public.cultivation_levels l on l.realm_id = r.id group by r.code, r.order_index order by r.order_index;

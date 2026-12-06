@@ -1,3 +1,5 @@
+import { normalizeAncestry } from "./ancestry.js";
+
 export const REALM_NAMES = {
   luyen_khi: "Luyện Khí",
   truc_co: "Trúc Cơ",
@@ -32,7 +34,7 @@ export function createId() {
     ?? `char-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function createCharacter({ name, rootCode = DEFAULT_ROOT, now = new Date().toISOString() }) {
+export function createCharacter({ name, rootCode = DEFAULT_ROOT, now = new Date().toISOString(), appearance, race, bloodline }) {
   const safeName = String(name ?? "").trim() || "Đệ tử";
   const realmCode = "luyen_khi";
   const levelIndex = 1;
@@ -40,6 +42,7 @@ export function createCharacter({ name, rootCode = DEFAULT_ROOT, now = new Date(
   return {
     id: createId(),
     name: safeName,
+    ...normalizeAncestry({ appearance, race, bloodline }),
     realmCode,
     levelIndex,
     rootCode,
