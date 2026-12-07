@@ -119,7 +119,7 @@ Xây dựng **webgame online** tu tiên 2D phong cách pixel tiên hiệp mềm 
 
 ## 6. Việc ưu tiên tiếp theo
 
-**Kiểm thử tạm hoãn theo yêu cầu:** các mục giai đoạn 0 vẫn mở; tiếp tục triển khai giai đoạn 1. Các kiểm thử dưới đây được giữ lại để thực hiện khi phù hợp.
+**Cập nhật làm việc:** tiếp tục kiểm thử khi bổ sung tính năng. Người dùng đã xác nhận các thao tác game đã thử hoạt động đúng; chưa có bảng kết quả chi tiết cho toàn bộ giai đoạn 0. Các mục chưa được xác nhận vẫn để mở.
 
 **Bước 0.1 — Kiểm thử lỗi Phaser và vòng chơi hiện có.**
 
@@ -131,6 +131,35 @@ Xây dựng **webgame online** tu tiên 2D phong cách pixel tiên hiệp mềm 
 **Kết quả kiểm tra ban đầu (07/12/2026):** build thành công; 4 kiểm thử logic tự động đạt: điều kiện đột phá, tu vi dư, chuyển đại cảnh/giới hạn và phần thưởng bế quan. Chưa kiểm tra được luồng đăng nhập, hiển thị, tương tác hoặc lưu Supabase trong trình duyệt: môi trường kiểm thử chưa khởi chạy được trình duyệt cục bộ. Giai đoạn 0 vẫn đang thực hiện. Chạy lại kiểm thử bằng `npm test`.
 
 **Kết quả bàn giao còn lại:** bảng kiểm giao diện và lưu thực tế đạt/chưa đạt kèm lỗi cụ thể, và bản sửa nếu phát hiện lỗi. Khi người dùng đã thử, ghi phản hồi vào nhật ký dưới đây.
+
+### Hướng tiếp theo — Linh căn → tu luyện → công pháp/kỹ năng
+
+Thứ tự đề xuất, không tự xem các thông số là quyết định chính thức. Thiết kế và kiểm thử một lát cắt nhỏ trước khi mở rộng nội dung.
+
+1. **Linh căn:** chốt mô hình và dữ liệu ngũ hành, sau đó thiết kế cách tạo, hiển thị và lưu tương thích nhân vật cũ.
+   - [~] Có dữ liệu mẫu tiên hiệp trong `DU_LIEU_TU_TIEN_MAU.md` và `src/lib/cultivation-content.js`: ngũ hành, loại linh căn, chủng tộc, thiên phú, huyết mạch; hiệu ứng chưa được áp dụng.
+   - [ ] Thống nhất ý nghĩa loại linh căn hiện có (thiên, song, tam, tứ, ngũ và biến dị), số hệ, cách chọn/ngẫu nhiên và quy tắc hiếm.
+   - [ ] Quyết định biểu diễn Kim, Mộc, Thủy, Hỏa, Thổ; hệ biến dị và mức tương hợp có dùng ngay hay để sau.
+   - [ ] Định nghĩa ID ổn định, xác thực, hiển thị và migration cho save cũ. Không tự suy đoán hệ từ loại linh căn đã lưu; thống nhất cách xử lý nhân vật cũ trước khi cập nhật.
+   - [ ] Thiết kế kiểm thử tạo mới, tải lại, dữ liệu thiếu/không hợp lệ và hiển thị trên điện thoại.
+2. **Tu luyện:** thống nhất luật chơi trước khi thay số thử hiện tại.
+   - [ ] Chốt thời gian, tốc độ, nguồn tu vi, ảnh hưởng linh căn/công pháp, và phần thưởng Linh Thảo.
+   - [ ] Chốt đột phá bậc nhỏ/đại cảnh, chi phí, điều kiện, khả năng thất bại, tu vi dư và giới hạn.
+   - [ ] Thiết kế dừng khi đăng xuất; quy định riêng khi chuyển tab, mất mạng, tải lại và nhiều phiên. Kiểm tra không mất hoặc nhân đôi thưởng.
+   - [ ] Thiết kế tính toán, xác thực và ghi nhận tiến trình phía máy chủ trước khi dùng làm cơ chế online chính thức.
+3. **Công pháp và kỹ năng:** bắt đầu bằng một chủ tu, sau đó mới thử chiến kỹ.
+   - [ ] Chốt khái niệm bí tịch, học/lĩnh ngộ, điều kiện, có tiêu hao bí tịch hay không và các ô lắp.
+   - [ ] Thiết kế một chủ tu mẫu; thử học, lắp/tháo và thể hiện tác động tu luyện sau khi chốt công thức.
+   - [ ] Thiết kế một chiến kỹ, linh lực, thời gian hồi và một trận thử; chưa coi 10 ô dự kiến trong giao diện là tính năng đã mở.
+   - [ ] Quy định lưu, xác thực phía máy chủ, chống nhận/học trùng và xử lý xung đột.
+
+**Nền cần hoàn thiện song song:**
+
+- [~] Chỉ số chiến đấu thử: có công thức client theo cảnh giới và kiếm +12; cần chốt cân bằng, định nghĩa chỉ số hiện tại/tối đa và chuyển tính toán có thẩm quyền sang máy chủ trước khi có chiến đấu thật.
+- [~] Thanh Trúc Kiếm: API thử cấp một lần, trang bị/tháo và đọc lại đã thử với tài khoản thử; giao diện trong canvas và bố cục điện thoại còn cần xác nhận. Kiếm hiện lưu riêng, chưa phải hệ trang bị tổng quát.
+- [ ] Kiểm tra phân quyền và bảo vệ toàn bộ tiến trình: save JSON hiện vẫn cho client ghi. Có RPC riêng cho kiếm không làm toàn bộ save an toàn; thiết kế migration và kiểm thử trước khi thay đổi quyền.
+- [ ] Hoàn thiện quy trình migration: lưu SQL trong `supabase/manual-migrations/`, sao lưu, người dùng chạy trên project thử và xác nhận kết quả; kiểm tra tái tạo database mới trước phát hành.
+- [ ] Quyết định cách tổ chức mã quy tắc thử ở client so với dữ liệu máy chủ, tránh hai nguồn chân lý khi tích hợp.
 
 ## 7. Rủi ro và việc cần theo dõi
 
@@ -168,3 +197,6 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Thử Thanh Trúc Kiếm với bảng Supabase riêng và nút trong tủ đồ. | Người dùng đã chạy migration; thử API nhận một lần, trang bị/tháo và đọc lại đạt trên tài khoản thử. Build và 11 kiểm thử logic đạt; chưa kiểm thử thao tác canvas trực tiếp. Công kích +12 chỉ hiển thị trong bảng kiếm, chưa áp dụng vào hệ chỉ số/chiến đấu. Save JSON cũ vẫn do client ghi. | Chưa commit |
 
 | 07/12/2026 | Tạo chỉ số chiến đấu nền thử nghiệm theo cảnh giới. | Công thức tính trên client trong `src/lib/combat-stats.js`; bảng nhân vật cộng kiếm khi đọc được trạng thái trang bị. Ngũ hành chưa xác định, chưa có trận đấu hay xác thực chỉ số trên máy chủ. | Chưa commit |
+| 07/12/2026 | Bảng nhân vật và xác nhận thử nghiệm. | Đã thêm hình nhân vật, ô trang bị/công pháp dự kiến và bảng chỉ số; người dùng xác nhận các thao tác đã thử hoạt động đúng. Cần ghi kết quả chi tiết cho các luồng chưa kiểm tra và kiểm thử màn hình nhỏ. | Chưa commit |
+| 07/12/2026 | Định hướng tiếp theo: linh căn → tu luyện → công pháp/kỹ năng. | Đã bổ sung câu hỏi thiết kế, lưu/migration, xác thực và tiêu chí kiểm thử ở mục 6; chưa chốt quy tắc chi tiết. | Chưa commit |
+| 07/12/2026 | Bổ sung dữ liệu tu tiên mẫu cho chủng tộc, huyết mạch, thiên phú và linh căn. | Danh mục mẫu giữ ID hiện có; chưa thay save, chưa gán ngũ hành cho nhân vật cũ hoặc áp dụng hiệu ứng. | Chưa commit |
