@@ -24,3 +24,5 @@ The pack is handpainted watercolor-style. CC0 means it can be used, modified and
 - Các ảnh gốc trong `public/assets/xianxia/` được giữ lại để đối chiếu. Nhân vật có ảnh ngồi và spritesheet đi bốn khung hình.
 
 - `disciple-male-walk.png`, `disciple-female-walk.png`: bộ bốn khung hình đi tạo bằng AI dựa trên tạo hình pixel của dự án, tháng 12/2026.
+
+- `items/linh-thao.png`: biểu tượng Linh Thảo pixel tạo bằng AI cho dự án, tháng 12/2026.

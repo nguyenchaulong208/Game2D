@@ -20,9 +20,15 @@ export default class BootScene extends Phaser.Scene {
     this.load.image("disciple-female-meditating", "assets/pixel/disciple-female-meditating.png");
     this.load.spritesheet("disciple-male-walk", "assets/pixel/disciple-male-walk.png", { frameWidth: 270, frameHeight: 360 });
     this.load.spritesheet("disciple-female-walk", "assets/pixel/disciple-female-walk.png", { frameWidth: 270, frameHeight: 360 });
+    this.load.image("item-linh-thao", "assets/pixel/items/linh-thao.png");
   }
 
   create() {
+    const icon = this.make.graphics({ x: 0, y: 0, add: false });
+    icon.fillStyle(0x8da89b).fillRoundedRect(8, 8, 48, 48, 8);
+    icon.lineStyle(4, 0xe8d4a1).strokeRoundedRect(8, 8, 48, 48, 8);
+    icon.generateTexture("item-unknown", 64, 64);
+    icon.destroy();
     createWatercolorTexture(this, "watercolor-bg");
     const entry = this.registry.get("entry");
     this.scene.start(entry.startScene ?? "WorldMapScene", { characterId: entry.characterId });
