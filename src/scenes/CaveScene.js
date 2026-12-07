@@ -41,6 +41,9 @@ export default class CaveScene extends Phaser.Scene {
     this.add.rectangle(width / 2, 35, width, 70, 0x10231c, .97);
     addText(this, 18, 10, this.character.name, { fontSize: portrait ? "17px" : "20px", color: "#f4e2ba" });
     this.realmText = addText(this, 18, 37, "", { fontSize: "13px", color: "#cdbd98" });
+    this.add.rectangle(18, 61, 150, 5, 0x587363).setOrigin(0, .5);
+    this.cultivationFill = this.add.rectangle(18, 61, 150, 5, 0xd8c487).setOrigin(0, .5);
+    this.cultivationText = addText(this, 177, 53, "", { fontSize: "11px", color: "#e9d8a9" });
     addButton(this, width - 70, 35, 120, 42, "Bản đồ", () => this.leave(), { fontSize: "16px" });
     this.hint = addText(this, width / 2, top + displayedHeight + 24, "Chạm để di chuyển · Chạm vật thể để tương tác", {
       fontSize: portrait ? "13px" : "15px", color: "#e4d8b8", wordWrap: { width: width - 30 }, align: "center",
@@ -72,9 +75,10 @@ export default class CaveScene extends Phaser.Scene {
     const marker = this.add.container(x, y);
     const text = addText(this, 0, 0, label, { fontSize: "14px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 5 }).setOrigin(.5);
     marker.add(text).setSize(100, 44).setInteractive({ useHandCursor: true }).setDepth(5);
-    this.hotspots.push({ text, destinationX });
+    const hotspot = { text, destinationX, label, ready: false };
+    this.hotspots.push(hotspot);
     marker.on("pointerover", () => text.setColor("#f9d58b"));
-    marker.on("pointerout", () => text.setColor("#fff5d7"));
+    marker.on("pointerout", () => text.setColor(hotspot.ready ? "#f9d58b" : "#fff5d7"));
     marker.on("pointerdown", (_pointer, _x, _y, event) => {
       event.stopPropagation();
       if (this.dialog || (this.activity && label !== "Cửa động")) return;
@@ -142,18 +146,18 @@ export default class CaveScene extends Phaser.Scene {
     const w = Math.min(width - 36, 440);
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x07130f, .8)
       .setInteractive().setDepth(50);
-    const panel = this.add.rectangle(width / 2, height / 2, w, 240, 0x183329)
+    const panel = this.add.rectangle(width / 2, height / 2, w, 300, 0x183329)
       .setStrokeStyle(2, 0xbca775).setDepth(51);
-    const heading = addText(this, width / 2, height / 2 - 86, title, { fontSize: "23px", color: "#f4e2ba" }).setOrigin(.5).setDepth(52);
-    const detail = addText(this, width / 2, height / 2 - 36, body, { fontSize: "16px", color: "#e3d5b8", wordWrap: { width: w - 42 }, lineSpacing: 8 }).setOrigin(.5, 0).setDepth(52);
-    const close = this.add.text(width / 2 + w / 2 - 22, height / 2 - 100, "✕", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+    const heading = addText(this, width / 2, height / 2 - 116, title, { fontSize: "23px", color: "#f4e2ba" }).setOrigin(.5).setDepth(52);
+    const detail = addText(this, width / 2, height / 2 - 78, body, { fontSize: "15px", color: "#e3d5b8", wordWrap: { width: w - 42 }, lineSpacing: 7 }).setOrigin(.5, 0).setDepth(52);
+    const close = this.add.text(width / 2 + w / 2 - 22, height / 2 - 130, "✕", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
     const objects = [overlay, panel, heading, detail, close];
     this.dialog = objects;
     const dismiss = () => { objects.forEach(object => object.destroy()); this.dialog = null; };
     close.on("pointerdown", dismiss);
     overlay.on("pointerdown", dismiss);
     if (actionLabel) {
-      const button = this.add.text(width / 2, height / 2 + 76, actionLabel, { fontSize: "17px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 22, y: 9 } }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+      const button = this.add.text(width / 2, height / 2 + 110, actionLabel, { fontSize: "17px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 22, y: 9 } }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
       objects.push(button);
       button.on("pointerdown", () => { dismiss(); action(); });
     }
@@ -169,7 +173,9 @@ export default class CaveScene extends Phaser.Scene {
     const current = this.character.cultivation ?? 0;
     if (threshold === undefined) { this.showDialog("Đột phá", "Bạn đã đạt giới hạn cảnh giới hiện tại."); return; }
     const ready = current >= threshold;
-    this.showDialog("Đột phá", `${levelLabel(this.character)}\nTu vi: ${current} / ${threshold}\n${ready ? "Đã đủ tu vi để đột phá. Tỷ lệ thành công: 100%." : `Cần thêm ${threshold - current} tu vi.`}`,
+    const nextLevel = breakthrough({ ...this.character, cultivation: threshold });
+    if (!nextLevel) { this.showDialog("Đột phá", "Bạn đã đạt giới hạn cảnh giới hiện tại."); return; }
+    this.showDialog("Đột phá", `Hiện tại: ${levelLabel(this.character)}\nTiếp theo: ${levelLabel(nextLevel)}\nTu vi: ${current} / ${threshold}\n${ready ? `Sẵn sàng · Tiêu hao ${threshold} tu vi · Thành công 100%` : `Cần thêm ${threshold - current} tu vi để đột phá.`}`,
       ready ? "Đột phá" : null, () => {
         if (this.saving || this.activity) return;
         const next = breakthrough(this.character);
@@ -220,7 +226,17 @@ export default class CaveScene extends Phaser.Scene {
   }
 
   refresh() {
-    this.realmText.setText(levelLabel(this.character) + " · Tu vi " + this.character.cultivation);
+    const cultivation = this.character.cultivation ?? 0;
+    const threshold = getCultivationThreshold(this.character);
+    this.realmText.setText(levelLabel(this.character));
+    this.cultivationText.setText(threshold === undefined ? `Tu vi ${cultivation} · Tối đa` : `Tu vi ${cultivation} / ${threshold}`);
+    this.cultivationFill.setScale(threshold === undefined ? 1 : Phaser.Math.Clamp(cultivation / threshold, 0, 1), 1);
+    const breakthroughHotspot = this.hotspots.find(hotspot => hotspot.label === "Đột phá");
+    if (breakthroughHotspot) {
+      breakthroughHotspot.ready = threshold !== undefined && cultivation >= threshold;
+      breakthroughHotspot.text.setText(breakthroughHotspot.ready ? "✦ Đột phá" : "Đột phá")
+        .setColor(breakthroughHotspot.ready ? "#f9d58b" : "#fff5d7");
+    }
     this.message.setText(this.activity
       ? "Đang bế quan · Còn " + this.activity.remaining + " giây"
       : this.character.mapJournal ?? "Chạm vào bồ đoàn để bắt đầu bế quan.");
