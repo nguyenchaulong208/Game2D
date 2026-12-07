@@ -85,6 +85,7 @@ export default class WorldMapScene extends Phaser.Scene {
       document.removeEventListener("visibilitychange", skipNextFrame);
     });
     this.refresh();
+    this.registry.get("entry").onReady?.();
   }
 
   text(x, y, value, fontSize, width = 900) {
