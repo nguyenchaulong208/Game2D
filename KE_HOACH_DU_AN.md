@@ -170,6 +170,8 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
    - [ ] Thiết kế dừng khi đăng xuất; quy định riêng khi chuyển tab, mất mạng, tải lại và nhiều phiên. Kiểm tra không mất hoặc nhân đôi thưởng.
    - [ ] Thiết kế tính toán, xác thực và ghi nhận tiến trình phía máy chủ trước khi dùng làm cơ chế online chính thức.
 3. **Công pháp và kỹ năng:** bắt đầu bằng một chủ tu, sau đó mới thử chiến kỹ.
+   - [~] Có danh mục ID mẫu và mục xem trước trong bảng nhân vật; chưa cấp, học, lắp, lưu hoặc áp dụng hiệu ứng.
+   - [~] Migration 003 đã được người dùng chạy; API thử nhận, lĩnh ngộ, lắp/tháo và đọc lại đạt. Chủ tu thử cộng 5% bế quan trên client; chưa kiểm thử toàn bộ giao diện và lượt bế quan thực tế, ngọc giản chưa thuộc túi đồ tổng quát.
    - [ ] Chốt khái niệm bí tịch, học/lĩnh ngộ, điều kiện, có tiêu hao bí tịch hay không và các ô lắp.
    - [ ] Thiết kế một chủ tu mẫu; thử học, lắp/tháo và thể hiện tác động tu luyện sau khi chốt công thức.
    - [ ] Thiết kế một chiến kỹ, linh lực, thời gian hồi và một trận thử; chưa coi 10 ô dự kiến trong giao diện là tính năng đã mở.
@@ -239,3 +241,8 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Thay nền động phủ bằng ảnh hồ/cây hoa người dùng cung cấp. | Dùng một lớp ảnh phủ cảnh, màn dọc cắt hai mép; đã đặt lại vị trí thử. Cần kiểm tra trực quan/chạm và xác minh nguồn, giấy phép trước phát hành; ảnh không cùng phong cách pixel với nhân vật hiện tại. | Chưa commit |
 | 07/12/2026 | Đồng bộ hiển thị hệ linh căn trong hồ sơ và bảng nhân vật. | Dùng chung quy tắc đọc dữ liệu mới/cũ, không tự gán hệ; build và 19 kiểm thử logic đạt. Chưa thử chọn hệ cũ hợp lệ, chọn lặp, giao diện và mất kết nối. | Chưa commit |
 | 07/12/2026 | Thử vòng tu luyện liên kết loại linh căn. | Bế quan giữ thưởng cố định theo lượt, hiển thị dự kiến và tương thích lượt cũ; hệ số và thưởng Linh Thảo chưa phải quyết định cuối. Cần kiểm thử UI, quay lại/tải lại, mất mạng, xung đột và xác thực máy chủ. | Chưa commit |
+| 07/12/2026 | Tạo danh mục xem trước công pháp mẫu. | Có Thanh Tâm Quyết, Thanh Phong Kiếm, Lưu Vân Bộ và kiểm thử dữ liệu; chưa có luồng nhận/học/lắp hay hiệu ứng. | Chưa commit |
+| 07/12/2026 | Chuẩn bị vòng Thanh Tâm Quyết và migration 003. | Có giao diện/RPC thử nhận một lần, lĩnh ngộ tiêu hao và lắp/tháo; chưa chạy migration hay kiểm thử API thực tế, chưa áp dụng hiệu ứng tu luyện. | Chưa commit |
+| 07/12/2026 | Nối hiệu ứng bế quan thử của Thanh Tâm Quyết. | Client cộng 5% khi đã học/lắp, cố định thưởng theo lượt; cần chạy migration 003, thử luồng thực tế, mất mạng và chuyển tính toán có thẩm quyền sang máy chủ. | Chưa commit |
+| 07/12/2026 | Kiểm tra API Thanh Tâm Quyết trên Supabase thử nghiệm. | Migration 003 đã chạy; kiểm tra nhận và học lặp, lắp/tháo, đọc lại và từ chối nhân vật không tồn tại đạt. Lâm Vân đã học, hiện tháo chủ tu; chưa thử toàn vòng giao diện/bế quan và mất mạng. | Chưa commit |
+| 07/12/2026 | Hiển thị công pháp đã học trong túi đồ. | Đọc trạng thái Supabase và hiển thị công pháp đã học ở nhóm Công pháp, kể cả chưa lắp; ngọc giản chưa lĩnh ngộ ở nhóm Bí tịch. Build và 24 kiểm thử logic đạt; cần thử trực tiếp giao diện và các trường hợp lỗi mạng. | Chưa commit |

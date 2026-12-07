@@ -102,10 +102,11 @@ export const MEDITATION_ROOT_PERCENT = Object.freeze({
   tu_linh_can: 95, ngu_linh_can: 90, bien_di: 100,
 });
 
-export function getCaveMeditationReward(character) {
+export function getCaveMeditationReward(character, { thanhTamQuyetEquipped = false } = {}) {
   const percent = Object.hasOwn(MEDITATION_ROOT_PERCENT, character?.rootCode)
     ? MEDITATION_ROOT_PERCENT[character.rootCode] : 100;
-  return Math.round(CAVE_MEDITATION.cultivation * percent / 100);
+  const rootReward = Math.round(CAVE_MEDITATION.cultivation * percent / 100);
+  return thanhTamQuyetEquipped === true ? Math.round(rootReward * 1.05) : rootReward;
 }
 
 export function completeCaveMeditation(character, activity = character.mapActivity) {

@@ -6,6 +6,8 @@ import { resolveRootElements, rootElementsLabel, validRootElements } from "./lib
 import { ELEMENT_CONTENT, ROOT_CONTENT } from "./lib/cultivation-content.js";
 import { chooseLegacyRoots, loadLegacyRoots } from "./lib/legacy-roots.js";
 import { inventoryEntries } from "./lib/items.js";
+import { TECHNIQUES, TECHNIQUE_TYPES, trialTechniqueInventoryEntry } from "./lib/techniques.js";
+import { loadTrialTechnique, updateTrialTechnique } from "./lib/trial-technique.js";
 import "./character-info.css";
 
 export function openCharacterInfo(character, { showInventory = false, onInventory } = {}) {
@@ -139,6 +141,7 @@ export function openCharacterInfo(character, { showInventory = false, onInventor
   skillNote.textContent = "Các ô dự kiến · hệ thống chưa triển khai";
   const skillGrid = document.createElement("div");
   skillGrid.className = "character-skill-grid";
+  let mainTechniqueSlot;
   for (const [label, count] of [["Chủ tu", 1], ["Chiến kỹ", 5], ["Thần thông", 3], ["Thân pháp", 1]]) {
     for (let i = 0; i < count; i++) {
       const slot = document.createElement("div");
@@ -146,11 +149,94 @@ export function openCharacterInfo(character, { showInventory = false, onInventor
       slot.textContent = count > 1 ? `${label} ${i + 1}` : label;
       const empty = document.createElement("small");
       empty.textContent = "Chưa mở";
+      if (label === "Chủ tu") mainTechniqueSlot = empty;
       slot.append(empty);
       skillGrid.append(slot);
     }
   }
   skillSection.append(skillTitle, skillNote, skillGrid);
+  const trialPanel = document.createElement("div");
+  trialPanel.className = "character-technique-preview";
+  const trialTitle = document.createElement("strong");
+  trialTitle.textContent = "Thanh Tâm Quyết";
+  const trialStatus = document.createElement("p");
+  trialStatus.setAttribute("role", "status");
+  trialStatus.textContent = "Đang tải công pháp…";
+  const trialAction = document.createElement("button");
+  trialAction.type = "button";
+  trialAction.hidden = true;
+  let techniqueState;
+  function renderTechnique(state) {
+    techniqueState = state;
+    trialAction.hidden = false;
+    if (!state) {
+      trialStatus.textContent = "Chưa nhận Ngọc giản Thanh Tâm Quyết.";
+      trialAction.textContent = "Nhận ngọc giản mẫu";
+      mainTechniqueSlot.textContent = "Chưa mở";
+    } else if (!state.learned) {
+      trialStatus.textContent = "Đã có ngọc giản. Lĩnh ngộ sẽ tiêu hao ngọc giản mẫu.";
+      trialAction.textContent = "Lĩnh ngộ";
+      mainTechniqueSlot.textContent = "Chưa học";
+    } else {
+      trialStatus.textContent = state.equipped
+        ? "Đã học và đang lắp chủ tu. Thưởng tu vi bế quan +5% (thử nghiệm)."
+        : "Đã học, chưa lắp chủ tu. Lắp để nhận thưởng tu vi bế quan +5% (thử nghiệm).";
+      trialAction.textContent = state.equipped ? "Tháo chủ tu" : "Lắp chủ tu";
+      mainTechniqueSlot.textContent = state.equipped ? "Thanh Tâm Quyết" : "Trống";
+    }
+    if (inventoryList) {
+      inventoryList.querySelector('[data-trial-scroll]')?.remove();
+      const entry = trialTechniqueInventoryEntry(state);
+      if (entry) {
+        const item = document.createElement("li");
+        item.dataset.trialScroll = "true";
+        const name = document.createElement("strong");
+        name.textContent = entry.name;
+        const detail = document.createElement("small");
+        detail.textContent = `${entry.type} · ×1${state.learned ? (state.equipped ? " · Đang lắp" : " · Chưa lắp") : ""}`;
+        item.append(name, detail);
+        inventoryList.append(item);
+      }
+      if (inventoryList.children.length) inventoryEmpty.textContent = "";
+    }
+  }
+  trialAction.addEventListener("click", async () => {
+    trialAction.disabled = true;
+    trialStatus.textContent = "Đang lưu…";
+    const action = !techniqueState ? "claim" : !techniqueState.learned ? "learn" : techniqueState.equipped ? "unequip" : "equip";
+    try {
+      await updateTrialTechnique(character.id, action);
+      const state = await loadTrialTechnique(character.id);
+      if (dialog.isConnected) renderTechnique(state);
+    } catch {
+      if (dialog.isConnected) {
+        trialStatus.textContent = "Không thể lưu công pháp. Kiểm tra kết nối và tải lại bảng để xác nhận trạng thái.";
+        trialAction.hidden = true;
+      }
+    } finally {
+      trialAction.disabled = false;
+    }
+  });
+  trialPanel.append(trialTitle, trialStatus, trialAction);
+  skillSection.append(trialPanel);
+  const preview = document.createElement("details");
+  preview.className = "character-technique-preview";
+  const previewTitle = document.createElement("summary");
+  previewTitle.textContent = "Xem công pháp mẫu";
+  preview.append(previewTitle);
+  const previewNote = document.createElement("p");
+  previewNote.textContent = "Danh mục tham khảo; trạng thái đã học và lắp được hiển thị phía trên.";
+  preview.append(previewNote);
+  for (const technique of Object.values(TECHNIQUES)) {
+    const card = document.createElement("article");
+    const name = document.createElement("strong");
+    name.textContent = `${technique.name} · ${TECHNIQUE_TYPES[technique.type]}`;
+    const description = document.createElement("p");
+    description.textContent = `${technique.description} ${technique.preview}`;
+    card.append(name, description);
+    preview.append(card);
+  }
+  skillSection.append(preview);
   dialog.append(skillSection);
   const stats = calculateCombatStats(character);
   const combat = section("Chỉ số chiến đấu · thử nghiệm", [
@@ -167,6 +253,12 @@ export function openCharacterInfo(character, { showInventory = false, onInventor
   document.body.append(dialog);
   dialog.showModal();
   close.focus();
+
+  loadTrialTechnique(character.id).then(state => {
+    if (dialog.isConnected) renderTechnique(state);
+  }).catch(() => {
+    if (dialog.isConnected) trialStatus.textContent = "Chưa tải được công pháp. Kiểm tra kết nối và migration 003.";
+  });
 
   function displayRoots(elements) {
     const label = rootElementsLabel({ ...character, rootElements: elements });

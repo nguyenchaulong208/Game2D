@@ -44,6 +44,8 @@ test('thưởng bế quan theo linh căn được chốt khi bắt đầu lượ
   assert.equal(getCaveMeditationReward(player), 110);
   assert.equal(getCaveMeditationReward({ rootCode: 'ngu_linh_can' }), 90);
   assert.equal(getCaveMeditationReward({ rootCode: 'khong_ro' }), 100);
+  assert.equal(getCaveMeditationReward(player, { thanhTamQuyetEquipped: true }), 116);
+  assert.equal(getCaveMeditationReward({ rootCode: 'tam_linh_can' }, { thanhTamQuyetEquipped: true }), 105);
   const activity = { locationId: 'cave', remaining: 1, cultivationReward: 110 };
   const next = completeCaveMeditation({ ...player, rootCode: 'tam_linh_can', cultivation: 0 }, activity);
   assert.equal(next.cultivation, 110);

@@ -30,3 +30,12 @@ trợ. Nhân vật đã có trường `rootElements` trong save không dùng lu�
 Save JSON hiện vẫn cho client ghi trực tiếp, bao gồm loại linh căn và hệ của
 nhân vật mới. Do đó migration này chỉ bảo vệ bản ghi lựa chọn riêng, **chưa**
 xác thực toàn bộ dữ liệu linh căn và chưa phải giải pháp chống gian lận đầy đủ.
+
+## 003 — Thanh Tâm Quyết thử nghiệm
+
+Chạy `003_thanh_tam_quyet.sql` sau 002. Tạo bản ghi riêng cho mỗi nhân vật;
+không tự cấp ngọc giản. Nhận một lần, lĩnh ngộ tiêu hao ngọc giản thử và lắp
+hoặc tháo chủ tu qua RPC. Các thao tác lặp an toàn đối với bản ghi này. Ngọc
+giản thử chưa tích hợp hệ túi đồ tổng quát; client thử cộng 5% thưởng bế quan
+khi đã lắp, chưa xác thực phần thưởng ở máy chủ.
+Save JSON cũ vẫn do client ghi, do đó toàn bộ tiến trình chưa được bảo vệ.

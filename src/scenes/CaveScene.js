@@ -4,6 +4,8 @@ import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCaveMeditationReward, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 import { inventoryEntries, ITEM_CATEGORIES, ITEMS } from "../lib/items.js";
 import { claimTrialSword, loadTrialSword, setTrialSwordEquipped } from "../lib/trial-sword.js";
+import { loadTrialTechnique } from "../lib/trial-technique.js";
+import { trialTechniqueInventoryEntry } from "../lib/techniques.js";
 
 const DURATION = CAVE_MEDITATION.duration;
 
@@ -143,19 +145,30 @@ export default class CaveScene extends Phaser.Scene {
       onComplete: () => { this.player.stop().setFrame(1); action?.(); } });
   }
 
-  showMeditation() {
+  async showMeditation() {
     if (this.activity || this.saving) return;
     if (this.character.mapActivity && this.character.mapActivity.locationId !== "cave") {
       this.registry.get("entry").onLog?.("Hệ thống", "Hãy hoàn thành hoạt động đang diễn ra trước khi bế quan.");
       return;
     }
-    this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${getCaveMeditationReward(this.character)} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nLinh căn ảnh hưởng phần thưởng thử.\nTiến trình dừng khi đăng xuất.`, "Bắt đầu", () => this.meditate());
+    this.saving = true;
+    try {
+      const technique = await loadTrialTechnique(this.character.id);
+      if (!this.scene.isActive() || this.dialog || this.activity) return;
+      const equipped = technique?.learned === true && technique?.equipped === true;
+      const reward = getCaveMeditationReward(this.character, { thanhTamQuyetEquipped: equipped });
+      this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${reward} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nChủ tu: ${equipped ? "Thanh Tâm Quyết · +5%" : "Chưa lắp"}\nThông số đang thử nghiệm.`, "Bắt đầu", () => this.meditate(reward));
+    } catch {
+      if (this.scene.isActive()) this.showDialog("Bế quan", "Không tải được trạng thái chủ tu. Kiểm tra kết nối và migration 003 trước khi tiếp tục.");
+    } finally {
+      this.saving = false;
+    }
   }
 
-  meditate() {
+  meditate(reward) {
     if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng thử lại."); return; }
     if (this.activity || (this.character.mapActivity && this.character.mapActivity.locationId !== "cave")) return;
-    this.activity = { locationId: "cave", remaining: DURATION, cultivationReward: getCaveMeditationReward(this.character) };
+    this.activity = { locationId: "cave", remaining: DURATION, cultivationReward: reward };
     this.registry.get("entry").onLog?.("Tu luyện", "Bắt đầu bế quan.");
     this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
     this.refresh();
@@ -214,6 +227,7 @@ export default class CaveScene extends Phaser.Scene {
     const panelWidth = Math.min(width - 32, 520);
     const cx = width / 2, cy = height / 2;
     let allEntries = inventoryEntries(this.character.inventory);
+    const categories = [...ITEM_CATEGORIES, "Công pháp"];
     let entries = allEntries;
     const objects = [];
     const add = object => { objects.push(object); return object; };
@@ -311,12 +325,12 @@ export default class CaveScene extends Phaser.Scene {
       });
       pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Không có vật phẩm");
       previous.setVisible(pages > 1); next.setVisible(pages > 1);
-      categoryText.setText(ITEM_CATEGORIES[categoryIndex]);
+      categoryText.setText(categories[categoryIndex]);
       hint.setText(entries.length ? "Rê chuột hoặc chạm vào vật phẩm để xem thông tin" : "Chưa có vật phẩm trong nhóm này.");
     }
     function changeCategory(direction) {
-      categoryIndex = (categoryIndex + direction + ITEM_CATEGORIES.length) % ITEM_CATEGORIES.length;
-      const category = ITEM_CATEGORIES[categoryIndex];
+      categoryIndex = (categoryIndex + direction + categories.length) % categories.length;
+      const category = categories[categoryIndex];
       entries = categoryIndex === 0 ? allEntries : allEntries.filter(item => item.type === category);
       page = 0; pages = Math.max(1, Math.ceil(entries.length / pageSize)); render();
     }
@@ -335,13 +349,24 @@ export default class CaveScene extends Phaser.Scene {
       } else {
         swordButton.setText("Nhận Thanh Trúc Kiếm").setVisible(true);
       }
-      const category = ITEM_CATEGORIES[categoryIndex];
+      const category = categories[categoryIndex];
       entries = categoryIndex === 0 ? allEntries : allEntries.filter(item => item.type === category);
       pages = Math.max(1, Math.ceil(entries.length / pageSize));
       render();
     }).catch(() => {
       if (this.dialog !== objects) return;
       swordButton.setText("Không tải được trang bị").setVisible(true);
+    });
+    loadTrialTechnique(this.character.id).then(state => {
+      if (this.dialog !== objects) return;
+      const item = trialTechniqueInventoryEntry(state);
+      if (item) allEntries = [...allEntries, item];
+      const category = categories[categoryIndex];
+      entries = categoryIndex === 0 ? allEntries : allEntries.filter(entry => entry.type === category);
+      pages = Math.max(1, Math.ceil(entries.length / pageSize));
+      render();
+    }).catch(() => {
+      if (this.dialog === objects) hint.setText("Không tải được dữ liệu công pháp.");
     });
   }
 

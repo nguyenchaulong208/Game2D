@@ -58,11 +58,13 @@ trường trạng thái.
 
 ## Định hướng tu luyện và công pháp mẫu
 
-- **Thanh Tâm Quyết:** chủ tu nhập môn, dự kiến giúp ổn định tâm cảnh và hỗ
-  trợ hấp thu linh khí. Chưa chốt ID lưu, nguồn nhận hay hiệu ứng.
-- **Thanh Phong Kiếm:** chiến kỹ đơn thể dự kiến; chưa chốt hệ, sát thương,
+- **Thanh Tâm Quyết** (`thanh_tam_quyet`): chủ tu nhập môn, bản thử cộng 5%
+  tu vi bế quan sau hệ số linh căn, làm tròn số nguyên. Cần chốt nguồn nhận và
+  cân bằng; hiệu ứng hiện tính trên client.
+- **Thanh Phong Kiếm** (`thanh_phong_kiem`): chiến kỹ đơn thể dự kiến; chưa chốt hệ, sát thương,
   tiêu hao linh lực hoặc hồi chiêu.
-- **Lưu Vân Bộ:** thân pháp dự kiến hỗ trợ sinh tồn; chưa chốt cơ chế né tránh.
+- **Lưu Vân Bộ** (`luu_van_bo`): thân pháp dự kiến hỗ trợ sinh tồn; chưa chốt cơ chế né tránh.
 
 Không tự gán các hệ này cho nhân vật hoặc coi là kỹ năng đã học. Trước khi
 triển khai cần thống nhất số liệu, quy tắc, luồng nhận và xác thực máy chủ.
+Danh mục xem trước trong `src/lib/techniques.js` chưa được ghi vào save.
