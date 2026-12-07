@@ -164,6 +164,7 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
    - [ ] Định nghĩa ID ổn định, xác thực, hiển thị và migration cho save cũ. Không tự suy đoán hệ từ loại linh căn đã lưu; thống nhất cách xử lý nhân vật cũ trước khi cập nhật.
    - [ ] Thiết kế kiểm thử tạo mới, tải lại, dữ liệu thiếu/không hợp lệ và hiển thị trên điện thoại.
 2. **Tu luyện:** thống nhất luật chơi trước khi thay số thử hiện tại.
+   - [~] Bế quan mẫu có thưởng theo loại linh căn, hiển thị trước khi bắt đầu và ghi cố định theo lượt; lượt cũ thiếu thông tin giữ mức 100. Hệ số là bản thử, chưa xác thực máy chủ hay kiểm thử toàn luồng mạng.
    - [ ] Chốt thời gian, tốc độ, nguồn tu vi, ảnh hưởng linh căn/công pháp, và phần thưởng Linh Thảo.
    - [ ] Chốt đột phá bậc nhỏ/đại cảnh, chi phí, điều kiện, khả năng thất bại, tu vi dư và giới hạn.
    - [ ] Thiết kế dừng khi đăng xuất; quy định riêng khi chuyển tab, mất mạng, tải lại và nhiều phiên. Kiểm tra không mất hoặc nhân đôi thưởng.
@@ -237,3 +238,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Chuyển lối vào túi đồ từ tủ trong cảnh lên HUD. | Biểu tượng HUD mở bảng nhân vật kèm túi đồ; chiếc tủ vẫn nằm trong ảnh nền cũ, cần thay nền khi có asset phù hợp. Chưa kiểm tra chạm thực tế. | Chưa commit |
 | 07/12/2026 | Thay nền động phủ bằng ảnh hồ/cây hoa người dùng cung cấp. | Dùng một lớp ảnh phủ cảnh, màn dọc cắt hai mép; đã đặt lại vị trí thử. Cần kiểm tra trực quan/chạm và xác minh nguồn, giấy phép trước phát hành; ảnh không cùng phong cách pixel với nhân vật hiện tại. | Chưa commit |
 | 07/12/2026 | Đồng bộ hiển thị hệ linh căn trong hồ sơ và bảng nhân vật. | Dùng chung quy tắc đọc dữ liệu mới/cũ, không tự gán hệ; build và 19 kiểm thử logic đạt. Chưa thử chọn hệ cũ hợp lệ, chọn lặp, giao diện và mất kết nối. | Chưa commit |
+| 07/12/2026 | Thử vòng tu luyện liên kết loại linh căn. | Bế quan giữ thưởng cố định theo lượt, hiển thị dự kiến và tương thích lượt cũ; hệ số và thưởng Linh Thảo chưa phải quyết định cuối. Cần kiểm thử UI, quay lại/tải lại, mất mạng, xung đột và xác thực máy chủ. | Chưa commit |

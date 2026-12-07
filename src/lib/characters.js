@@ -96,10 +96,25 @@ export function breakthrough(character) {
 }
 
 export const CAVE_MEDITATION = Object.freeze({ duration: 10, cultivation: 100, herb: 1 });
+// Chỉ là hệ số thử để dựng vòng chơi; chưa phải cân bằng chính thức.
+export const MEDITATION_ROOT_PERCENT = Object.freeze({
+  thien_linh_can: 110, song_linh_can: 105, tam_linh_can: 100,
+  tu_linh_can: 95, ngu_linh_can: 90, bien_di: 100,
+});
 
-export function completeCaveMeditation(character) {
+export function getCaveMeditationReward(character) {
+  const percent = Object.hasOwn(MEDITATION_ROOT_PERCENT, character?.rootCode)
+    ? MEDITATION_ROOT_PERCENT[character.rootCode] : 100;
+  return Math.round(CAVE_MEDITATION.cultivation * percent / 100);
+}
+
+export function completeCaveMeditation(character, activity = character.mapActivity) {
+  // Các lượt cũ không lưu thưởng cố định được giữ mức 100 như trước.
+  const recorded = activity?.cultivationReward;
+  const reward = Number.isSafeInteger(recorded) && recorded >= 1 && recorded <= 1000
+    ? recorded : CAVE_MEDITATION.cultivation;
   const inventory = { ...(character.inventory ?? {}) };
   inventory.linh_thao = (inventory.linh_thao ?? 0) + CAVE_MEDITATION.herb;
-  return { ...gainCultivation(character, CAVE_MEDITATION.cultivation), inventory,
-    mapActivity: null, mapJournal: `Bế quan hoàn tất · +${CAVE_MEDITATION.cultivation} tu vi · +${CAVE_MEDITATION.herb} Linh thảo` };
+  return { ...gainCultivation(character, reward), inventory,
+    mapActivity: null, mapJournal: `Bế quan hoàn tất · +${reward} tu vi · +${CAVE_MEDITATION.herb} Linh thảo` };
 }

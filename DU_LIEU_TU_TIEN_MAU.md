@@ -18,6 +18,13 @@ Linh căn mẫu: thiên một hệ, song hai hệ, tam ba hệ, tứ bốn hệ,
 Biến dị là trường hợp riêng chưa chốt số hệ hay danh sách hệ. Nhãn ngũ hành
 hiện chỉ là chủ đề, chưa quy định sát thương, tương khắc hay tốc độ tu luyện.
 
+Trong lát cắt bế quan thử nghiệm, **loại** linh căn điều chỉnh thưởng tu vi
+trên mức cơ bản 100: thiên 110%, song 105%, tam 100%, tứ 95%, ngũ 90%,
+biến dị/chưa nhận diện 100%. Các hệ Kim–Mộc–Thủy–Hỏa–Thổ chưa ảnh hưởng.
+Thưởng được ghi vào lượt khi bắt đầu; lượt cũ thiếu thông tin thưởng vẫn nhận
+100 như trước. Đây là số mẫu trên client, chưa phải cân bằng chính thức hay
+giao dịch được máy chủ xác thực.
+
 Nhân vật mới chọn đúng số hệ trong màn tạo nhân vật; save lưu thêm mảng
 `rootElements` với ID ngũ hành. Linh căn biến dị chưa gán hệ. Nhân vật cũ
 chỉ có `rootCode` tiếp tục hiển thị **chưa xác định**, không tự gán hay sửa

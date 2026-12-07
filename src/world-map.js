@@ -109,11 +109,12 @@ export function mountWorldMap(container, entry) {
     lastTick = now;
     let next = { ...character, worldSeconds: (character.worldSeconds ?? 0) + 1 };
     if (activity) {
+      const previousActivity = activity;
       const mode = modes[activity.locationId];
       const remaining = activity.remaining - 1;
       activity = remaining > 0 ? { ...activity, remaining } : null;
       next.mapActivity = activity;
-      if (!activity) { next = mode === modes.cave ? completeCaveMeditation(next) : gainCultivation(next, mode.reward); if (mode !== modes.cave) next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`; notice = ""; }
+      if (!activity) { next = mode === modes.cave ? completeCaveMeditation(next, previousActivity) : gainCultivation(next, mode.reward); if (mode !== modes.cave) next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`; notice = ""; }
     }
     commit(next).catch(() => {});
   }, 1000);

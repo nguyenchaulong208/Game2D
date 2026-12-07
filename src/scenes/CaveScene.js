@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
-import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
+import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCaveMeditationReward, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 import { inventoryEntries, ITEM_CATEGORIES, ITEMS } from "../lib/items.js";
 import { claimTrialSword, loadTrialSword, setTrialSwordEquipped } from "../lib/trial-sword.js";
 
@@ -149,13 +149,13 @@ export default class CaveScene extends Phaser.Scene {
       this.registry.get("entry").onLog?.("Hệ thống", "Hãy hoàn thành hoạt động đang diễn ra trước khi bế quan.");
       return;
     }
-    this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${CAVE_MEDITATION.cultivation} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nTiến trình dừng khi đăng xuất.`, "Bắt đầu", () => this.meditate());
+    this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${getCaveMeditationReward(this.character)} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nLinh căn ảnh hưởng phần thưởng thử.\nTiến trình dừng khi đăng xuất.`, "Bắt đầu", () => this.meditate());
   }
 
   meditate() {
     if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng thử lại."); return; }
     if (this.activity || (this.character.mapActivity && this.character.mapActivity.locationId !== "cave")) return;
-    this.activity = { locationId: "cave", remaining: DURATION };
+    this.activity = { locationId: "cave", remaining: DURATION, cultivationReward: getCaveMeditationReward(this.character) };
     this.registry.get("entry").onLog?.("Tu luyện", "Bắt đầu bế quan.");
     this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
     this.refresh();
@@ -426,11 +426,12 @@ export default class CaveScene extends Phaser.Scene {
     let character = { ...this.character, worldSeconds: (this.character.worldSeconds ?? 0) + 1 };
     let completedJournal;
     if (this.activity) {
+      const previousActivity = this.activity;
       const remaining = this.activity.remaining - 1;
       this.activity = remaining > 0 ? { ...this.activity, remaining } : null;
       character.mapActivity = this.activity;
       if (!this.activity) {
-        character = completeCaveMeditation(character);
+        character = completeCaveMeditation(character, previousActivity);
         completedJournal = character.mapJournal;
       }
     }

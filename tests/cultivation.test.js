@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { breakthrough, completeCaveMeditation, createCharacter, getCultivationThreshold } from '../src/lib/characters.js';
+import { breakthrough, completeCaveMeditation, createCharacter, getCaveMeditationReward, getCultivationThreshold } from '../src/lib/characters.js';
 
 const character = () => createCharacter({ name: 'Kiểm thử', appearance: 'female' });
 
@@ -37,4 +37,21 @@ test('bế quan hoàn tất cộng thưởng, giữ vật phẩm cũ và kết t
   assert.equal(next.mapActivity, null);
   assert.equal(player.inventory.linh_thao, 2);
   assert.match(next.mapJournal, /100 tu vi/);
+});
+
+test('thưởng bế quan theo linh căn được chốt khi bắt đầu lượt', () => {
+  const player = { ...character(), rootCode: 'thien_linh_can' };
+  assert.equal(getCaveMeditationReward(player), 110);
+  assert.equal(getCaveMeditationReward({ rootCode: 'ngu_linh_can' }), 90);
+  assert.equal(getCaveMeditationReward({ rootCode: 'khong_ro' }), 100);
+  const activity = { locationId: 'cave', remaining: 1, cultivationReward: 110 };
+  const next = completeCaveMeditation({ ...player, rootCode: 'tam_linh_can', cultivation: 0 }, activity);
+  assert.equal(next.cultivation, 110);
+  assert.match(next.mapJournal, /\+110 tu vi/);
+});
+
+test('lượt cũ và phần thưởng không hợp lệ không đổi mức thử cũ', () => {
+  const player = { ...character(), rootCode: 'thien_linh_can', cultivation: 0 };
+  assert.equal(completeCaveMeditation(player, { remaining: 1 }).cultivation, 100);
+  assert.equal(completeCaveMeditation(player, { cultivationReward: -1 }).cultivation, 100);
 });
