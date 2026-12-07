@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
-import { inventoryEntries } from "../lib/items.js";
+import { inventoryEntries, ITEM_CATEGORIES } from "../lib/items.js";
 
 const DURATION = CAVE_MEDITATION.duration;
 
@@ -182,7 +182,8 @@ export default class CaveScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const panelWidth = Math.min(width - 32, 520);
     const cx = width / 2, cy = height / 2;
-    const entries = inventoryEntries(this.character.inventory);
+    const allEntries = inventoryEntries(this.character.inventory);
+    let entries = allEntries;
     const objects = [];
     const add = object => { objects.push(object); return object; };
     add(this.add.rectangle(cx, cy, width, height, 0x07130f, .84).setInteractive().setDepth(50));
@@ -194,9 +195,15 @@ export default class CaveScene extends Phaser.Scene {
     objects[0].on("pointerdown", dismiss);
     this.dialog = objects;
 
-    const detail = add(addText(this, cx - panelWidth / 2 + 22, cy + 55, "", {
-      fontSize: "14px", color: "#e3d5b8", align: "left", wordWrap: { width: panelWidth - 44 }, lineSpacing: 5,
-    }).setDepth(52));
+    const hint = add(addText(this, cx, cy + 105, "Rê chuột hoặc chạm vào vật phẩm để xem thông tin", {
+      fontSize: "13px", color: "#cbb98f", wordWrap: { width: panelWidth - 44 }, align: "center",
+    }).setOrigin(.5, 0).setDepth(52));
+    const tooltipWidth = Math.min(260, width - 32);
+    const tooltipBox = add(this.add.rectangle(0, 0, tooltipWidth, 10, 0x10271f, .98)
+      .setStrokeStyle(1, 0xd0b77e).setOrigin(0).setDepth(60).setVisible(false));
+    const tooltipText = add(addText(this, 0, 0, "", {
+      fontSize: "14px", color: "#f2e1ba", align: "left", wordWrap: { width: tooltipWidth - 24 }, lineSpacing: 5,
+    }).setDepth(61).setVisible(false));
     const pageLabel = add(addText(this, cx, cy + 20, "", { fontSize: "12px", color: "#cbb98f" }).setOrigin(.5).setDepth(52));
     const slots = [];
     const columns = 4, pageSize = 8, spacing = Math.min(74, (panelWidth - 40) / columns);
@@ -206,31 +213,67 @@ export default class CaveScene extends Phaser.Scene {
       const bg = add(this.add.rectangle(x, y, 56, 56, 0x0f241d).setStrokeStyle(1, 0x9c8b61).setDepth(52));
       const image = add(this.add.image(x, y - 2, "item-unknown").setDisplaySize(46, 46).setDepth(53).setVisible(false));
       const quantity = add(addText(this, x + 23, y + 18, "", { fontSize: "13px", color: "#fff4d7", stroke: "#102019", strokeThickness: 4 }).setOrigin(1, .5).setDepth(54));
-      bg.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (slots[index].item) select(slots[index].item); });
+      bg.setInteractive({ useHandCursor: true })
+        .on("pointerover", pointer => { if (!pointer.wasTouch && slots[index].item) showTooltip(slots[index]); })
+        .on("pointerout", pointer => { if (!pointer.wasTouch) hideTooltip(); })
+        .on("pointerdown", pointer => {
+          const slot = slots[index];
+          if (!slot.item) { hideTooltip(); return; }
+          if (pointer.wasTouch && activeSlot === slot) hideTooltip();
+          else showTooltip(slot);
+        });
       slots.push({ bg, image, quantity, item: null });
     }
     let page = 0;
-    const pages = Math.max(1, Math.ceil(entries.length / pageSize));
+    let pages = Math.max(1, Math.ceil(entries.length / pageSize));
     const previous = add(addText(this, cx - 80, cy + 20, "‹", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
     const next = add(addText(this, cx + 80, cy + 20, "›", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
-    function select(item) {
-      detail.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}`);
-      slots.forEach(slot => slot.bg.setStrokeStyle(slot.item?.id === item.id ? 2 : 1, slot.item?.id === item.id ? 0xe9ce8b : 0x9c8b61));
+    const categoryText = add(addText(this, cx, cy + 62, "", { fontSize: "14px", color: "#e8d4a1" }).setOrigin(.5).setDepth(52));
+    const categoryPrev = add(addText(this, cx - 145, cy + 62, "‹", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    const categoryNext = add(addText(this, cx + 145, cy + 62, "›", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    let categoryIndex = 0;
+    let activeSlot = null;
+    function hideTooltip() {
+      activeSlot = null;
+      tooltipBox.setVisible(false); tooltipText.setVisible(false);
+      slots.forEach(slot => slot.bg.setStrokeStyle(1, 0x9c8b61));
+    }
+    function showTooltip(slot) {
+      const item = slot.item;
+      activeSlot = slot;
+      tooltipText.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}${item.functionality ? `\n${item.functionality}` : ""}`);
+      const boxHeight = tooltipText.height + 24;
+      const right = slot.bg.x + 34;
+      const left = right + tooltipWidth <= width - 8 ? right : slot.bg.x - 34 - tooltipWidth;
+      const x = Phaser.Math.Clamp(left, 8, width - tooltipWidth - 8);
+      const y = Phaser.Math.Clamp(slot.bg.y - boxHeight / 2, 8, height - boxHeight - 8);
+      tooltipBox.setPosition(x, y).setDisplaySize(tooltipWidth, boxHeight).setVisible(true);
+      tooltipText.setPosition(x + 12, y + 12).setVisible(true);
+      slots.forEach(other => other.bg.setStrokeStyle(other === slot ? 2 : 1, other === slot ? 0xe9ce8b : 0x9c8b61));
     }
     function render() {
+      hideTooltip();
       slots.forEach((slot, index) => {
         const item = entries[page * pageSize + index];
         slot.item = item;
         slot.image.setVisible(Boolean(item));
-        if (item) slot.image.setTexture(item.icon).setDisplaySize(46, 46);
+        if (item) slot.image.setTexture(item.icon, item.frame).setDisplaySize(46, 46);
         slot.quantity.setText(item ? String(item.quantity) : "");
         slot.bg.setStrokeStyle(1, 0x9c8b61);
       });
-      pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Túi đồ trống");
+      pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Không có vật phẩm");
       previous.setVisible(pages > 1); next.setVisible(pages > 1);
-      if (slots[0].item) select(slots[0].item);
-      else detail.setText("Hãy bế quan hoặc khám phá để nhận vật phẩm.");
+      categoryText.setText(ITEM_CATEGORIES[categoryIndex]);
+      hint.setText(entries.length ? "Rê chuột hoặc chạm vào vật phẩm để xem thông tin" : "Chưa có vật phẩm trong nhóm này.");
     }
+    function changeCategory(direction) {
+      categoryIndex = (categoryIndex + direction + ITEM_CATEGORIES.length) % ITEM_CATEGORIES.length;
+      const category = ITEM_CATEGORIES[categoryIndex];
+      entries = categoryIndex === 0 ? allEntries : allEntries.filter(item => item.type === category);
+      page = 0; pages = Math.max(1, Math.ceil(entries.length / pageSize)); render();
+    }
+    categoryPrev.on("pointerdown", () => changeCategory(-1));
+    categoryNext.on("pointerdown", () => changeCategory(1));
     previous.on("pointerdown", () => { page = (page + pages - 1) % pages; render(); });
     next.on("pointerdown", () => { page = (page + 1) % pages; render(); });
     render();
