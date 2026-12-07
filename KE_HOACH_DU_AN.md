@@ -6,6 +6,8 @@
 
 Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; khả năng đóng gói Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
 
+**Quyết định hiện tại:** Đây là webgame online theo tài khoản. Tạm thời chưa có tương tác giữa người chơi theo thời gian thực; hoạt động và đồng hồ thiên địa dừng khi người chơi đăng xuất. Các tính năng tương tác khác và cách xử lý khi chuyển tab hoặc mất kết nối sẽ được thiết kế riêng, không mặc định giống đăng xuất.
+
 **Vòng chơi đầu tiên:** Tạo nhân vật → Vào động phủ → Bế quan nhận tu vi → Đột phá → Khám phá địa điểm → Thu thập tài nguyên → Trở về tiếp tục tu luyện.
 
 **Công nghệ đang chạy:** Vite + JavaScript; Phaser 3 cho cảnh động phủ, HTML/CSS cho bản đồ và các màn hình thông tin; Supabase cho tài khoản và dữ liệu lưu hiện tại. Đây là mô tả mã nguồn hiện tại, không phải cam kết thiết kế cuối cùng cho mọi nền tảng.
@@ -43,7 +45,7 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 | Nền tảng và engine | GDD cũ chọn Unity 2D, Android offline; bản hiện tại là web dùng Phaser 3 + Vite. | Tiếp tục lấy bản web Phaser làm nền trước mắt; xác định cách đóng gói Android ở giai đoạn riêng. Nếu đổi engine, lập kế hoạch chuyển đổi trước khi thực hiện. |
 | Online và lưu tài khoản | GDD cũ mô tả game offline; website hiện dùng Supabase và cần kết nối để lưu. | **Đã chốt: website là webgame online.** Thiết kế lưu theo tài khoản, xử lý mất kết nối và xung đột phiên; không mặc định áp dụng yêu cầu offline-first của GDD cũ. |
 | Đột phá | GDD đề xuất tự lên bậc nhỏ, qua đại cảnh có vật phẩm và xác suất; bản thử hiện đột phá thủ công, tiêu tu vi và 100% thành công. | Chốt quy tắc chính thức, chi phí, cách xử lý thất bại và cân bằng trước khi thay bản thử. |
-| Thời gian | GDD yêu cầu đồng hồ thiên địa chỉ chạy khi chơi; bản thử có bộ đếm 10 giây. | Kiểm tra thống nhất giữa các màn, chuyển tab, đóng/mở game và các trường hợp lưu lỗi. |
+| Thời gian | GDD yêu cầu đồng hồ thiên địa chỉ chạy khi chơi; bản thử có bộ đếm 10 giây. | **Đã chốt tạm thời: dừng hoạt động và đồng hồ khi đăng xuất.** Kiểm tra thống nhất giữa các màn, khi đăng xuất/đăng nhập lại; thiết kế riêng cách xử lý chuyển tab và mất kết nối. |
 | Phần thưởng | Bế quan thử cho tu vi và linh thảo; GDD phân biệt tu luyện và thu thập qua ngao du. | Quyết định nguồn linh thảo chính thức và cân bằng để mỗi hoạt động có mục đích riêng. |
 | Phạm vi MVP | GDD dự kiến tới Kim Đan, nhiều hệ thống và nội dung. | Giữ đây là mục tiêu dài hơn; chốt lát cắt chơi được nhỏ trước, sau đó đánh giá lại khối lượng MVP. |
 
@@ -134,7 +136,7 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 - Mã và nội dung hai nhánh có thể thay đổi song song; kiểm tra lịch sử và giữ thay đổi của người dùng trước mỗi lần cập nhật.
 - Ngưỡng, thời lượng, phần thưởng, hình ảnh và hoạt ảnh hiện là bản thử; cần đo trải nghiệm, cân bằng và thống nhất bản quyền trước khi phát hành.
 
-Việc website là game online không tự quyết định game có nhiều người chơi tương tác thời gian thực hay không, hoặc hoạt động có tiếp tục khi đăng xuất hay không; hai nội dung này cần thiết kế riêng.
+Tạm thời chưa triển khai tương tác thời gian thực giữa người chơi và không tính tiến trình sau khi đăng xuất. Khi thay đổi định hướng, cập nhật kế hoạch và thiết kế lưu/đồng hồ trước khi triển khai.
 
 ## 8. Nhật ký tiến trình
 
@@ -145,4 +147,5 @@ Việc website là game online không tự quyết định game có nhiều ngư
 | 07/12/2026 | Import Phaser trong các scene sau báo lỗi. | Build đạt; cần người dùng / kiểm thử xác nhận vào động phủ được. | `6816388` trên `working` |
 | 07/12/2026 | Tạo kế hoạch và đối chiếu mã nguồn, GDD. | Đã lập lộ trình; trạng thái là đánh giá ban đầu, cần cập nhật theo kết quả kiểm thử. | Xem commit chứa tài liệu này |
 
-| 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng; mô hình nhiều người chơi và thời gian khi đăng xuất chưa chốt. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng game online. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Chốt tạm thời phạm vi online. | Chưa có tương tác thời gian thực giữa người chơi; hoạt động và đồng hồ dừng khi đăng xuất. | Xem commit chứa cập nhật này |
