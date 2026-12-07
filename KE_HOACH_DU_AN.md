@@ -160,3 +160,5 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Chuyển hình ảnh game sang phong cách pixel tiên hiệp mềm mại theo yêu cầu. | Đã thay ảnh nền bản đồ, động phủ, chân dung và nhân vật; tạo hình đứng/ngồi vẫn dùng chuyển động đơn giản, chưa có spritesheet hoạt họa. Tạm bỏ qua kiểm thử theo yêu cầu. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Thêm hoạt ảnh đi 4 khung hình cho hai tạo hình trong động phủ. | Nhân vật đứng khi dừng, phát chu kỳ bước khi di chuyển và đổi tư thế khi bế quan; kiểm thử tạm hoãn theo yêu cầu. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Bắt đầu hệ thống vật phẩm và túi đồ có biểu tượng pixel Linh Thảo. | Đọc số lượng từ dữ liệu nhân vật hiện có; hiển thị ô, số lượng và chi tiết; kiểm thử tạm hoãn theo yêu cầu. | Xem commit chứa cập nhật này |
+
+| 07/12/2026 | Đổi thông tin túi đồ sang tooltip. | Rê chuột để xem; chạm để xem/ẩn trên màn hình cảm ứng. Chưa kiểm thử theo yêu cầu. | Xem commit chứa cập nhật này |
