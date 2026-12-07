@@ -35,7 +35,7 @@ export default class CaveScene extends Phaser.Scene {
     const appearance = this.character.appearance === "female" ? "disciple-female" : "disciple-male";
     this.standingTexture = appearance;
     this.meditatingTexture = `${appearance}-meditating`;
-    this.player = this.add.image(left + sceneWidth * .23, this.groundY, appearance).setOrigin(.5, .95);
+    this.player = this.add.image(left + sceneWidth * .23, this.groundY, appearance).setOrigin(.5, .95).setDepth(6);
     this.player.setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
     this.add.rectangle(width / 2, 35, width, 70, 0x10231c, .97);
     addText(this, 18, 10, this.character.name, { fontSize: portrait ? "17px" : "20px", color: "#f4e2ba" });
@@ -51,7 +51,7 @@ export default class CaveScene extends Phaser.Scene {
     this.progressTrack = this.add.rectangle(width / 2, progressY, 180, 4, 0x53705b, .55).setVisible(false);
     this.progressFill = this.add.rectangle(width / 2 - 90, progressY, 180, 4, 0xd8c487).setOrigin(0, .5).setVisible(false);
     this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
-    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
+    this.createHotspot(left + sceneWidth * .40, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate(), this.matX);
     this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
       this.showInventory();
     });
@@ -66,7 +66,7 @@ export default class CaveScene extends Phaser.Scene {
     this.syncMeditationVisual();
   }
 
-  createHotspot(x, y, label, action) {
+  createHotspot(x, y, label, action, destinationX = x) {
     const marker = this.add.container(x, y);
     const text = addText(this, 0, 0, label, { fontSize: "14px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 5 }).setOrigin(.5);
     marker.add(text).setSize(100, 44).setInteractive({ useHandCursor: true }).setDepth(5);
@@ -76,7 +76,7 @@ export default class CaveScene extends Phaser.Scene {
       event.stopPropagation();
       if (this.dialog || (this.activity && label !== "Cửa động")) return;
       if (this.activity && label === "Cửa động") action();
-      else this.walkTo(x, action);
+      else this.walkTo(destinationX, action);
     });
   }
 
@@ -110,7 +110,6 @@ export default class CaveScene extends Phaser.Scene {
       this.player.setPosition(this.matX, this.matY).setDisplaySize(100, 100);
       this.shadow.setPosition(this.matX, this.matY + 2).setSize(72, 12).setAlpha(.22);
       this.aura = this.add.ellipse(this.matX, this.matY - 36, 100, 88, 0xb9edbd, .12).setDepth(0);
-      this.player.setDepth(1);
       this.meditationTween = this.tweens.add({ targets: this.player, y: this.matY - 3, duration: 1800, ease: "Sine.easeInOut", yoyo: true, repeat: -1 });
       this.auraTween = this.tweens.add({ targets: this.aura, alpha: .03, scaleX: 1.15, scaleY: 1.15, duration: 1800, ease: "Sine.easeInOut", yoyo: true, repeat: -1 });
     } else if (!this.activity && this.isMeditating) {
