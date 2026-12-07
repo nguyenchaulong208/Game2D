@@ -68,7 +68,7 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 - [~] Thanh tu vi và bảng đột phá: đã có bản đầu, cần kiểm thử giao diện, số liệu và giới hạn cảnh giới.
 - [ ] Thống nhất quy tắc tu luyện/đột phá ở mục 4; cập nhật bảng điều kiện theo quy tắc được duyệt.
 - [ ] Bế quan: thông báo rõ thời gian, kết quả và phần thưởng; xử lý bắt đầu, hoàn thành, rời cảnh và quay lại.
-- [ ] Thêm hiệu ứng đột phá phù hợp; nếu không đủ điều kiện, người chơi biết chính xác cần làm gì.
+- [~] Thêm hiệu ứng đột phá: đã có ánh sáng, vòng linh khí và thông báo sau khi lưu thành công; bảng đột phá cho biết tu vi còn thiếu. Chưa kiểm tra giao diện trực tiếp.
 - [ ] Tủ đồ và tài nguyên hiển thị số lượng đúng sau khi nhận thưởng và mở lại game.
 
 **Hoàn thành khi:** người chơi hiểu cách kiếm tu vi, biết lúc nào có thể đột phá và thấy tiến trình được lưu chính xác.
@@ -119,6 +119,8 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 
 ## 6. Việc ưu tiên tiếp theo
 
+**Kiểm thử tạm hoãn theo yêu cầu:** các mục giai đoạn 0 vẫn mở; tiếp tục triển khai giai đoạn 1. Các kiểm thử dưới đây được giữ lại để thực hiện khi phù hợp.
+
 **Bước 0.1 — Kiểm thử lỗi Phaser và vòng chơi hiện có.**
 
 1. Cập nhật bản có commit sửa import Phaser vào môi trường thử, đăng nhập và vào động phủ.
@@ -152,3 +154,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng game online. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Chốt tạm thời phạm vi online. | Chưa có tương tác thời gian thực giữa người chơi; hoạt động và đồng hồ dừng khi đăng xuất. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Bắt đầu giai đoạn 0: kiểm thử logic tu luyện. | Build và 4 kiểm thử tự động đạt; kiểm thử trình duyệt/tài khoản/lưu còn chờ. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Tạm hoãn kiểm thử theo yêu cầu; bổ sung hiệu ứng đột phá. | Đã có hiệu ứng và thông báo sau khi lưu thành công; chưa kiểm tra trực tiếp. | Xem commit chứa cập nhật này |

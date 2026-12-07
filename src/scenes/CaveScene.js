@@ -181,8 +181,21 @@ export default class CaveScene extends Phaser.Scene {
         const next = breakthrough(this.character);
         if (!next) return;
         next.mapJournal = `Đột phá thành công · ${levelLabel(next)}`;
-        this.commit(next); this.refresh();
+        this.commit(next, () => this.showBreakthroughEffect(levelLabel(next))); this.refresh();
       });
+  }
+
+  showBreakthroughEffect(realm) {
+    const { width, height } = this.scale.gameSize;
+    const glow = this.add.ellipse(this.player.x, this.player.y - 70, 65, 120, 0xe9d79c, .65).setDepth(7);
+    const ring = this.add.ellipse(this.player.x, this.groundY, 40, 12).setStrokeStyle(3, 0xf4d990, .9).setDepth(7);
+    const notice = addText(this, width / 2, height * .2, `Đột phá thành công\n${realm}`, {
+      fontSize: width < height ? "20px" : "24px", color: "#fff0bf", stroke: "#17372a", strokeThickness: 5,
+      align: "center", lineSpacing: 8,
+    }).setOrigin(.5).setDepth(20).setAlpha(0);
+    this.tweens.add({ targets: glow, alpha: 0, scaleX: 2.3, scaleY: 1.35, duration: 1500, onComplete: () => glow.destroy() });
+    this.tweens.add({ targets: ring, alpha: 0, scaleX: 4, scaleY: 3, duration: 1200, onComplete: () => ring.destroy() });
+    this.tweens.add({ targets: notice, alpha: 1, y: height * .18, duration: 400, hold: 1100, yoyo: true, onComplete: () => notice.destroy() });
   }
 
   leave() {
@@ -213,7 +226,7 @@ export default class CaveScene extends Phaser.Scene {
     this.syncMeditationVisual();
   }
 
-  commit(character) {
+  commit(character, onSaved) {
     const save = loadGameSave();
     const index = save.characters.findIndex(item => item.id === character.id);
     if (index < 0) return;
@@ -221,7 +234,8 @@ export default class CaveScene extends Phaser.Scene {
     save.activeCharacterId = character.id;
     this.saving = true;
     this.character = character;
-    persistGameSave(save).catch(error => this.registry.get("entry").onSaveError?.(error))
+    persistGameSave(save).then(() => { if (this.scene.isActive()) onSaved?.(); })
+      .catch(error => this.registry.get("entry").onSaveError?.(error))
       .finally(() => { this.saving = false; });
   }
 
