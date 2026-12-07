@@ -53,4 +53,6 @@ npm run preview
 Bản hiện tại là vertical slice menu → chọn/tạo nhân vật → màn hình nhân vật → tu trì. Chưa có combat, crafting, online save và cập nhật nội dung.
 ## Bản đồ và hoạt động thử nghiệm
 
+Lát cắt hai lớp: chọn **Động Phủ** trên bản đồ rồi nhấn **Tiến vào**. Trong động, nhấn mặt đất để di chuyển, nhấn bồ đoàn để bế quan, tủ đồ để xem trạng thái phát triển, hoặc cửa động để trở lại bản đồ. Trên bản đồ, kéo để di chuyển; dùng nút +/−, con lăn hoặc chụm hai ngón tay để điều chỉnh độ phóng đại. Những khu vực khác hiện chưa có cảnh riêng. Nền động dùng tranh concept của dự án; nhân vật vẫn là hình minh họa tạm, chưa phải sprite hoạt hình theo hướng.
+
 Bản đồ Phaser dùng bảy địa điểm từ template v0.2. Động Phủ mở hoạt động Bế quan. Vân Mộng Bí Cảnh và U Minh Yêu Lâm mở hoạt động Ngao du khi đạt yêu cầu cảnh giới. Mỗi lượt thử kéo dài 10 giây chơi và lưu tu vi, đồng hồ thiên địa, hoạt động đang dở và kết quả gần nhất theo nhân vật. Đồng hồ chạy ở màn bản đồ và dừng khi chuyển tab hoặc rời màn.
