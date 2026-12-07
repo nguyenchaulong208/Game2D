@@ -113,3 +113,11 @@ button:disabled { cursor: default; opacity: .65; }
 .login-card, .disciple-art, input, button, .lobby-card button, .lobby-card select { border-radius: 2px; }
 .login-card { box-shadow: 4px 4px 0 #091a15, 7px 7px 0 #b39c6a; }
 .disciple-art { image-rendering: pixelated; }
+
+/* Khung và nút vuông đồng bộ với tài nguyên pixel của game. */
+.login-card input,.login-card select,.login-card button{border-radius:0}
+.login-card button:not(:disabled){transition:background-color .12s,color .12s}
+.login-card button:not(:disabled):hover{filter:brightness(1.12)}
+.login-card button:not(:disabled):active{filter:brightness(.9)}
+.login-card input:focus-visible,.login-card select:focus-visible,.login-card button:focus-visible{outline:2px solid #f3ce87;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.login-card button{transition:none}}

@@ -18,3 +18,7 @@
 .world-image { image-rendering: pixelated; }
 .world-seal, .world-marker-pin { border-radius: 2px; box-shadow: 3px 3px 0 #10231c99; }
 .world-marker-name, .world-back, .world-map-controls button { border-radius: 0; box-shadow: 2px 2px 0 #10231c99; }
+.world-header{padding-left:max(clamp(16px,3vw,40px),env(safe-area-inset-left));padding-right:max(clamp(16px,3vw,40px),env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top))}
+.world-footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.world-back{min-height:44px}.world-map-controls button{width:44px;height:44px}
+@media(max-width:700px){.world-header{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-top:max(9px,env(safe-area-inset-top));gap:6px}.world-back{padding:6px;font-size:11px}.world-seal{width:32px;height:32px}.world-profile span{font-size:11px}.world-footer{padding-bottom:max(7px,env(safe-area-inset-bottom))}}

@@ -26,7 +26,7 @@ export default class CaveScene extends Phaser.Scene {
     const sceneWidth = Math.min(width, (height - 175) * 1672 / 941);
     const displayedHeight = sceneWidth * 941 / 1672;
     const left = (width - sceneWidth) / 2;
-    const top = portrait ? Math.max(150, (height - displayedHeight) / 2 - 25) : 70;
+    const top = portrait ? 108 : 70;
     const image = this.add.image(width / 2, top + displayedHeight / 2, "cave-background");
     image.setDisplaySize(sceneWidth, displayedHeight);
     this.groundY = top + displayedHeight * .82;
@@ -45,14 +45,15 @@ export default class CaveScene extends Phaser.Scene {
     });
     this.player = this.add.sprite(left + sceneWidth * .23, this.groundY, this.standingTexture, 1).setOrigin(.5, .95).setDepth(6);
     this.player.setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
-    this.add.rectangle(width / 2, 35, width, 70, 0x10231c, .97);
+    this.add.rectangle(width / 2, portrait ? 46 : 35, width, portrait ? 92 : 70, 0x10231c, .97);
     addText(this, 18, 10, this.character.name, { fontSize: portrait ? "17px" : "20px", color: "#f4e2ba" });
     this.realmText = addText(this, 18, 37, "", { fontSize: "13px", color: "#cdbd98" });
-    this.add.rectangle(18, 61, 150, 5, 0x587363).setOrigin(0, .5);
-    this.cultivationFill = this.add.rectangle(18, 61, 150, 5, 0xd8c487).setOrigin(0, .5);
-    this.cultivationText = addText(this, 177, 53, "", { fontSize: "11px", color: "#e9d8a9" });
-    addButton(this, width - 70, 35, 120, 42, "Bản đồ", () => this.leave(), { fontSize: "16px" });
-    addButton(this, width - 190, 35, 105, 42, "Nhân vật", () => {
+    const progressBarY = portrait ? 77 : 61;
+    this.add.rectangle(18, progressBarY, 150, 5, 0x587363).setOrigin(0, .5);
+    this.cultivationFill = this.add.rectangle(18, progressBarY, 150, 5, 0xd8c487).setOrigin(0, .5);
+    this.cultivationText = addText(this, 177, portrait ? 69 : 53, "", { fontSize: "11px", color: "#e9d8a9" });
+    addButton(this, width - 70, portrait ? 31 : 35, 120, 42, "Bản đồ", () => this.leave(), { fontSize: "16px" });
+    addButton(this, width - 190, portrait ? 31 : 35, 105, 42, "Nhân vật", () => {
       if (!this.dialog) this.registry.get("entry").onCharacterInfo?.(this.character);
     }, { fontSize: "15px" });
     this.hint = addText(this, width / 2, top + displayedHeight + 24, "Chạm để di chuyển · Chạm vật thể để tương tác", {

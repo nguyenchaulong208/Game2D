@@ -20,6 +20,24 @@ Xây dựng **webgame online** tu tiên 2D phong cách pixel tiên hiệp mềm 
 - Mỗi hạng mục nên có kết quả người chơi nhận được và tiêu chí kiểm tra; không đánh dấu hoàn thành chỉ vì build thành công.
 - Công việc thực hiện trên bản sao dự án, cập nhật lên nhánh `working`; chủ dự án tự kiểm tra và merge vào `main`. Khi có thay đổi trên `working`, lấy bản mới và giữ lại công việc hiện có trước khi cập nhật.
 - Mỗi lần kết thúc một bước: cập nhật trạng thái, ngày, commit và nội dung kiểm tra tại mục 8; đưa hạn chế chưa kiểm tra vào mục 7.
+- Duy trì checklist thế giới mô phỏng ở mục 2.1 và các việc chi tiết ở mục 6; sau mỗi bước cập nhật kết quả, kiểm thử, giới hạn và quyết định còn mở. Ý tưởng chưa được duyệt không tự trở thành luật game.
+
+### 2.1. Checklist tổng quan thế giới mô phỏng
+
+Danh sách định hướng để không bỏ sót; thứ tự và phạm vi triển khai tiếp tục được thống nhất theo từng giai đoạn.
+
+- [~] **Nhân vật:** tạo/chọn nhân vật, chủng tộc, thiên phú, huyết mạch, linh căn, ngộ tính, bảng thông tin; quy tắc hiệu ứng và save có thẩm quyền còn thiếu.
+- [~] **Tu luyện:** bế quan, tu vi, cảnh giới và đột phá bản thử; cần chốt công thức, phần thưởng, điều kiện, cân bằng và xử lý thời gian.
+- [ ] **Công pháp và kỹ năng:** bí tịch, lĩnh ngộ, chủ tu, chiến kỹ, thần thông, thân pháp, cấp và ô lắp.
+- [~] **Vật phẩm và trang bị:** danh mục/túi đồ và kiếm thử; còn nguồn nhận, tiêu hao, trang bị tổng quát, phẩm chất, hiệu ứng và giao dịch.
+- [ ] **Chiến đấu và sinh vật:** chỉ số, kỹ năng, mục tiêu, yêu thú, AI, thắng/thua, phần thưởng và cân bằng.
+- [~] **Thế giới và địa điểm:** bản đồ, động phủ và hoạt động thử; còn cảnh khám phá, di chuyển, thu thập, bí cảnh và mở khóa.
+- [ ] **Mô phỏng thế giới:** thời gian thiên địa, chu kỳ, NPC, hành vi, quan hệ, sự kiện và tính liên tục; cần chốt phạm vi và quy tắc online.
+- [ ] **Xã hội và tiến trình:** tông môn, NPC, nhiệm vụ, danh vọng, kinh tế, chế tạo, luyện đan và trao đổi; xác định thứ tự ưu tiên.
+- [ ] **Vòng đời tu sĩ:** thọ nguyên, kiếp nạn, tử vong và luân hồi; xác định có đưa vào MVP và tác động tới save hay không.
+- [~] **Tài khoản và dữ liệu:** Supabase/save bản thử; cần xác thực phía máy chủ, quyền truy cập, chống ghi trùng, xung đột, migration và khôi phục.
+- [ ] **Trải nghiệm và phát hành:** giao diện/chạm desktop–điện thoại, tiếp cận, hiệu năng, âm thanh, giấy phép asset, Android và kiểm thử thiết bị thực.
+- [ ] **Cân bằng và vận hành:** dữ liệu cấu hình, kiểm tra tham chiếu, đo trải nghiệm, nội dung thử, phiên bản, theo dõi lỗi và quy trình phát hành.
 
 ## 3. Hiện trạng được xác định từ mã nguồn
 
@@ -138,6 +156,8 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
 
 1. **Linh căn:** chốt mô hình và dữ liệu ngũ hành, sau đó thiết kế cách tạo, hiển thị và lưu tương thích nhân vật cũ.
    - [~] Có dữ liệu mẫu tiên hiệp trong `DU_LIEU_TU_TIEN_MAU.md` và `src/lib/cultivation-content.js`: ngũ hành, loại linh căn, chủng tộc, thiên phú, huyết mạch; hiệu ứng chưa được áp dụng.
+   - [~] Nhân vật mới có thể chọn đúng số hệ ngũ hành theo loại và lưu `rootElements`; biến dị và nhân vật cũ vẫn chưa xác định. Đã có kiểm thử logic; cần kiểm thử tạo/tải trong trình duyệt, và xác thực phía máy chủ.
+   - [~] Lựa chọn một lần cho nhân vật cũ: người dùng đã chạy `supabase/manual-migrations/002_legacy_spiritual_roots.sql`. API đã từ chối số hệ sai, hệ trùng và hệ không hợp lệ mà không tạo bản ghi; chưa kiểm tra chọn hợp lệ, chọn lặp hay thao tác trên giao diện. Biến dị chưa hỗ trợ. Save JSON và linh căn nhân vật mới vẫn do client ghi.
    - [ ] Thống nhất ý nghĩa loại linh căn hiện có (thiên, song, tam, tứ, ngũ và biến dị), số hệ, cách chọn/ngẫu nhiên và quy tắc hiếm.
    - [ ] Quyết định biểu diễn Kim, Mộc, Thủy, Hỏa, Thổ; hệ biến dị và mức tương hợp có dùng ngay hay để sau.
    - [ ] Định nghĩa ID ổn định, xác thực, hiển thị và migration cho save cũ. Không tự suy đoán hệ từ loại linh căn đã lưu; thống nhất cách xử lý nhân vật cũ trước khi cập nhật.
@@ -200,3 +220,9 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Bảng nhân vật và xác nhận thử nghiệm. | Đã thêm hình nhân vật, ô trang bị/công pháp dự kiến và bảng chỉ số; người dùng xác nhận các thao tác đã thử hoạt động đúng. Cần ghi kết quả chi tiết cho các luồng chưa kiểm tra và kiểm thử màn hình nhỏ. | Chưa commit |
 | 07/12/2026 | Định hướng tiếp theo: linh căn → tu luyện → công pháp/kỹ năng. | Đã bổ sung câu hỏi thiết kế, lưu/migration, xác thực và tiêu chí kiểm thử ở mục 6; chưa chốt quy tắc chi tiết. | Chưa commit |
 | 07/12/2026 | Bổ sung dữ liệu tu tiên mẫu cho chủng tộc, huyết mạch, thiên phú và linh căn. | Danh mục mẫu giữ ID hiện có; chưa thay save, chưa gán ngũ hành cho nhân vật cũ hoặc áp dụng hiệu ứng. | Chưa commit |
+| 07/12/2026 | Cho nhân vật mới chọn hệ linh căn ngũ hành. | Chọn đúng số hệ theo loại, lưu bổ sung trong save; nhân vật cũ và biến dị chưa xác định. Xác thực client, chưa kiểm tra tạo/tải trên trình duyệt hay xác thực máy chủ. | Chưa commit |
+| 07/12/2026 | Bổ sung checklist thế giới mô phỏng và chuẩn bị lựa chọn linh căn cho nhân vật cũ. | SQL 002 và giao diện đã chuẩn bị; chưa áp dụng SQL hay kiểm thử luồng trên Supabase. Các hệ thống thế giới mở là danh sách định hướng, chưa chốt toàn bộ phạm vi. | Chưa commit |
+| 07/12/2026 | Kiểm tra migration linh căn cũ trên Supabase thử nghiệm. | Người dùng xác nhận đã chạy SQL 002; API đọc được bảng và từ chối ba trường hợp không hợp lệ, không tự chọn hệ cho Lâm Vân. Màn tạo nhân vật hiển thị ô chọn hệ; chưa kiểm tra chọn hợp lệ/lưu lại và giao diện chọn một lần. | Chưa commit |
+| 07/12/2026 | Điều chỉnh bố cục động phủ màn hình dọc theo ảnh phản hồi. | Đưa cảnh lên gần phần đầu và tách thanh tu vi khỏi các nút; cần kiểm tra lại trên thiết bị thật và nhiều kích thước. | Chưa commit |
+| 07/12/2026 | Rà soát hiển thị bằng UI UX Pro Max; điều chỉnh canvas theo tỷ lệ vùng nhìn, vùng an toàn và nút ở bản đồ/bảng nhân vật. | Build và 18 kiểm thử logic đạt; đã xem ảnh động phủ tại một kích thước trình duyệt. Chưa kiểm thử đủ mọi màn, xoay thiết bị, kích thước điện thoại hay toàn bộ tương tác Phaser. | Chưa commit |
+| 07/12/2026 | Thống nhất hướng pixel tiên hiệp: giữ Phaser/canvas cho cảnh chơi, HTML/CSS cho bảng thông tin. | Lượt đầu đồng bộ khung, nút và trạng thái tương tác; chưa hoàn tất Art Bible, font pixel tiếng Việt, tài nguyên mới hoặc rà soát trực quan toàn bộ màn hình. | Chưa commit |

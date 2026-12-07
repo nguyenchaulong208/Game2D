@@ -31,7 +31,8 @@ export function addButton(scene, x, y, width, height, label, onClick, options = 
     fontSize = "22px",
   } = options;
 
-  const rect = scene.add.rectangle(x, y, width, height, fill).setInteractive({ useHandCursor: true });
+  const rect = scene.add.rectangle(x, y, width, height, fill)
+    .setStrokeStyle(2, 0xc8ae77).setInteractive({ useHandCursor: true });
   scene.add.text(x, y, label, {
     fontFamily: FONT,
     fontSize,

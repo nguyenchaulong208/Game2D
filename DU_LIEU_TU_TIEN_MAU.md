@@ -18,10 +18,11 @@ Linh căn mẫu: thiên một hệ, song hai hệ, tam ba hệ, tứ bốn hệ,
 Biến dị là trường hợp riêng chưa chốt số hệ hay danh sách hệ. Nhãn ngũ hành
 hiện chỉ là chủ đề, chưa quy định sát thương, tương khắc hay tốc độ tu luyện.
 
-Save hiện chỉ lưu `rootCode` chỉ loại linh căn; **không có thông tin xác định
-từng hệ**. Không thể suy ra nhân vật cũ có hệ nào. Trước khi lưu các hệ cần
-chốt cách tạo cho nhân vật mới, lựa chọn hoặc gán cho nhân vật cũ, xác thực
-phía máy chủ và migration không làm mất dữ liệu.
+Nhân vật mới chọn đúng số hệ trong màn tạo nhân vật; save lưu thêm mảng
+`rootElements` với ID ngũ hành. Linh căn biến dị chưa gán hệ. Nhân vật cũ
+chỉ có `rootCode` tiếp tục hiển thị **chưa xác định**, không tự gán hay sửa
+save. Quy tắc hiện là bản thử và xác thực mới thực hiện trên client; cần
+thiết kế lựa chọn cho nhân vật cũ và xác thực máy chủ trước khi phát hành.
 
 ## Chủng tộc và thiên phú mẫu
 

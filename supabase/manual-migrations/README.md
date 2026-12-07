@@ -19,3 +19,14 @@ Giao diện local có nút **Kiếm thử nghiệm** trong tủ đồ, kết n�
 Save JSON cũ vẫn được ứng dụng ghi trực tiếp; không coi toàn bộ hệ thống vật
 phẩm hoặc chỉ số nhân vật là đã được bảo vệ. Công kích +12 hiện chỉ hiển thị
 trong bảng kiếm thử, chưa áp dụng vào hệ chỉ số hoặc chiến đấu.
+
+## 002 — Chọn hệ linh căn cho nhân vật cũ
+
+Chạy `002_legacy_spiritual_roots.sql` sau 001. Migration tạo bảng riêng và hàm
+chọn hệ một lần, không chỉnh sửa save cũ hay tự gán hệ. Hàm kiểm tra chủ sở
+hữu, loại linh căn trong save và số lượng/hệ hợp lệ; linh căn biến dị chưa hỗ
+trợ. Nhân vật đã có trường `rootElements` trong save không dùng luồng này.
+
+Save JSON hiện vẫn cho client ghi trực tiếp, bao gồm loại linh căn và hệ của
+nhân vật mới. Do đó migration này chỉ bảo vệ bản ghi lựa chọn riêng, **chưa**
+xác thực toàn bộ dữ liệu linh căn và chưa phải giải pháp chống gian lận đầy đủ.

@@ -2,6 +2,9 @@ import { BLOODLINES, normalizeAncestry, RACES } from "./lib/ancestry.js";
 import { getCultivationThreshold, getRootName, levelLabel } from "./lib/characters.js";
 import { loadTrialSword } from "./lib/trial-sword.js";
 import { calculateCombatStats, ELEMENTS } from "./lib/combat-stats.js";
+import { rootElementsLabel, validRootElements } from "./lib/spiritual-roots.js";
+import { ELEMENT_CONTENT, ROOT_CONTENT } from "./lib/cultivation-content.js";
+import { chooseLegacyRoots, loadLegacyRoots } from "./lib/legacy-roots.js";
 import "./character-info.css";
 
 export function openCharacterInfo(character) {
@@ -79,12 +82,15 @@ export function openCharacterInfo(character) {
   showcase.append(portrait, gear);
   dialog.append(showcase);
 
-  section("Thân thế", [
+  const identity = section("Thân thế", [
     ["Đạo hiệu", character.name], ["Ngoại hình", appearance === "female" ? "Nữ" : "Nam"],
     ["Chủng tộc", origin.name], ["Huyết mạch", lineage.name + (lineage.race ? " · Chưa thức tỉnh" : "")],
-    ["Linh căn", getRootName(character.rootCode)], ["Ngộ tính", String(character.talent ?? 50)],
+    ["Linh căn", getRootName(character.rootCode)], ["Hệ linh căn", rootElementsLabel(character)], ["Ngộ tính", String(character.talent ?? 50)],
     ["Thiên phú", `${origin.talent} · ${origin.description} (mô tả dự kiến)`],
   ]);
+  const rootChooser = document.createElement("div");
+  rootChooser.className = "legacy-root-chooser";
+  dialog.append(rootChooser);
   section("Tu luyện", [
     ["Cảnh giới", levelLabel(character)],
     ["Tu vi", threshold === undefined ? `${character.cultivation ?? 0} · Tối đa` : `${character.cultivation ?? 0} / ${threshold}`],
@@ -117,7 +123,8 @@ export function openCharacterInfo(character) {
     ["Công kích", "Đang tải trang bị…"], ["Phòng ngự", String(stats.defense)],
     ["Tốc độ", String(stats.speed)], ["Thần thức", String(stats.perception)], ["Tỉ lệ bạo kích", `${stats.criticalChance}%`],
   ]);
-  section("Thuộc tính ngũ hành", ELEMENTS.map(element => [element, "Chưa xác định"]));
+  const rootLabel = rootElementsLabel(character);
+  const elementList = section("Thuộc tính ngũ hành", ELEMENTS.map(element => [element, rootLabel === "Chưa xác định" ? "Chưa xác định" : rootLabel.split(" · ").includes(element) ? "Có linh căn" : "Không có linh căn"]));
   const note = document.createElement("p");
   note.className = "character-info-note";
   note.textContent = "Chỉ số và công thức đang thử nghiệm, chưa dùng trong trận đấu. Ngũ hành và hiệu ứng thiên phú chưa được xác định.";
@@ -125,6 +132,82 @@ export function openCharacterInfo(character) {
   document.body.append(dialog);
   dialog.showModal();
   close.focus();
+
+  function displayRoots(elements) {
+    const label = rootElementsLabel({ ...character, rootElements: elements });
+    identity.querySelectorAll("dd")[5].textContent = label;
+    const names = label.split(" · ");
+    elementList.querySelectorAll("dd").forEach((value, i) => {
+      value.textContent = label === "Chưa xác định" ? "Chưa xác định" : names.includes(ELEMENTS[i]) ? "Có linh căn" : "Không có linh căn";
+    });
+  }
+  async function setupLegacyRoots() {
+    if (Object.hasOwn(character, "rootElements")) return;
+    const count = ROOT_CONTENT[character.rootCode]?.elementCount;
+    if (!count) return;
+    rootChooser.textContent = "Đang tải lựa chọn linh căn…";
+    try {
+      const saved = await loadLegacyRoots(character.id);
+      if (!dialog.isConnected) return;
+      if (saved) {
+        rootChooser.textContent = saved.root_code === character.rootCode && validRootElements(saved.root_code, saved.elements)
+          ? "Hệ linh căn đã được chọn một lần." : "Dữ liệu linh căn không khớp; cần kiểm tra tài khoản.";
+        if (saved.root_code === character.rootCode && validRootElements(saved.root_code, saved.elements)) displayRoots(saved.elements);
+        return;
+      }
+      rootChooser.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = `Chọn ${count} hệ linh căn một lần`;
+      const choices = document.createElement("div");
+      choices.className = "legacy-root-options";
+      const inputs = Object.entries(ELEMENT_CONTENT).map(([id, element]) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.value = id;
+        label.append(input, document.createTextNode(element.name));
+        choices.append(label);
+        return input;
+      });
+      const confirmation = document.createElement("label");
+      confirmation.className = "legacy-root-confirm";
+      const confirmed = document.createElement("input");
+      confirmed.type = "checkbox";
+      confirmation.append(confirmed, document.createTextNode("Tôi xác nhận lựa chọn này không thể đổi."));
+      const submit = document.createElement("button");
+      submit.type = "button";
+      submit.textContent = "Xác nhận linh căn";
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      submit.addEventListener("click", async () => {
+        const elements = inputs.filter(input => input.checked).map(input => input.value);
+        if (!validRootElements(character.rootCode, elements) || !confirmed.checked) {
+          status.textContent = `Chọn đúng ${count} hệ và xác nhận trước khi lưu.`;
+          return;
+        }
+        submit.disabled = true;
+        status.textContent = "Đang lưu…";
+        try {
+          await chooseLegacyRoots(character.id, elements);
+          const result = await loadLegacyRoots(character.id);
+          if (!result || result.root_code !== character.rootCode || !validRootElements(result.root_code, result.elements)) throw new Error("Không thể xác nhận dữ liệu.");
+          if (dialog.isConnected) {
+            displayRoots(result.elements);
+            rootChooser.textContent = "Hệ linh căn đã được chọn một lần.";
+          }
+        } catch {
+          if (dialog.isConnected) {
+            status.textContent = "Không thể xác nhận lựa chọn. Kiểm tra kết nối và tải lại bảng trước khi thử lại.";
+            submit.disabled = false;
+          }
+        }
+      });
+      rootChooser.append(heading, choices, confirmation, submit, status);
+    } catch {
+      if (dialog.isConnected) rootChooser.textContent = "Không tải được hệ linh căn cũ. Kiểm tra kết nối và migration 002.";
+    }
+  }
+  setupLegacyRoots();
 
   loadTrialSword(character.id).then(sword => {
     const values = equipment.querySelectorAll("dd");

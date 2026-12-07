@@ -30,9 +30,16 @@ export function startGame(entry) {
     map?.destroy();
     map = undefined;
     container.replaceChildren();
-    const portrait = window.matchMedia("(orientation: portrait)").matches;
+    const bounds = container.getBoundingClientRect();
+    const viewportWidth = Math.max(1, Math.round(bounds.width));
+    const viewportHeight = Math.max(1, Math.round(bounds.height));
+    // Use the available aspect ratio rather than fitting a fixed 420×760 canvas
+    // into every portrait screen, which can leave large empty side margins.
+    const scale = viewportWidth < viewportHeight ? 420 / viewportWidth : 960 / viewportWidth;
+    const gameWidth = Math.round(viewportWidth * scale);
+    const gameHeight = Math.round(viewportHeight * scale);
     game = new Phaser.Game({
-      type: Phaser.AUTO, parent: container, width: portrait ? 420 : 960, height: portrait ? 760 : 600,
+      type: Phaser.AUTO, parent: container, width: gameWidth, height: gameHeight,
       backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, CaveScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap, onCharacterInfo: showCharacterInfo }) },

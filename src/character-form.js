@@ -1,5 +1,7 @@
 import { bloodlinesFor, RACES } from "./lib/ancestry.js";
 import { DEFAULT_ROOT, ROOT_NAMES } from "./lib/characters.js";
+import { ELEMENT_CONTENT, ROOT_CONTENT } from "./lib/cultivation-content.js";
+import { validRootElements } from "./lib/spiritual-roots.js";
 import "./character-form.css";
 
 const NAMES = {
@@ -17,6 +19,26 @@ export function mountCharacterForm(form, onCreate) {
   const art = form.querySelector("#character-art");
   const previewName = form.querySelector("#creation-preview-name");
   const previewDetail = form.querySelector("#creation-preview-detail");
+  const elementsContainer = form.querySelector("#root-elements-options");
+  const elementsHint = form.querySelector("#root-elements-hint");
+  for (const [id, element] of Object.entries(ELEMENT_CONTENT)) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = id;
+    const text = document.createElement("span");
+    text.textContent = element.name;
+    label.append(checkbox, text);
+    elementsContainer.append(label);
+  }
+  const elementInputs = [...elementsContainer.querySelectorAll("input")];
+  const selectedElements = () => elementInputs.filter(input => input.checked).map(input => input.value);
+  function updateElements() {
+    const count = ROOT_CONTENT[root.value]?.elementCount;
+    elementInputs.forEach(input => { input.disabled = count === null; if (count === null) input.checked = false; });
+    elementsHint.textContent = count === null ? "Linh căn biến dị chưa xác định hệ." : `Chọn đúng ${count} hệ · Đã chọn ${selectedElements().length}.`;
+  }
+  elementsContainer.addEventListener("change", updateElements);
 
   for (const [code, name] of Object.entries(ROOT_NAMES)) {
     root.add(new Option(name, code, code === DEFAULT_ROOT, code === DEFAULT_ROOT));
@@ -50,6 +72,7 @@ export function mountCharacterForm(form, onCreate) {
   appearance.addEventListener("change", updateArt);
   bloodline.addEventListener("change", updatePreview);
   root.addEventListener("change", updatePreview);
+  root.addEventListener("change", updateElements);
   form.elements.name.addEventListener("input", updatePreview);
   form.querySelector("#random-character").addEventListener("click", () => {
     appearance.value = pick(Object.keys(NAMES));
@@ -58,15 +81,30 @@ export function mountCharacterForm(form, onCreate) {
     updateRace();
     bloodline.value = pick(bloodlinesFor(race.value))[0];
     root.value = pick(Object.keys(ROOT_NAMES));
+    const count = ROOT_CONTENT[root.value].elementCount ?? 0;
+    const shuffled = elementInputs.map(input => input.value);
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    elementInputs.forEach(input => { input.checked = shuffled.slice(0, count).includes(input.value); });
+    updateElements();
     updateArt();
     updatePreview();
   });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const rootElements = selectedElements();
+    if (!validRootElements(root.value, rootElements)) {
+      elementsHint.textContent = `Vui lòng chọn đúng ${ROOT_CONTENT[root.value].elementCount} hệ khác nhau.`;
+      elementInputs.find(input => !input.disabled)?.focus();
+      return;
+    }
     onCreate({
       name: form.elements.name.value,
       rootCode: root.value,
+      rootElements,
       appearance: appearance.value,
       race: race.value,
       bloodline: bloodline.value,
@@ -77,6 +115,8 @@ export function mountCharacterForm(form, onCreate) {
     reset() {
       form.reset();
       updateRace();
+      elementInputs.forEach(input => { input.checked = false; });
+      updateElements();
       bloodline.value = "common";
       updateArt();
       updatePreview();

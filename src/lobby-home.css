@@ -124,3 +124,10 @@
   .journey-content { padding: 36px 38px; }
   .lobby-actions { grid-template-columns: 1fr 1fr; }
 }
+
+/* Hình khối và bóng cứng giữ cùng ngôn ngữ với cảnh pixel. */
+.journey-card,.home-action,.journey-primary,#lobby-home .disciple-art{border-radius:0}
+.journey-card{box-shadow:4px 4px 0 #071510,6px 6px 0 #796642}
+.journey-card::after{display:none}
+.home-action,.journey-primary{box-shadow:3px 3px 0 #071510}
+#lobby-home .disciple-art{box-shadow:none}

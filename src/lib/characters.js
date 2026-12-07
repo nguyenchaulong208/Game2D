@@ -1,4 +1,5 @@
 import { normalizeAncestry } from "./ancestry.js";
+import { validRootElements } from "./spiritual-roots.js";
 
 export const REALM_NAMES = {
   luyen_khi: "Luyện Khí",
@@ -34,7 +35,8 @@ export function createId() {
     ?? `char-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function createCharacter({ name, rootCode = DEFAULT_ROOT, now = new Date().toISOString(), appearance, race, bloodline }) {
+export function createCharacter({ name, rootCode = DEFAULT_ROOT, rootElements, now = new Date().toISOString(), appearance, race, bloodline }) {
+  if (rootElements !== undefined && !validRootElements(rootCode, rootElements)) throw new Error("Hệ linh căn không hợp lệ.");
   const safeName = String(name ?? "").trim() || "Đệ tử";
   const realmCode = "luyen_khi";
   const levelIndex = 1;
@@ -46,6 +48,7 @@ export function createCharacter({ name, rootCode = DEFAULT_ROOT, now = new Date(
     realmCode,
     levelIndex,
     rootCode,
+    ...(rootElements !== undefined && rootElements.length ? { rootElements: [...rootElements] } : {}),
     talent: 50,
     cultivation: 0,
     isCustomized: false,
