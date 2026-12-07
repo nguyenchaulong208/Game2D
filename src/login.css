@@ -87,3 +87,24 @@ button:disabled { cursor: default; opacity: .65; }
 .profile-details dd { margin: 3px 0 0; overflow-wrap: anywhere; }
 .profile-talent { grid-column: 1 / -1; }
 .profile-talent small { display: block; margin-top: 4px; }
+
+/* Home-specific selectors intentionally override the shared lobby controls. */
+.lobby-at-home .journey-card { display: block; min-height: 0; }
+.lobby-at-home .journey-content { padding: 24px; }
+.lobby-at-home .lobby-actions button, .lobby-at-home .journey-primary {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  margin: 0; text-align: left;
+}
+.lobby-at-home .lobby-actions button small, .lobby-at-home .journey-primary small { display: block; }
+.lobby-at-home .home-action { color: #f5e5bc; background: #12261f; }
+.lobby-at-home .journey-primary { color: #fff3d4; background: linear-gradient(135deg, #b88942, #8b5d2f); }
+.game-loading {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; color: #ead5a6;
+  background: linear-gradient(#0c1e19d9, #091713f2), url('/assets/xianxia/world-map-background.png') center / cover;
+}
+.game-loading strong { font: 700 32px Georgia, serif; letter-spacing: .12em; }
+.game-loading span { font-size: 14px; }
+.loading-emblem { width: 42px; height: 42px; border: 2px solid #c9ad6a55; border-top-color: #e8cd88; border-radius: 50%; animation: loading-spin 1s linear infinite; }
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-emblem { animation-duration: 3s; } }

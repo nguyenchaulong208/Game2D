@@ -32,9 +32,6 @@
         </header>
         <div id="lobby-home">
           <section class="journey-card" aria-labelledby="recent-name">
-            <div class="journey-portrait">
-              <div id="recent-disciple" class="disciple-art" role="img"></div>
-            </div>
             <div class="journey-content">
               <p id="journey-state" class="journey-state">Đạo lộ của bạn</p>
               <div class="recent-character">
@@ -125,6 +122,11 @@
       </section>
     </main>
     <div id="game-container" hidden></div>
+    <div id="game-loading" class="game-loading" role="status" aria-live="polite" hidden>
+      <div class="loading-emblem" aria-hidden="true"></div>
+      <strong>TIÊN ĐẠO</strong>
+      <span>Đang mở lối vào thế giới…</span>
+    </div>
     <script type="module" src="/src/login.js"></script>
   </body>
 </html>

@@ -4,7 +4,6 @@ import { levelLabel } from "./lib/characters.js";
 import { getActiveCharacter, loadGameSave } from "./lib/save.js";
 
 export function mountLobbyHome(home, { onContinue, onChoose, onCreate }) {
-  const art = home.querySelector("#recent-disciple");
   const name = home.querySelector("#recent-name");
   const level = home.querySelector("#recent-level");
   const state = home.querySelector("#journey-state");
@@ -26,11 +25,7 @@ export function mountLobbyHome(home, { onContinue, onChoose, onCreate }) {
       resume.hidden = !hasCharacter;
       choose.hidden = !hasCharacter;
       home.classList.toggle("has-character", hasCharacter);
-      const { appearance, race } = normalizeAncestry(character ?? {});
-      art.dataset.appearance = appearance;
-      art.setAttribute("aria-label", hasCharacter
-        ? "Ngoại hình nhân vật " + character.name
-        : "Đệ tử Tiên Đạo");
+      const { race } = normalizeAncestry(character ?? {});
       name.textContent = character?.name ?? "Khai mở đạo lộ";
       level.hidden = !hasCharacter;
       level.textContent = hasCharacter ? RACES[race].name + " · " + levelLabel(character) : "";
