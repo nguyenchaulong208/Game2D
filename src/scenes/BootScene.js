@@ -15,6 +15,8 @@ export default class BootScene extends Phaser.Scene {
     this.load.image("cave-background", "assets/xianxia/cave-background.png");
     this.load.image("disciple-male", "assets/xianxia/disciple-male.png");
     this.load.image("disciple-female", "assets/xianxia/disciple-female.png");
+    this.load.image("disciple-male-meditating", "assets/xianxia/disciple-male-meditating.png");
+    this.load.image("disciple-female-meditating", "assets/xianxia/disciple-female-meditating.png");
   }
 
   create() {

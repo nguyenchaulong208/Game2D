@@ -29,8 +29,12 @@ export default class CaveScene extends Phaser.Scene {
     this.groundY = top + displayedHeight * .82;
     this.left = left + 22;
     this.right = left + sceneWidth - 22;
-    this.add.ellipse(left + sceneWidth * .23, this.groundY + 4, 50, 12, 0x17271d, .4);
+    this.matX = left + sceneWidth * .55;
+    this.matY = top + displayedHeight * .64;
+    this.shadow = this.add.ellipse(left + sceneWidth * .23, this.groundY + 4, 50, 12, 0x17271d, .3);
     const appearance = this.character.appearance === "female" ? "disciple-female" : "disciple-male";
+    this.standingTexture = appearance;
+    this.meditatingTexture = `${appearance}-meditating`;
     this.player = this.add.image(left + sceneWidth * .23, this.groundY, appearance).setOrigin(.5, .95);
     this.player.setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
     this.add.rectangle(width / 2, 35, width, 70, 0x10231c, .97);
@@ -43,8 +47,11 @@ export default class CaveScene extends Phaser.Scene {
     this.message = addText(this, width / 2, top + displayedHeight + (portrait ? 65 : 50), "", {
       fontSize: portrait ? "15px" : "16px", color: "#f5dda6", wordWrap: { width: width - 36 }, align: "center",
     }).setOrigin(.5, 0);
+    const progressY = top + displayedHeight + (portrait ? 102 : 82);
+    this.progressTrack = this.add.rectangle(width / 2, progressY, 180, 4, 0x53705b, .55).setVisible(false);
+    this.progressFill = this.add.rectangle(width / 2 - 90, progressY, 180, 4, 0xd8c487).setOrigin(0, .5).setVisible(false);
     this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
-    this.createHotspot(left + sceneWidth * .55, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
+    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
     this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
       this.showInventory();
     });
@@ -56,17 +63,20 @@ export default class CaveScene extends Phaser.Scene {
     document.addEventListener("visibilitychange", this.visibilityHandler);
     this.events.once("shutdown", () => document.removeEventListener("visibilitychange", this.visibilityHandler));
     this.refresh();
+    this.syncMeditationVisual();
   }
 
   createHotspot(x, y, label, action) {
     const marker = this.add.container(x, y);
-    const background = this.add.rectangle(0, 0, 84, 32, 0x18392d, .94).setStrokeStyle(1, 0xd5bd83);
-    const text = addText(this, 0, 0, label, { fontSize: "13px", color: "#fff1d0" }).setOrigin(.5);
-    marker.add([background, text]).setSize(96, 44).setInteractive({ useHandCursor: true });
+    const text = addText(this, 0, 0, label, { fontSize: "14px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 5 }).setOrigin(.5);
+    marker.add(text).setSize(100, 44).setInteractive({ useHandCursor: true }).setDepth(5);
+    marker.on("pointerover", () => text.setColor("#f9d58b"));
+    marker.on("pointerout", () => text.setColor("#fff5d7"));
     marker.on("pointerdown", (_pointer, _x, _y, event) => {
       event.stopPropagation();
       if (this.dialog || (this.activity && label !== "Cửa động")) return;
-      this.walkTo(x, action);
+      if (this.activity && label === "Cửa động") action();
+      else this.walkTo(x, action);
     });
   }
 
@@ -76,6 +86,7 @@ export default class CaveScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.player);
     this.player.setFlipX(target < this.player.x);
     this.tweens.add({ targets: this.player, x: target, duration: Math.max(150, Math.abs(target - this.player.x) * 5),
+      onUpdate: () => this.shadow.setX(this.player.x),
       onComplete: () => action?.() });
   }
 
@@ -88,6 +99,30 @@ export default class CaveScene extends Phaser.Scene {
     this.activity = { locationId: "cave", remaining: DURATION };
     this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
     this.refresh();
+    this.syncMeditationVisual();
+  }
+
+  syncMeditationVisual() {
+    if (this.activity && !this.isMeditating) {
+      this.isMeditating = true;
+      this.tweens.killTweensOf(this.player);
+      this.player.setTexture(this.meditatingTexture).setFlipX(false).setOrigin(.5, .9);
+      this.player.setPosition(this.matX, this.matY).setDisplaySize(100, 100);
+      this.shadow.setPosition(this.matX, this.matY + 2).setSize(72, 12).setAlpha(.22);
+      this.aura = this.add.ellipse(this.matX, this.matY - 36, 100, 88, 0xb9edbd, .12).setDepth(0);
+      this.player.setDepth(1);
+      this.meditationTween = this.tweens.add({ targets: this.player, y: this.matY - 3, duration: 1800, ease: "Sine.easeInOut", yoyo: true, repeat: -1 });
+      this.auraTween = this.tweens.add({ targets: this.aura, alpha: .03, scaleX: 1.15, scaleY: 1.15, duration: 1800, ease: "Sine.easeInOut", yoyo: true, repeat: -1 });
+    } else if (!this.activity && this.isMeditating) {
+      this.isMeditating = false;
+      this.meditationTween?.stop();
+      this.auraTween?.stop();
+      this.aura?.destroy();
+      const portrait = this.scale.gameSize.width < this.scale.gameSize.height;
+      this.player.setTexture(this.standingTexture).setOrigin(.5, .95).setPosition(this.matX, this.groundY)
+        .setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
+      this.shadow.setPosition(this.matX, this.groundY + 4).setSize(50, 12).setAlpha(.3);
+    }
   }
 
   showDialog(title, body, actionLabel, action) {
@@ -157,6 +192,7 @@ export default class CaveScene extends Phaser.Scene {
     }
     this.commit(character);
     this.refresh();
+    this.syncMeditationVisual();
   }
 
   commit(character) {
@@ -176,5 +212,8 @@ export default class CaveScene extends Phaser.Scene {
     this.message.setText(this.activity
       ? "Đang bế quan · Còn " + this.activity.remaining + " giây"
       : this.character.mapJournal ?? "Chạm vào bồ đoàn để bắt đầu bế quan.");
+    this.progressTrack.setVisible(Boolean(this.activity));
+    this.progressFill.setVisible(Boolean(this.activity));
+    if (this.activity) this.progressFill.setScale(Phaser.Math.Clamp(1 - this.activity.remaining / DURATION, 0, 1), 1);
   }
 }
