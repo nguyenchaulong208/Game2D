@@ -4,7 +4,7 @@ import { gainCultivation, levelLabel } from "../lib/characters.js";
 import { LOCATIONS } from "../lib/locations.js";
 
 const SESSION_SECONDS = 10;
-const BE_QUAN = { label: "Bế quan", reward: 100 };
+const BE_QUAN = { label: "Tiến vào", reward: 100 };
 const NGAO_DU = { label: "Ngao du", reward: 60 };
 
 export default class WorldMapScene extends Phaser.Scene {
@@ -118,7 +118,7 @@ export default class WorldMapScene extends Phaser.Scene {
 
     const unlocked = this.isUnlocked(this.location);
     const mode = this.getMode(this.location);
-    const canStart = unlocked && mode && !this.activity;
+    const canStart = unlocked && mode && (!this.activity || this.location.id === "cave");
     this.title.setText(this.location.name);
     this.description.setText(this.location.desc);
     this.requirement.setText(unlocked
@@ -129,11 +129,15 @@ export default class WorldMapScene extends Phaser.Scene {
     this.actionLabel.setVisible(Boolean(canStart)).setText(mode?.label ?? "");
     const activeLocation = LOCATIONS.find((item) => item.id === this.activity?.locationId);
     this.status.setText(activeLocation
-      ? `${this.getMode(activeLocation).label} tại ${activeLocation.name} · Còn ${this.activity.remaining} giây`
+      ? `${activeLocation.id === "cave" ? "Bế quan" : this.getMode(activeLocation).label} tại ${activeLocation.name} · Còn ${this.activity.remaining} giây`
       : this.notice);
   }
 
   startActivity() {
+    if (this.location.id === "cave" && !this.saving) {
+      this.scene.start("CaveScene", { characterId: this.character.id });
+      return;
+    }
     if (this.saving || this.activity || !this.isUnlocked(this.location) || !this.getMode(this.location)) return;
     this.elapsed = 0;
     this.activity = { locationId: this.location.id, remaining: SESSION_SECONDS };
