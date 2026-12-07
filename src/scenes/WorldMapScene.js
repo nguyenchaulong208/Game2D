@@ -134,7 +134,7 @@ export default class WorldMapScene extends Phaser.Scene {
   }
 
   startActivity() {
-    if (this.activity || !this.isUnlocked(this.location) || !this.getMode(this.location)) return;
+    if (this.saving || this.activity || !this.isUnlocked(this.location) || !this.getMode(this.location)) return;
     this.elapsed = 0;
     this.activity = { locationId: this.location.id, remaining: SESSION_SECONDS };
     this.commit({ ...this.character, mapLocationId: this.location.id, mapActivity: this.activity });
@@ -142,7 +142,7 @@ export default class WorldMapScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (!this.character || document.hidden) return;
+    if (!this.character || this.saving || document.hidden) return;
     if (this.skipFrame) {
       this.skipFrame = false;
       return;
@@ -179,7 +179,10 @@ export default class WorldMapScene extends Phaser.Scene {
     if (index < 0) return;
     save.characters[index] = character;
     save.activeCharacterId = character.id;
-    persistGameSave(save);
+    this.saving = true;
     this.character = character;
+    persistGameSave(save).catch((error) => {
+      this.registry.get("entry").onSaveError?.(error);
+    }).finally(() => { this.saving = false; });
   }
 }
