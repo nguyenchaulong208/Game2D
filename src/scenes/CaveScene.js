@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
+import { inventoryEntries } from "../lib/items.js";
 
 const DURATION = CAVE_MEDITATION.duration;
 
@@ -177,8 +178,62 @@ export default class CaveScene extends Phaser.Scene {
   }
 
   showInventory() {
-    const count = this.character.inventory?.linh_thao ?? 0;
-    this.showDialog("Tủ đồ", count ? `Linh thảo  × ${count}\nLinh thảo thu được sau khi bế quan. Có thể dùng trong những tính năng tương lai.` : "Tủ đồ còn trống. Hoàn thành bế quan để nhận Linh thảo.");
+    if (this.dialog) return;
+    const { width, height } = this.scale.gameSize;
+    const panelWidth = Math.min(width - 32, 520);
+    const cx = width / 2, cy = height / 2;
+    const entries = inventoryEntries(this.character.inventory);
+    const objects = [];
+    const add = object => { objects.push(object); return object; };
+    add(this.add.rectangle(cx, cy, width, height, 0x07130f, .84).setInteractive().setDepth(50));
+    add(this.add.rectangle(cx, cy, panelWidth, 390, 0x183329).setStrokeStyle(2, 0xbca775).setDepth(51));
+    add(addText(this, cx, cy - 167, "TÚI ĐỒ", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setDepth(52));
+    const close = add(addText(this, cx + panelWidth / 2 - 24, cy - 170, "✕", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(54));
+    const dismiss = () => { objects.forEach(object => object.destroy()); this.dialog = null; };
+    close.on("pointerdown", dismiss);
+    objects[0].on("pointerdown", dismiss);
+    this.dialog = objects;
+
+    const detail = add(addText(this, cx - panelWidth / 2 + 22, cy + 55, "", {
+      fontSize: "14px", color: "#e3d5b8", align: "left", wordWrap: { width: panelWidth - 44 }, lineSpacing: 5,
+    }).setDepth(52));
+    const pageLabel = add(addText(this, cx, cy + 20, "", { fontSize: "12px", color: "#cbb98f" }).setOrigin(.5).setDepth(52));
+    const slots = [];
+    const columns = 4, pageSize = 8, spacing = Math.min(74, (panelWidth - 40) / columns);
+    for (let index = 0; index < pageSize; index++) {
+      const x = cx + (index % columns - 1.5) * spacing;
+      const y = cy - 115 + Math.floor(index / columns) * 64;
+      const bg = add(this.add.rectangle(x, y, 56, 56, 0x0f241d).setStrokeStyle(1, 0x9c8b61).setDepth(52));
+      const image = add(this.add.image(x, y - 2, "item-unknown").setDisplaySize(46, 46).setDepth(53).setVisible(false));
+      const quantity = add(addText(this, x + 23, y + 18, "", { fontSize: "13px", color: "#fff4d7", stroke: "#102019", strokeThickness: 4 }).setOrigin(1, .5).setDepth(54));
+      bg.setInteractive({ useHandCursor: true }).on("pointerdown", () => { if (slots[index].item) select(slots[index].item); });
+      slots.push({ bg, image, quantity, item: null });
+    }
+    let page = 0;
+    const pages = Math.max(1, Math.ceil(entries.length / pageSize));
+    const previous = add(addText(this, cx - 80, cy + 20, "‹", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    const next = add(addText(this, cx + 80, cy + 20, "›", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    function select(item) {
+      detail.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}`);
+      slots.forEach(slot => slot.bg.setStrokeStyle(slot.item?.id === item.id ? 2 : 1, slot.item?.id === item.id ? 0xe9ce8b : 0x9c8b61));
+    }
+    function render() {
+      slots.forEach((slot, index) => {
+        const item = entries[page * pageSize + index];
+        slot.item = item;
+        slot.image.setVisible(Boolean(item));
+        if (item) slot.image.setTexture(item.icon).setDisplaySize(46, 46);
+        slot.quantity.setText(item ? String(item.quantity) : "");
+        slot.bg.setStrokeStyle(1, 0x9c8b61);
+      });
+      pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Túi đồ trống");
+      previous.setVisible(pages > 1); next.setVisible(pages > 1);
+      if (slots[0].item) select(slots[0].item);
+      else detail.setText("Hãy bế quan hoặc khám phá để nhận vật phẩm.");
+    }
+    previous.on("pointerdown", () => { page = (page + pages - 1) % pages; render(); });
+    next.on("pointerdown", () => { page = (page + 1) % pages; render(); });
+    render();
   }
 
   showBreakthrough() {
