@@ -13,6 +13,7 @@ export default class CaveScene extends Phaser.Scene {
     this.character = save.characters.find(item => item.id === data.characterId);
     if (!this.character) { this.registry.get("entry").onBack(); return; }
     this.saving = false;
+    this.hotspots = [];
     this.elapsed = 0;
     this.skipFrame = true;
     this.activity = this.character.mapActivity?.locationId === "cave"
@@ -51,7 +52,7 @@ export default class CaveScene extends Phaser.Scene {
     this.progressTrack = this.add.rectangle(width / 2, progressY, 180, 4, 0x53705b, .55).setVisible(false);
     this.progressFill = this.add.rectangle(width / 2 - 90, progressY, 180, 4, 0xd8c487).setOrigin(0, .5).setVisible(false);
     this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
-    this.createHotspot(left + sceneWidth * .40, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate(), this.matX);
+    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
     this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
       this.showInventory();
     });
@@ -64,12 +65,14 @@ export default class CaveScene extends Phaser.Scene {
     this.events.once("shutdown", () => document.removeEventListener("visibilitychange", this.visibilityHandler));
     this.refresh();
     this.syncMeditationVisual();
+    this.updateHotspotVisibility();
   }
 
   createHotspot(x, y, label, action, destinationX = x) {
     const marker = this.add.container(x, y);
     const text = addText(this, 0, 0, label, { fontSize: "14px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 5 }).setOrigin(.5);
     marker.add(text).setSize(100, 44).setInteractive({ useHandCursor: true }).setDepth(5);
+    this.hotspots.push({ text, destinationX });
     marker.on("pointerover", () => text.setColor("#f9d58b"));
     marker.on("pointerout", () => text.setColor("#fff5d7"));
     marker.on("pointerdown", (_pointer, _x, _y, event) => {
@@ -77,6 +80,15 @@ export default class CaveScene extends Phaser.Scene {
       if (this.dialog || (this.activity && label !== "Cửa động")) return;
       if (this.activity && label === "Cửa động") action();
       else this.walkTo(destinationX, action);
+    });
+  }
+
+  updateHotspotVisibility() {
+    // Movement in the cave is horizontal, so use the interaction position rather
+    // than the label's height to decide when the character has approached it.
+    const distance = this.scale.gameSize.width < this.scale.gameSize.height ? 48 : 65;
+    this.hotspots.forEach(({ text, destinationX }) => {
+      text.setVisible(Math.abs(this.player.x - destinationX) > distance);
     });
   }
 
@@ -175,6 +187,7 @@ export default class CaveScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
+    if (this.player) this.updateHotspotVisibility();
     if (!this.character || this.saving || document.hidden) return;
     if (this.skipFrame) { this.skipFrame = false; return; }
     this.elapsed += delta;
