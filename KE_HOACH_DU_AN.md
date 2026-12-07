@@ -158,6 +158,7 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
    - [~] Có dữ liệu mẫu tiên hiệp trong `DU_LIEU_TU_TIEN_MAU.md` và `src/lib/cultivation-content.js`: ngũ hành, loại linh căn, chủng tộc, thiên phú, huyết mạch; hiệu ứng chưa được áp dụng.
    - [~] Nhân vật mới có thể chọn đúng số hệ ngũ hành theo loại và lưu `rootElements`; biến dị và nhân vật cũ vẫn chưa xác định. Đã có kiểm thử logic; cần kiểm thử tạo/tải trong trình duyệt, và xác thực phía máy chủ.
    - [~] Lựa chọn một lần cho nhân vật cũ: người dùng đã chạy `supabase/manual-migrations/002_legacy_spiritual_roots.sql`. API đã từ chối số hệ sai, hệ trùng và hệ không hợp lệ mà không tạo bản ghi; chưa kiểm tra chọn hợp lệ, chọn lặp hay thao tác trên giao diện. Biến dị chưa hỗ trợ. Save JSON và linh căn nhân vật mới vẫn do client ghi.
+   - [~] Hồ sơ trước khi vào thế giới và bảng nhân vật dùng cùng quy tắc đọc hệ mới/cũ; không tự thay dữ liệu cũ. Có kiểm thử logic nhưng chưa kiểm thử giao diện và mất kết nối đầy đủ.
    - [ ] Thống nhất ý nghĩa loại linh căn hiện có (thiên, song, tam, tứ, ngũ và biến dị), số hệ, cách chọn/ngẫu nhiên và quy tắc hiếm.
    - [ ] Quyết định biểu diễn Kim, Mộc, Thủy, Hỏa, Thổ; hệ biến dị và mức tương hợp có dùng ngay hay để sau.
    - [ ] Định nghĩa ID ổn định, xác thực, hiển thị và migration cho save cũ. Không tự suy đoán hệ từ loại linh căn đã lưu; thống nhất cách xử lý nhân vật cũ trước khi cập nhật.
@@ -235,3 +236,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Thử HUD chân dung và dấu tương tác trong động phủ. | Bỏ dải nền trên, dùng chân dung và thanh tu vi gọn; thay chữ nổi bằng biểu tượng, rê chuột hiện tên. Build và 18 kiểm thử logic đạt; cần kiểm tra khả năng nhận biết/chạm trên điện thoại và hiển thị font biểu tượng. | Chưa commit |
 | 07/12/2026 | Chuyển lối vào túi đồ từ tủ trong cảnh lên HUD. | Biểu tượng HUD mở bảng nhân vật kèm túi đồ; chiếc tủ vẫn nằm trong ảnh nền cũ, cần thay nền khi có asset phù hợp. Chưa kiểm tra chạm thực tế. | Chưa commit |
 | 07/12/2026 | Thay nền động phủ bằng ảnh hồ/cây hoa người dùng cung cấp. | Dùng một lớp ảnh phủ cảnh, màn dọc cắt hai mép; đã đặt lại vị trí thử. Cần kiểm tra trực quan/chạm và xác minh nguồn, giấy phép trước phát hành; ảnh không cùng phong cách pixel với nhân vật hiện tại. | Chưa commit |
+| 07/12/2026 | Đồng bộ hiển thị hệ linh căn trong hồ sơ và bảng nhân vật. | Dùng chung quy tắc đọc dữ liệu mới/cũ, không tự gán hệ; build và 19 kiểm thử logic đạt. Chưa thử chọn hệ cũ hợp lệ, chọn lặp, giao diện và mất kết nối. | Chưa commit |

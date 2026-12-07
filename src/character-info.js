@@ -2,7 +2,7 @@ import { BLOODLINES, normalizeAncestry, RACES } from "./lib/ancestry.js";
 import { getCultivationThreshold, getRootName, levelLabel } from "./lib/characters.js";
 import { loadTrialSword } from "./lib/trial-sword.js";
 import { calculateCombatStats, ELEMENTS } from "./lib/combat-stats.js";
-import { rootElementsLabel, validRootElements } from "./lib/spiritual-roots.js";
+import { resolveRootElements, rootElementsLabel, validRootElements } from "./lib/spiritual-roots.js";
 import { ELEMENT_CONTENT, ROOT_CONTENT } from "./lib/cultivation-content.js";
 import { chooseLegacyRoots, loadLegacyRoots } from "./lib/legacy-roots.js";
 import { inventoryEntries } from "./lib/items.js";
@@ -185,9 +185,10 @@ export function openCharacterInfo(character, { showInventory = false, onInventor
       const saved = await loadLegacyRoots(character.id);
       if (!dialog.isConnected) return;
       if (saved) {
-        rootChooser.textContent = saved.root_code === character.rootCode && validRootElements(saved.root_code, saved.elements)
+        const elements = resolveRootElements(character, saved);
+        rootChooser.textContent = elements
           ? "Hệ linh căn đã được chọn một lần." : "Dữ liệu linh căn không khớp; cần kiểm tra tài khoản.";
-        if (saved.root_code === character.rootCode && validRootElements(saved.root_code, saved.elements)) displayRoots(saved.elements);
+        if (elements) displayRoots(elements);
         return;
       }
       rootChooser.replaceChildren();

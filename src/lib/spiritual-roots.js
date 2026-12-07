@@ -13,3 +13,12 @@ export function rootElementsLabel(character) {
   if (!validRootElements(character.rootCode, character.rootElements) || !character.rootElements.length) return "Chưa xác định";
   return character.rootElements.map(element => ELEMENT_CONTENT[element].name).join(" · ");
 }
+
+// Bản ghi cũ chỉ được dùng khi nhân vật chưa có trường hệ trong save.
+export function resolveRootElements(character, legacy) {
+  if (Object.hasOwn(character, "rootElements")) {
+    return validRootElements(character.rootCode, character.rootElements) ? character.rootElements : null;
+  }
+  return legacy?.root_code === character.rootCode && validRootElements(character.rootCode, legacy.elements)
+    ? legacy.elements : null;
+}
