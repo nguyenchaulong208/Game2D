@@ -13,8 +13,8 @@ export const LEVEL_COUNTS = {
 };
 
 const LEVEL_THRESHOLDS = {
-  luyen_khi: [100, 260, 520, 900, 1500, 2400, 3700, 5600],
-  truc_co: [8000, 16000, 30000],
+  luyen_khi: [100, 260, 520, 900, 1500, 2400, 3700, 5600, 8000],
+  truc_co: [8000, 16000, 30000, 50000],
   kim_dan: [50000, 100000, 200000],
 };
 
@@ -74,24 +74,27 @@ export function getCultivationThreshold({ realmCode, levelIndex }) {
   return LEVEL_THRESHOLDS[realmCode]?.[levelIndex - 1];
 }
 
+// Tu vi is accumulated until the player chooses to break through.
 export function gainCultivation(character, amount = 100) {
-  let cultivation = character.cultivation + amount;
-  let levelIndex = character.levelIndex;
-  const maxLevel = getLevelCount(character);
+  return { ...character, cultivation: Math.max(0, (character.cultivation ?? 0) + amount),
+    levelUp: false, updatedAt: new Date().toISOString() };
+}
 
-  while (levelIndex < maxLevel) {
-    const threshold = getCultivationThreshold({ realmCode: character.realmCode, levelIndex });
-    if (threshold === undefined || cultivation < threshold) break;
+export function breakthrough(character) {
+  const threshold = getCultivationThreshold(character);
+  if (threshold === undefined || (character.cultivation ?? 0) < threshold) return null;
+  const nextRealm = { luyen_khi: "truc_co", truc_co: "kim_dan" };
+  const atLastLevel = character.levelIndex >= getLevelCount(character);
+  if (atLastLevel && !nextRealm[character.realmCode]) return null;
+  return { ...character, cultivation: character.cultivation - threshold,
+    realmCode: atLastLevel ? nextRealm[character.realmCode] : character.realmCode,
+    levelIndex: atLastLevel ? 1 : character.levelIndex + 1,
+    levelUp: true, updatedAt: new Date().toISOString() };
+}
 
-    cultivation -= threshold;
-    levelIndex += 1;
-  }
-
-  return {
-    ...character,
-    cultivation,
-    levelIndex,
-    levelUp: levelIndex > character.levelIndex,
-    updatedAt: new Date().toISOString(),
-  };
+export function completeCaveMeditation(character) {
+  const inventory = { ...(character.inventory ?? {}) };
+  inventory.linh_thao = (inventory.linh_thao ?? 0) + 1;
+  return { ...gainCultivation(character, 100), inventory,
+    mapActivity: null, mapJournal: "Bế quan hoàn tất · +100 tu vi · +1 Linh thảo" };
 }

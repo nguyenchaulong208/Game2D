@@ -1,6 +1,6 @@
 import { LOCATIONS } from "./lib/locations.js";
 import { getActiveCharacter, loadGameSave, persistGameSave } from "./lib/save.js";
-import { gainCultivation, levelLabel } from "./lib/characters.js";
+import { completeCaveMeditation, gainCultivation, levelLabel } from "./lib/characters.js";
 
 const modes = { cave: { label: "Bế quan", reward: 100 }, realm: { label: "Ngao du", reward: 60 }, forest: { label: "Ngao du", reward: 60 } };
 const icons = { cave: "☯", sect: "◆", realm: "✦", forest: "✣", array: "◇", tree: "✿", pavilion: "◆" };
@@ -109,7 +109,7 @@ export function mountWorldMap(container, entry) {
       const remaining = activity.remaining - 1;
       activity = remaining > 0 ? { ...activity, remaining } : null;
       next.mapActivity = activity;
-      if (!activity) { next = gainCultivation(next, mode.reward); next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`; notice = ""; }
+      if (!activity) { next = mode === modes.cave ? completeCaveMeditation(next) : gainCultivation(next, mode.reward); if (mode !== modes.cave) next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`; notice = ""; }
     }
     commit(next).catch(() => {});
   }, 1000);
