@@ -27,7 +27,7 @@ export function startGame(entry) {
     const portrait = window.matchMedia("(orientation: portrait)").matches;
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: container, width: portrait ? 420 : 960, height: portrait ? 760 : 600,
-      backgroundColor: "#172b27", scene: [BootScene, CaveScene],
+      backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, CaveScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap }) },
     });

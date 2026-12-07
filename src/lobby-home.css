@@ -1,7 +1,7 @@
 .lobby-at-home {
   background:
     linear-gradient(180deg, #071510d9 0%, #10261ee0 50%, #07110edb 100%),
-    url("/assets/xianxia/world-map-background.png") center / cover;
+    url("/assets/pixel/world-map-background.png") center / cover;
 }
 
 .lobby-at-home .lobby-card {

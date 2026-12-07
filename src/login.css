@@ -15,7 +15,7 @@ body { margin: 0; }
   padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   background: linear-gradient(#101f1a66, #101f1abf),
-    url("/assets/xianxia/world-map-background.png") center / cover;
+    url("/assets/pixel/world-map-background.png") center / cover;
 }
 .login-card {
   width: min(100%, 410px);
@@ -67,7 +67,7 @@ button:disabled { cursor: default; opacity: .65; }
   width: min(100%, 220px);
   aspect-ratio: 3 / 4;
   justify-self: center;
-  background: #233a32 url("/assets/xianxia/novice-disciples.webp") left center / 200% auto no-repeat;
+  background: #233a32 url("/assets/pixel/novice-disciples.png") left center / 200% auto no-repeat;
   border-radius: 8px;
 }
 .disciple-art[data-appearance="female"] { background-position: right center; }
@@ -101,10 +101,15 @@ button:disabled { cursor: default; opacity: .65; }
 .game-loading {
   position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; color: #ead5a6;
-  background: linear-gradient(#0c1e19d9, #091713f2), url('/assets/xianxia/world-map-background.png') center / cover;
+  background: linear-gradient(#0c1e19d9, #091713f2), url('/assets/pixel/world-map-background.png') center / cover;
 }
 .game-loading strong { font: 700 32px Georgia, serif; letter-spacing: .12em; }
 .game-loading span { font-size: 14px; }
 .loading-emblem { width: 42px; height: 42px; border: 2px solid #c9ad6a55; border-top-color: #e8cd88; border-radius: 50%; animation: loading-spin 1s linear infinite; }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loading-emblem { animation-duration: 3s; } }
+
+/* Đường viền vuông và tông ngọc cho phong cách pixel tiên hiệp. */
+.login-card, .disciple-art, input, button, .lobby-card button, .lobby-card select { border-radius: 2px; }
+.login-card { box-shadow: 4px 4px 0 #091a15, 7px 7px 0 #b39c6a; }
+.disciple-art { image-rendering: pixelated; }

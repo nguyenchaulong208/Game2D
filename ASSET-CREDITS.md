@@ -17,3 +17,8 @@
   - `Duck/player1-sprite.png` — player sprite sheet
 
 The pack is handpainted watercolor-style. CC0 means it can be used, modified and redistributed, including commercially, without attribution. Credits are included here as a record.
+
+## Pixel tiên hiệp mềm mại
+
+- `public/assets/pixel/`: bản đồ, động phủ và các tạo hình nhân vật được tạo bằng AI từ hình ảnh tham chiếu hiện có của dự án, tháng 12/2026.
+- Các ảnh gốc trong `public/assets/xianxia/` được giữ lại để đối chiếu. Nhân vật pixel hiện gồm ảnh đứng và ngồi, chưa phải spritesheet nhiều khung hình.
