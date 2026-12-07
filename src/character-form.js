@@ -1,5 +1,6 @@
 import { bloodlinesFor, RACES } from "./lib/ancestry.js";
 import { DEFAULT_ROOT, ROOT_NAMES } from "./lib/characters.js";
+import "./character-form.css";
 
 const NAMES = {
   male: ["Lâm Vân", "Trần Mặc", "Tạ Trường An"],
@@ -14,6 +15,8 @@ export function mountCharacterForm(form, onCreate) {
   const { appearance, race, bloodline, root } = form.elements;
   const talent = form.querySelector("#race-talent");
   const art = form.querySelector("#character-art");
+  const previewName = form.querySelector("#creation-preview-name");
+  const previewDetail = form.querySelector("#creation-preview-detail");
 
   for (const [code, name] of Object.entries(ROOT_NAMES)) {
     root.add(new Option(name, code, code === DEFAULT_ROOT, code === DEFAULT_ROOT));
@@ -29,6 +32,7 @@ export function mountCharacterForm(form, onCreate) {
     if (Array.from(bloodline.options).some(option => option.value === previous)) bloodline.value = previous;
     const entry = RACES[race.value];
     talent.textContent = `${entry.talent} · ${entry.description} (dự kiến)`;
+    updatePreview();
   }
 
   function updateArt() {
@@ -36,8 +40,17 @@ export function mountCharacterForm(form, onCreate) {
     art.setAttribute("aria-label", appearance.value === "female" ? "Đệ tử nữ" : "Đệ tử nam");
   }
 
+  function updatePreview() {
+    const name = form.elements.name.value.trim() || "Đệ tử vô danh";
+    previewName.textContent = name;
+    previewDetail.textContent = `${RACES[race.value].name} · ${ROOT_NAMES[root.value]}`;
+  }
+
   race.addEventListener("change", updateRace);
   appearance.addEventListener("change", updateArt);
+  bloodline.addEventListener("change", updatePreview);
+  root.addEventListener("change", updatePreview);
+  form.elements.name.addEventListener("input", updatePreview);
   form.querySelector("#random-character").addEventListener("click", () => {
     appearance.value = pick(Object.keys(NAMES));
     form.elements.name.value = pick(NAMES[appearance.value]);
@@ -46,6 +59,7 @@ export function mountCharacterForm(form, onCreate) {
     bloodline.value = pick(bloodlinesFor(race.value))[0];
     root.value = pick(Object.keys(ROOT_NAMES));
     updateArt();
+    updatePreview();
   });
 
   form.addEventListener("submit", (event) => {
@@ -65,6 +79,7 @@ export function mountCharacterForm(form, onCreate) {
       updateRace();
       bloodline.value = "common";
       updateArt();
+      updatePreview();
     },
   };
 }

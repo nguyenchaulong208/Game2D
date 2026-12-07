@@ -61,22 +61,42 @@
           <button type="button" id="new-character">Tạo nhân vật mới</button>
           <button type="button" class="secondary" id="back-to-lobby">Về menu</button>
         </div>
-        <form id="character-form" hidden>
-          <div id="character-art" class="disciple-art" role="img"></div>
-          <button type="button" class="secondary" id="random-character">Bốc ngẫu nhiên</button>
-          <label for="appearance">Ngoại hình</label>
-          <select id="appearance" name="appearance"><option value="male">Nam</option><option value="female">Nữ</option></select>
-          <label for="race">Chủng tộc</label>
-          <select id="race" name="race"></select>
-          <p id="race-talent"></p>
-          <label for="bloodline">Huyết mạch</label>
-          <select id="bloodline" name="bloodline"></select>
-          <label for="character-name">Tên nhân vật</label>
-          <input id="character-name" name="name" maxlength="24" />
-          <label for="character-root">Linh căn</label>
-          <select id="character-root" name="root"></select>
-          <button type="submit">Tạo và vào game</button>
-          <button type="button" class="secondary" id="cancel-character">Quay lại</button>
+        <form id="character-form" class="creation-panel" hidden>
+          <header class="creation-heading">
+            <p>Nhập đạo · Bước 01</p>
+            <h2>Kiến tạo căn cơ</h2>
+            <span>Mọi lựa chọn đều có thể định hình hành trình tu tiên của đạo hữu.</span>
+          </header>
+          <section class="creation-preview" aria-label="Xem trước nhân vật">
+            <div id="character-art" class="disciple-art" role="img"></div>
+            <div class="creation-preview-copy">
+              <strong id="creation-preview-name">Đệ tử vô danh</strong>
+              <span id="creation-preview-detail">Nhân tộc · Linh căn chưa định</span>
+            </div>
+          </section>
+          <button type="button" class="randomize-button" id="random-character">Gợi ý một mệnh cách ngẫu nhiên</button>
+          <div class="creation-fields">
+            <label class="creation-field" for="appearance"><span>Ngoại hình</span>
+              <select id="appearance" name="appearance"><option value="male">Nam</option><option value="female">Nữ</option></select>
+            </label>
+            <label class="creation-field" for="race"><span>Chủng tộc</span>
+              <select id="race" name="race"></select>
+            </label>
+            <p id="race-talent" class="talent-note"></p>
+            <label class="creation-field" for="bloodline"><span>Huyết mạch</span>
+              <select id="bloodline" name="bloodline"></select>
+            </label>
+            <label class="creation-field creation-field-wide" for="character-name"><span>Đạo hiệu</span>
+              <input id="character-name" name="name" maxlength="24" placeholder="Đặt tên cho nhân vật" />
+            </label>
+            <label class="creation-field creation-field-wide" for="character-root"><span>Linh căn</span>
+              <select id="character-root" name="root"></select>
+            </label>
+          </div>
+          <div class="creation-actions">
+            <button type="submit">Xác lập nhân vật</button>
+            <button type="button" class="secondary" id="cancel-character">Trở về</button>
+          </div>
         </form>
         <section id="character-profile" aria-labelledby="profile-name" hidden>
           <div class="disciple-art" role="img"></div>
