@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
-import { gainCultivation, levelLabel } from "../lib/characters.js";
+import { breakthrough, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 
 const DURATION = 10;
 
@@ -46,10 +46,11 @@ export default class CaveScene extends Phaser.Scene {
     this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
     this.createHotspot(left + sceneWidth * .55, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
     this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
-      this.message.setText("Tủ đồ đang được chuẩn bị.");
+      this.showInventory();
     });
+    this.createHotspot(left + sceneWidth * .72, top + displayedHeight * .68, "Đột phá", () => this.showBreakthrough());
     this.input.on("pointerdown", pointer => {
-      if (pointer.y >= top && pointer.y <= top + displayedHeight && !this.activity) this.walkTo(pointer.x);
+      if (!this.dialog && pointer.y >= top && pointer.y <= top + displayedHeight && !this.activity) this.walkTo(pointer.x);
     });
     this.visibilityHandler = () => { this.skipFrame = true; };
     document.addEventListener("visibilitychange", this.visibilityHandler);
@@ -64,7 +65,7 @@ export default class CaveScene extends Phaser.Scene {
     marker.add([background, text]).setSize(96, 44).setInteractive({ useHandCursor: true });
     marker.on("pointerdown", (_pointer, _x, _y, event) => {
       event.stopPropagation();
-      if (this.activity && label !== "Cửa động") return;
+      if (this.dialog || (this.activity && label !== "Cửa động")) return;
       this.walkTo(x, action);
     });
   }
@@ -89,6 +90,49 @@ export default class CaveScene extends Phaser.Scene {
     this.refresh();
   }
 
+  showDialog(title, body, actionLabel, action) {
+    if (this.dialog) return;
+    const { width, height } = this.scale.gameSize;
+    const w = Math.min(width - 36, 440);
+    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x07130f, .8)
+      .setInteractive().setDepth(50);
+    const panel = this.add.rectangle(width / 2, height / 2, w, 240, 0x183329)
+      .setStrokeStyle(2, 0xbca775).setDepth(51);
+    const heading = addText(this, width / 2, height / 2 - 86, title, { fontSize: "23px", color: "#f4e2ba" }).setOrigin(.5).setDepth(52);
+    const detail = addText(this, width / 2, height / 2 - 36, body, { fontSize: "16px", color: "#e3d5b8", wordWrap: { width: w - 42 }, lineSpacing: 8 }).setOrigin(.5, 0).setDepth(52);
+    const close = this.add.text(width / 2 + w / 2 - 22, height / 2 - 100, "✕", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+    const objects = [overlay, panel, heading, detail, close];
+    this.dialog = objects;
+    const dismiss = () => { objects.forEach(object => object.destroy()); this.dialog = null; };
+    close.on("pointerdown", dismiss);
+    overlay.on("pointerdown", dismiss);
+    if (actionLabel) {
+      const button = this.add.text(width / 2, height / 2 + 76, actionLabel, { fontSize: "17px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 22, y: 9 } }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+      objects.push(button);
+      button.on("pointerdown", () => { dismiss(); action(); });
+    }
+  }
+
+  showInventory() {
+    const count = this.character.inventory?.linh_thao ?? 0;
+    this.showDialog("Tủ đồ", count ? `Linh thảo  × ${count}\nLinh thảo thu được sau khi bế quan. Có thể dùng trong những tính năng tương lai.` : "Tủ đồ còn trống. Hoàn thành bế quan để nhận Linh thảo.");
+  }
+
+  showBreakthrough() {
+    const threshold = getCultivationThreshold(this.character);
+    const current = this.character.cultivation ?? 0;
+    if (threshold === undefined) { this.showDialog("Đột phá", "Bạn đã đạt giới hạn cảnh giới hiện tại."); return; }
+    const ready = current >= threshold;
+    this.showDialog("Đột phá", `${levelLabel(this.character)}\nTu vi: ${current} / ${threshold}\n${ready ? "Đã đủ tu vi để đột phá. Tỷ lệ thành công: 100%." : `Cần thêm ${threshold - current} tu vi.`}`,
+      ready ? "Đột phá" : null, () => {
+        if (this.saving || this.activity) return;
+        const next = breakthrough(this.character);
+        if (!next) return;
+        next.mapJournal = `Đột phá thành công · ${levelLabel(next)}`;
+        this.commit(next); this.refresh();
+      });
+  }
+
   leave() {
     if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng chờ…"); return; }
     const onMap = this.registry.get("entry").onMap;
@@ -108,8 +152,7 @@ export default class CaveScene extends Phaser.Scene {
       this.activity = remaining > 0 ? { ...this.activity, remaining } : null;
       character.mapActivity = this.activity;
       if (!this.activity) {
-        character = gainCultivation(character, 100);
-        character.mapJournal = "Bế quan hoàn tất · +100 tu vi";
+        character = completeCaveMeditation(character);
       }
     }
     this.commit(character);
