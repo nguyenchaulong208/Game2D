@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu dự án
 
-Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; định hướng Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
+Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; khả năng đóng gói Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
 
 **Vòng chơi đầu tiên:** Tạo nhân vật → Vào động phủ → Bế quan nhận tu vi → Đột phá → Khám phá địa điểm → Thu thập tài nguyên → Trở về tiếp tục tu luyện.
 
@@ -24,7 +24,7 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 | Hạng mục | Trạng thái | Thực tế và giới hạn |
 | --- | --- | --- |
 | Tài khoản và nhân vật | [~] | Có đăng nhập, tạo/chọn nhân vật và dữ liệu nhân vật; cần kiểm thử lại toàn bộ luồng. |
-| Lưu tiến trình | [~] | Có lưu theo tài khoản qua Supabase, kiểm tra phiên và revision; chưa phải cơ chế offline-first. |
+| Lưu tiến trình | [~] | Có lưu theo tài khoản qua Supabase, kiểm tra phiên và revision; cần kiểm thử xử lý mất kết nối và xung đột phiên. |
 | Bản đồ | [~] | Có bảy địa điểm và tương tác bản đồ; phần lớn chưa có cảnh riêng. |
 | Động phủ | [~] | Có di chuyển ngang, điểm tương tác, tủ đồ và quay về bản đồ; cần kiểm tra hiển thị và thao tác trên trình duyệt/màn hình nhỏ. |
 | Bế quan | [~] | Bản thử 10 giây, có ảnh nhân vật ngồi, chuyển động nhẹ và thông báo phần thưởng; không phải chuỗi hoạt họa từng khung hình. |
@@ -41,7 +41,7 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 | Vấn đề | Tài liệu cũ / bản đang chạy | Quyết định cần chốt |
 | --- | --- | --- |
 | Nền tảng và engine | GDD cũ chọn Unity 2D, Android offline; bản hiện tại là web dùng Phaser 3 + Vite. | Tiếp tục lấy bản web Phaser làm nền trước mắt; xác định cách đóng gói Android ở giai đoạn riêng. Nếu đổi engine, lập kế hoạch chuyển đổi trước khi thực hiện. |
-| Offline và lưu tài khoản | GDD yêu cầu offline-first và xuất/nhập save; bản hiện tại cần tài khoản Supabase và kết nối để lưu. | Webgame online. |
+| Online và lưu tài khoản | GDD cũ mô tả game offline; website hiện dùng Supabase và cần kết nối để lưu. | **Đã chốt: website là webgame online.** Thiết kế lưu theo tài khoản, xử lý mất kết nối và xung đột phiên; không mặc định áp dụng yêu cầu offline-first của GDD cũ. |
 | Đột phá | GDD đề xuất tự lên bậc nhỏ, qua đại cảnh có vật phẩm và xác suất; bản thử hiện đột phá thủ công, tiêu tu vi và 100% thành công. | Chốt quy tắc chính thức, chi phí, cách xử lý thất bại và cân bằng trước khi thay bản thử. |
 | Thời gian | GDD yêu cầu đồng hồ thiên địa chỉ chạy khi chơi; bản thử có bộ đếm 10 giây. | Kiểm tra thống nhất giữa các màn, chuyển tab, đóng/mở game và các trường hợp lưu lỗi. |
 | Phần thưởng | Bế quan thử cho tu vi và linh thảo; GDD phân biệt tu luyện và thu thập qua ngao du. | Quyết định nguồn linh thảo chính thức và cân bằng để mỗi hoạt động có mục đích riêng. |
@@ -84,8 +84,8 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 
 - [ ] Tách dữ liệu cảnh giới, vật phẩm, địa điểm và phần thưởng ra cấu hình có ID ổn định; kiểm tra dữ liệu và tham chiếu.
 - [ ] Định nghĩa phiên bản save/nội dung, migration và cách xử lý phiên bản không tương thích; sao lưu và phục hồi có kiểm thử.
-- [ ] Theo quyết định tại mục 4, thiết kế lưu local, đồng bộ tài khoản và giải quyết xung đột nếu cần hỗ trợ offline.
-- [ ] Thiết kế thử manifest, phiên bản gói và xác thực dữ liệu/asset; nội dung cũ vẫn dùng được khi không có mạng nếu yêu cầu offline được chốt.
+- [ ] Hoàn thiện lưu theo tài khoản, xử lý mất kết nối, thử lưu lại và xung đột phiên; kiểm tra phân quyền và bảo vệ dữ liệu.
+- [ ] Thiết kế thử manifest, phiên bản gói và xác thực dữ liệu/asset cho webgame online; xác định cách thông báo khi tải nội dung thất bại.
 
 **Hoàn thành khi:** thêm một địa điểm/vật phẩm thử qua dữ liệu, có quy trình cập nhật/khôi phục đã kiểm thử và không làm hỏng save cũ.
 
@@ -108,7 +108,7 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 
 ### Giai đoạn 6 — Android và chuẩn bị phát hành
 
-- [ ] Chọn phương án đóng gói Phaser web cho Android sau khi xác định yêu cầu offline, cập nhật nội dung và thiết bị mục tiêu.
+- [ ] Chọn phương án đóng gói Phaser web cho Android nếu triển khai Android, sau khi xác định kết nối mạng, cập nhật nội dung và thiết bị mục tiêu.
 - [ ] Kiểm thử hiệu năng, bộ nhớ, màn hình, âm thanh, lưu/khôi phục khi app xuống nền và không có mạng.
 - [ ] Kiểm tra bản quyền asset, nguồn ghi công và yêu cầu phát hành thực tế tại thời điểm triển khai.
 - [ ] Tạo bản APK thử nghiệm; sau kiểm thử và quyết định phát hành, chuẩn bị AAB nếu cần.
@@ -129,10 +129,12 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 ## 7. Rủi ro và việc cần theo dõi
 
 - Bản build thành công chưa chứng minh hoạt động đúng trên trình duyệt hoặc điện thoại.
-- Dữ liệu hiện được lưu qua Supabase; chưa được chứng minh có thể chơi và khôi phục đầy đủ khi mất mạng.
+- Webgame cần xử lý mất kết nối rõ ràng, tránh mất tiến trình và kiểm tra việc khôi phục phiên sau khi kết nối lại.
 - GDD cũ và bản prototype khác nhau về engine, đột phá và phần thưởng; cần tránh áp dụng ngầm một trong hai như quyết định cuối cùng.
 - Mã và nội dung hai nhánh có thể thay đổi song song; kiểm tra lịch sử và giữ thay đổi của người dùng trước mỗi lần cập nhật.
 - Ngưỡng, thời lượng, phần thưởng, hình ảnh và hoạt ảnh hiện là bản thử; cần đo trải nghiệm, cân bằng và thống nhất bản quyền trước khi phát hành.
+
+Việc website là game online không tự quyết định game có nhiều người chơi tương tác thời gian thực hay không, hoặc hoạt động có tiếp tục khi đăng xuất hay không; hai nội dung này cần thiết kế riêng.
 
 ## 8. Nhật ký tiến trình
 
@@ -142,3 +144,5 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 | 07/12/2026 | Thanh tu vi, bảng điều kiện đột phá. | Build và kiểm tra logic ngưỡng cơ bản đạt; chưa kiểm tra giao diện trực tiếp. | `96a6aa5` trên `working` |
 | 07/12/2026 | Import Phaser trong các scene sau báo lỗi. | Build đạt; cần người dùng / kiểm thử xác nhận vào động phủ được. | `6816388` trên `working` |
 | 07/12/2026 | Tạo kế hoạch và đối chiếu mã nguồn, GDD. | Đã lập lộ trình; trạng thái là đánh giá ban đầu, cần cập nhật theo kết quả kiểm thử. | Xem commit chứa tài liệu này |
+
+| 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng; mô hình nhiều người chơi và thời gian khi đăng xuất chưa chốt. | Xem commit chứa cập nhật này |
