@@ -126,7 +126,9 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 3. Thử rời động phủ, quay lại và tải lại trang để kiểm tra trạng thái/lưu.
 4. Ghi lại kết quả, lỗi và phiên bản; sửa lỗi chặn chơi trước khi bắt đầu giai đoạn tiếp theo.
 
-**Kết quả bàn giao:** bảng kiểm đạt/chưa đạt kèm lỗi cụ thể, và bản sửa nếu phát hiện lỗi. Khi người dùng đã thử, ghi phản hồi vào nhật ký dưới đây.
+**Kết quả kiểm tra ban đầu (07/12/2026):** build thành công; 4 kiểm thử logic tự động đạt: điều kiện đột phá, tu vi dư, chuyển đại cảnh/giới hạn và phần thưởng bế quan. Chưa kiểm tra được luồng đăng nhập, hiển thị, tương tác hoặc lưu Supabase trong trình duyệt: môi trường kiểm thử chưa khởi chạy được trình duyệt cục bộ. Giai đoạn 0 vẫn đang thực hiện. Chạy lại kiểm thử bằng `npm test`.
+
+**Kết quả bàn giao còn lại:** bảng kiểm giao diện và lưu thực tế đạt/chưa đạt kèm lỗi cụ thể, và bản sửa nếu phát hiện lỗi. Khi người dùng đã thử, ghi phản hồi vào nhật ký dưới đây.
 
 ## 7. Rủi ro và việc cần theo dõi
 
@@ -149,3 +151,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 
 | 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng game online. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Chốt tạm thời phạm vi online. | Chưa có tương tác thời gian thực giữa người chơi; hoạt động và đồng hồ dừng khi đăng xuất. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Bắt đầu giai đoạn 0: kiểm thử logic tu luyện. | Build và 4 kiểm thử tự động đạt; kiểm thử trình duyệt/tài khoản/lưu còn chờ. | Xem commit chứa cập nhật này |
