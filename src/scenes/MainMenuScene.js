@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { createWatercolorTexture } from "../watercolor.js";
 import { addButton } from "../lib/ui.js";
 

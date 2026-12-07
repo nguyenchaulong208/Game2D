@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { createWatercolorTexture } from "../watercolor.js";
 import { addButton, addText, COLORS } from "../lib/ui.js";
 import { getActiveCharacter, loadGameSave, persistGameSave } from "../lib/save.js";

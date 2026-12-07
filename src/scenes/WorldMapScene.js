@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { addText } from "../lib/ui.js";
 import { getActiveCharacter, loadGameSave, persistGameSave } from "../lib/save.js";
 import { gainCultivation, levelLabel } from "../lib/characters.js";

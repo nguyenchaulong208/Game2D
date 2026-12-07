@@ -1,0 +1,158 @@
+# Kế hoạch phát triển Game Tiên Hiệp 2D
+
+> Tài liệu làm việc chung để chọn việc tiếp theo, theo dõi kết quả và điều chỉnh phạm vi. Cập nhật sau mỗi thay đổi đáng kể. Ngày rà soát: 07/12/2026.
+
+## 1. Mục tiêu dự án
+
+Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; khả năng đóng gói Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
+
+**Quyết định hiện tại:** Đây là webgame online theo tài khoản. Tạm thời chưa có tương tác giữa người chơi theo thời gian thực; hoạt động và đồng hồ thiên địa dừng khi người chơi đăng xuất. Các tính năng tương tác khác và cách xử lý khi chuyển tab hoặc mất kết nối sẽ được thiết kế riêng, không mặc định giống đăng xuất.
+
+**Vòng chơi đầu tiên:** Tạo nhân vật → Vào động phủ → Bế quan nhận tu vi → Đột phá → Khám phá địa điểm → Thu thập tài nguyên → Trở về tiếp tục tu luyện.
+
+**Công nghệ đang chạy:** Vite + JavaScript; Phaser 3 cho cảnh động phủ, HTML/CSS cho bản đồ và các màn hình thông tin; Supabase cho tài khoản và dữ liệu lưu hiện tại. Đây là mô tả mã nguồn hiện tại, không phải cam kết thiết kế cuối cùng cho mọi nền tảng.
+
+## 2. Quy ước theo dõi
+
+- `[x]` Đã có trong mã nguồn. Không đồng nghĩa đã kiểm thử đầy đủ hoặc đã phát hành.
+- `[~]` Đã có một phần, là bản thử nghiệm, hoặc còn việc kiểm thử / thiết kế.
+- `[ ]` Chưa thực hiện.
+- Mỗi hạng mục nên có kết quả người chơi nhận được và tiêu chí kiểm tra; không đánh dấu hoàn thành chỉ vì build thành công.
+- Công việc thực hiện trên bản sao dự án, cập nhật lên nhánh `working`; chủ dự án tự kiểm tra và merge vào `main`. Khi có thay đổi trên `working`, lấy bản mới và giữ lại công việc hiện có trước khi cập nhật.
+- Mỗi lần kết thúc một bước: cập nhật trạng thái, ngày, commit và nội dung kiểm tra tại mục 8; đưa hạn chế chưa kiểm tra vào mục 7.
+
+## 3. Hiện trạng được xác định từ mã nguồn
+
+| Hạng mục | Trạng thái | Thực tế và giới hạn |
+| --- | --- | --- |
+| Tài khoản và nhân vật | [~] | Có đăng nhập, tạo/chọn nhân vật và dữ liệu nhân vật; cần kiểm thử lại toàn bộ luồng. |
+| Lưu tiến trình | [~] | Có lưu theo tài khoản qua Supabase, kiểm tra phiên và revision; cần kiểm thử xử lý mất kết nối và xung đột phiên. |
+| Bản đồ | [~] | Có bảy địa điểm và tương tác bản đồ; phần lớn chưa có cảnh riêng. |
+| Động phủ | [~] | Có di chuyển ngang, điểm tương tác, tủ đồ và quay về bản đồ; cần kiểm tra hiển thị và thao tác trên trình duyệt/màn hình nhỏ. |
+| Bế quan | [~] | Bản thử 10 giây, có ảnh nhân vật ngồi, chuyển động nhẹ và thông báo phần thưởng; không phải chuỗi hoạt họa từng khung hình. |
+| Tu vi và đột phá | [~] | Có ngưỡng, thanh tiến độ, bảng điều kiện và đột phá thủ công; thông số, chi phí và tỉ lệ 100% hiện là bản thử nghiệm. |
+| Ẩn tên tương tác | [~] | Động phủ ẩn chữ theo khoảng cách ngang và hiện lại khi đi xa; cần kiểm tra thực tế khả năng tương tác. |
+| Sửa lỗi Phaser | [~] | Đã import Phaser trong các scene và build thành công; cần xác nhận trong trình duyệt sau khi cập nhật game. |
+| Khám phá/ngao du | [~] | Có hoạt động thử theo thời gian trên bản đồ; chưa phải hành trình và hệ sự kiện đầy đủ. |
+| Chiến đấu, công pháp, tông môn, thế giới sống | [ ] | Có ý tưởng trong GDD; chưa xem là tính năng hoàn chỉnh. |
+
+**Lưu ý:** `README.md` và GDD hiện có thông tin lịch sử có thể không còn khớp mã nguồn. Tài liệu này mô tả hiện trạng theo lần rà soát nêu trên; xác nhận lại khi bắt đầu từng việc.
+
+## 4. Các quyết định cần thống nhất
+
+| Vấn đề | Tài liệu cũ / bản đang chạy | Quyết định cần chốt |
+| --- | --- | --- |
+| Nền tảng và engine | GDD cũ chọn Unity 2D, Android offline; bản hiện tại là web dùng Phaser 3 + Vite. | Tiếp tục lấy bản web Phaser làm nền trước mắt; xác định cách đóng gói Android ở giai đoạn riêng. Nếu đổi engine, lập kế hoạch chuyển đổi trước khi thực hiện. |
+| Online và lưu tài khoản | GDD cũ mô tả game offline; website hiện dùng Supabase và cần kết nối để lưu. | **Đã chốt: website là webgame online.** Thiết kế lưu theo tài khoản, xử lý mất kết nối và xung đột phiên; không mặc định áp dụng yêu cầu offline-first của GDD cũ. |
+| Đột phá | GDD đề xuất tự lên bậc nhỏ, qua đại cảnh có vật phẩm và xác suất; bản thử hiện đột phá thủ công, tiêu tu vi và 100% thành công. | Chốt quy tắc chính thức, chi phí, cách xử lý thất bại và cân bằng trước khi thay bản thử. |
+| Thời gian | GDD yêu cầu đồng hồ thiên địa chỉ chạy khi chơi; bản thử có bộ đếm 10 giây. | **Đã chốt tạm thời: dừng hoạt động và đồng hồ khi đăng xuất.** Kiểm tra thống nhất giữa các màn, khi đăng xuất/đăng nhập lại; thiết kế riêng cách xử lý chuyển tab và mất kết nối. |
+| Phần thưởng | Bế quan thử cho tu vi và linh thảo; GDD phân biệt tu luyện và thu thập qua ngao du. | Quyết định nguồn linh thảo chính thức và cân bằng để mỗi hoạt động có mục đích riêng. |
+| Phạm vi MVP | GDD dự kiến tới Kim Đan, nhiều hệ thống và nội dung. | Giữ đây là mục tiêu dài hơn; chốt lát cắt chơi được nhỏ trước, sau đó đánh giá lại khối lượng MVP. |
+
+## 5. Lộ trình và tiêu chí hoàn thành
+
+### Giai đoạn 0 — Ổn định phiên bản hiện tại
+
+**Mục tiêu:** người chơi vào được game và hoàn thành vòng bế quan thử mà không mất tiến trình.
+
+- [ ] Kiểm tra lỗi `Phaser is not defined` sau khi cập nhật phiên bản: tải trang → đăng nhập → chọn nhân vật → vào động phủ; ghi lại lỗi nếu còn.
+- [ ] Chạy thử trên trình duyệt desktop và điện thoại: màn hình dọc/ngang, thao tác chạm, chữ không che nhân vật; kiểm tra việc ẩn/hiện tên và tương tác khi tên ẩn.
+- [ ] Kiểm tra từ bế quan đến đột phá: tu vi chưa đủ / vừa đủ / dư, phần thưởng, tủ đồ, điều kiện và trạng thái tối đa.
+- [ ] Kiểm tra chuyển động phủ ↔ bản đồ, tải lại trang, chuyển tab và lỗi mạng khi đang lưu; xác nhận không nhận thưởng hai lần hoặc mất dữ liệu.
+- [ ] Rà soát các điểm bất nhất ở mục 4; cập nhật README để khớp thực tế sau khi xác minh.
+
+**Hoàn thành khi:** có kết quả kiểm thử theo từng luồng, lỗi chặn chơi được sửa, các hạn chế còn lại được ghi rõ. Không cần mở rộng tính năng trước khi luồng cơ bản ổn định.
+
+### Giai đoạn 1 — Hoàn thiện vòng tu luyện đầu tiên
+
+- [~] Thanh tu vi và bảng đột phá: đã có bản đầu, cần kiểm thử giao diện, số liệu và giới hạn cảnh giới.
+- [ ] Thống nhất quy tắc tu luyện/đột phá ở mục 4; cập nhật bảng điều kiện theo quy tắc được duyệt.
+- [~] Bế quan: thêm bảng thời gian và phần thưởng dự kiến trước khi bắt đầu; kết quả hiển thị sau khi hoàn thành. Đã có lưu trạng thái rời/quay lại; chưa kiểm thử các luồng này.
+- [~] Thêm hiệu ứng đột phá: đã có ánh sáng, vòng linh khí và thông báo sau khi lưu thành công; bảng đột phá cho biết tu vi còn thiếu. Chưa kiểm tra giao diện trực tiếp.
+- [ ] Tủ đồ và tài nguyên hiển thị số lượng đúng sau khi nhận thưởng và mở lại game.
+
+**Hoàn thành khi:** người chơi hiểu cách kiếm tu vi, biết lúc nào có thể đột phá và thấy tiến trình được lưu chính xác.
+
+### Giai đoạn 2 — Khám phá địa điểm đầu tiên
+
+- [ ] Chọn và thiết kế khu khám phá đầu tiên, địa điểm mở khóa và mối liên hệ với động phủ.
+- [ ] Tạo cảnh 2D, điểm tương tác, quy tắc nhãn tự ẩn khi nhân vật đến gần; hỗ trợ desktop và điện thoại.
+- [ ] Tạo hoạt động thu thập linh thảo, kết quả và nhật ký; chốt thời lượng, giới hạn và nguồn thưởng.
+- [ ] Quay về động phủ, kiểm tra vật phẩm và tiến trình được lưu.
+
+**Hoàn thành khi:** chơi trọn vòng động phủ → khám phá → nhận tài nguyên → trở về mà không mất hoặc nhân đôi phần thưởng.
+
+### Giai đoạn 3 — Nền tảng nội dung và save
+
+- [ ] Tách dữ liệu cảnh giới, vật phẩm, địa điểm và phần thưởng ra cấu hình có ID ổn định; kiểm tra dữ liệu và tham chiếu.
+- [ ] Định nghĩa phiên bản save/nội dung, migration và cách xử lý phiên bản không tương thích; sao lưu và phục hồi có kiểm thử.
+- [ ] Hoàn thiện lưu theo tài khoản, xử lý mất kết nối, thử lưu lại và xung đột phiên; kiểm tra phân quyền và bảo vệ dữ liệu.
+- [ ] Thiết kế thử manifest, phiên bản gói và xác thực dữ liệu/asset cho webgame online; xác định cách thông báo khi tải nội dung thất bại.
+
+**Hoàn thành khi:** thêm một địa điểm/vật phẩm thử qua dữ liệu, có quy trình cập nhật/khôi phục đã kiểm thử và không làm hỏng save cũ.
+
+### Giai đoạn 4 — Chiến đấu và công pháp thử nghiệm
+
+- [ ] Thiết kế chỉ số, một kẻ địch, một trận auto cơ bản và kết quả thắng/thua.
+- [ ] Thêm một công pháp, trang bị thử và bảng phần thưởng; kiểm tra tương tác giữa chỉ số và cảnh giới.
+- [ ] Thử một bí cảnh nhỏ hoặc một trận trong khu khám phá; đo và điều chỉnh nhịp chơi.
+
+**Hoàn thành khi:** người chơi chuẩn bị → chiến đấu → nhận kết quả → tiếp tục chơi; có số liệu thử để cân bằng.
+
+### Giai đoạn 5 — Mở rộng nội dung MVP
+
+- [ ] Mở rộng tới Kim Đan theo quy tắc được chốt; rà soát mức tăng và nội dung ở mỗi giai đoạn.
+- [ ] Thiết kế tông môn, NPC, nhiệm vụ và kỳ ngộ theo thứ tự ưu tiên sau khi vòng chơi cơ bản ổn định.
+- [ ] Triển khai bí cảnh, công pháp, trang bị và hệ phần thưởng theo dữ liệu; thống nhất số lượng thực tế trước khi sản xuất hàng loạt.
+- [ ] Thử đồng hồ thiên địa, sự kiện thế giới, thọ nguyên và luân hồi theo từng lát cắt nhỏ; xác nhận quy tắc trước khi tích hợp.
+
+**Hoàn thành khi:** phạm vi MVP được chốt và toàn bộ luồng thuộc phạm vi đó đã được kiểm thử; không tự coi toàn bộ ý tưởng GDD là đã triển khai.
+
+### Giai đoạn 6 — Android và chuẩn bị phát hành
+
+- [ ] Chọn phương án đóng gói Phaser web cho Android nếu triển khai Android, sau khi xác định kết nối mạng, cập nhật nội dung và thiết bị mục tiêu.
+- [ ] Kiểm thử hiệu năng, bộ nhớ, màn hình, âm thanh, lưu/khôi phục khi app xuống nền và không có mạng.
+- [ ] Kiểm tra bản quyền asset, nguồn ghi công và yêu cầu phát hành thực tế tại thời điểm triển khai.
+- [ ] Tạo bản APK thử nghiệm; sau kiểm thử và quyết định phát hành, chuẩn bị AAB nếu cần.
+
+**Hoàn thành khi:** có bản thử trên thiết bị thực, danh sách lỗi và quy trình phát hành được xác nhận.
+
+## 6. Việc ưu tiên tiếp theo
+
+**Kiểm thử tạm hoãn theo yêu cầu:** các mục giai đoạn 0 vẫn mở; tiếp tục triển khai giai đoạn 1. Các kiểm thử dưới đây được giữ lại để thực hiện khi phù hợp.
+
+**Bước 0.1 — Kiểm thử lỗi Phaser và vòng chơi hiện có.**
+
+1. Cập nhật bản có commit sửa import Phaser vào môi trường thử, đăng nhập và vào động phủ.
+2. Thử bế quan, xem thanh tu vi, đột phá khi đủ và khi chưa đủ; kiểm tra hiển thị trên desktop và điện thoại.
+3. Thử rời động phủ, quay lại và tải lại trang để kiểm tra trạng thái/lưu.
+4. Ghi lại kết quả, lỗi và phiên bản; sửa lỗi chặn chơi trước khi bắt đầu giai đoạn tiếp theo.
+
+**Kết quả kiểm tra ban đầu (07/12/2026):** build thành công; 4 kiểm thử logic tự động đạt: điều kiện đột phá, tu vi dư, chuyển đại cảnh/giới hạn và phần thưởng bế quan. Chưa kiểm tra được luồng đăng nhập, hiển thị, tương tác hoặc lưu Supabase trong trình duyệt: môi trường kiểm thử chưa khởi chạy được trình duyệt cục bộ. Giai đoạn 0 vẫn đang thực hiện. Chạy lại kiểm thử bằng `npm test`.
+
+**Kết quả bàn giao còn lại:** bảng kiểm giao diện và lưu thực tế đạt/chưa đạt kèm lỗi cụ thể, và bản sửa nếu phát hiện lỗi. Khi người dùng đã thử, ghi phản hồi vào nhật ký dưới đây.
+
+## 7. Rủi ro và việc cần theo dõi
+
+- Bản build thành công chưa chứng minh hoạt động đúng trên trình duyệt hoặc điện thoại.
+- Webgame cần xử lý mất kết nối rõ ràng, tránh mất tiến trình và kiểm tra việc khôi phục phiên sau khi kết nối lại.
+- GDD cũ và bản prototype khác nhau về engine, đột phá và phần thưởng; cần tránh áp dụng ngầm một trong hai như quyết định cuối cùng.
+- Mã và nội dung hai nhánh có thể thay đổi song song; kiểm tra lịch sử và giữ thay đổi của người dùng trước mỗi lần cập nhật.
+- Ngưỡng, thời lượng, phần thưởng, hình ảnh và hoạt ảnh hiện là bản thử; cần đo trải nghiệm, cân bằng và thống nhất bản quyền trước khi phát hành.
+
+Tạm thời chưa triển khai tương tác thời gian thực giữa người chơi và không tính tiến trình sau khi đăng xuất. Khi thay đổi định hướng, cập nhật kế hoạch và thiết kế lưu/đồng hồ trước khi triển khai.
+
+## 8. Nhật ký tiến trình
+
+| Ngày | Nội dung | Trạng thái / kiểm tra | Phiên bản |
+| --- | --- | --- | --- |
+| 07/12/2026 | Động phủ, bế quan, hình nhân vật ngồi và ẩn tên tương tác. | Đã có bản thử; chưa ghi nhận kết quả kiểm thử trình duyệt đầy đủ. | `95e7065`, `b0e6db7`, `c9335c5` trên `working` |
+| 07/12/2026 | Thanh tu vi, bảng điều kiện đột phá. | Build và kiểm tra logic ngưỡng cơ bản đạt; chưa kiểm tra giao diện trực tiếp. | `96a6aa5` trên `working` |
+| 07/12/2026 | Import Phaser trong các scene sau báo lỗi. | Build đạt; cần người dùng / kiểm thử xác nhận vào động phủ được. | `6816388` trên `working` |
+| 07/12/2026 | Tạo kế hoạch và đối chiếu mã nguồn, GDD. | Đã lập lộ trình; trạng thái là đánh giá ban đầu, cần cập nhật theo kết quả kiểm thử. | Xem commit chứa tài liệu này |
+
+| 07/12/2026 | Xác nhận website là webgame online. | Đã cập nhật định hướng game online. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Chốt tạm thời phạm vi online. | Chưa có tương tác thời gian thực giữa người chơi; hoạt động và đồng hồ dừng khi đăng xuất. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Bắt đầu giai đoạn 0: kiểm thử logic tu luyện. | Build và 4 kiểm thử tự động đạt; kiểm thử trình duyệt/tài khoản/lưu còn chờ. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Tạm hoãn kiểm thử theo yêu cầu; bổ sung hiệu ứng đột phá. | Đã có hiệu ứng và thông báo sau khi lưu thành công; chưa kiểm tra trực tiếp. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Bổ sung bảng bế quan trước khi bắt đầu và thống nhất thông số thưởng. | Đã triển khai; theo yêu cầu tạm bỏ qua kiểm thử. | Xem commit chứa cập nhật này |

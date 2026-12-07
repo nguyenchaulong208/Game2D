@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { createWatercolorTexture } from "../watercolor.js";
 
 export default class BootScene extends Phaser.Scene {

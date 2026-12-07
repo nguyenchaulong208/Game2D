@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { createWatercolorTexture } from "../watercolor.js";
 import { addButton, addText, COLORS, FONT } from "../lib/ui.js";
 import { createCharacter, ROOT_NAMES, DEFAULT_ROOT } from "../lib/characters.js";

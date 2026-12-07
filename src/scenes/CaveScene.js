@@ -1,9 +1,9 @@
 import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
-import { breakthrough, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
+import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 
-const DURATION = 10;
+const DURATION = CAVE_MEDITATION.duration;
 
 export default class CaveScene extends Phaser.Scene {
   constructor() { super("CaveScene"); }
@@ -55,7 +55,7 @@ export default class CaveScene extends Phaser.Scene {
     this.progressTrack = this.add.rectangle(width / 2, progressY, 180, 4, 0x53705b, .55).setVisible(false);
     this.progressFill = this.add.rectangle(width / 2 - 90, progressY, 180, 4, 0xd8c487).setOrigin(0, .5).setVisible(false);
     this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
-    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.meditate());
+    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.showMeditation());
     this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
       this.showInventory();
     });
@@ -106,12 +106,18 @@ export default class CaveScene extends Phaser.Scene {
       onComplete: () => action?.() });
   }
 
-  meditate() {
+  showMeditation() {
     if (this.activity || this.saving) return;
     if (this.character.mapActivity && this.character.mapActivity.locationId !== "cave") {
       this.message.setText("Hãy hoàn thành hoạt động đang diễn ra trước khi bế quan.");
       return;
     }
+    this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${CAVE_MEDITATION.cultivation} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nTiến trình dừng khi đăng xuất.`, "Bắt đầu", () => this.meditate());
+  }
+
+  meditate() {
+    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    if (this.activity || (this.character.mapActivity && this.character.mapActivity.locationId !== "cave")) return;
     this.activity = { locationId: "cave", remaining: DURATION };
     this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
     this.refresh();
@@ -181,8 +187,21 @@ export default class CaveScene extends Phaser.Scene {
         const next = breakthrough(this.character);
         if (!next) return;
         next.mapJournal = `Đột phá thành công · ${levelLabel(next)}`;
-        this.commit(next); this.refresh();
+        this.commit(next, () => this.showBreakthroughEffect(levelLabel(next))); this.refresh();
       });
+  }
+
+  showBreakthroughEffect(realm) {
+    const { width, height } = this.scale.gameSize;
+    const glow = this.add.ellipse(this.player.x, this.player.y - 70, 65, 120, 0xe9d79c, .65).setDepth(7);
+    const ring = this.add.ellipse(this.player.x, this.groundY, 40, 12).setStrokeStyle(3, 0xf4d990, .9).setDepth(7);
+    const notice = addText(this, width / 2, height * .2, `Đột phá thành công\n${realm}`, {
+      fontSize: width < height ? "20px" : "24px", color: "#fff0bf", stroke: "#17372a", strokeThickness: 5,
+      align: "center", lineSpacing: 8,
+    }).setOrigin(.5).setDepth(20).setAlpha(0);
+    this.tweens.add({ targets: glow, alpha: 0, scaleX: 2.3, scaleY: 1.35, duration: 1500, onComplete: () => glow.destroy() });
+    this.tweens.add({ targets: ring, alpha: 0, scaleX: 4, scaleY: 3, duration: 1200, onComplete: () => ring.destroy() });
+    this.tweens.add({ targets: notice, alpha: 1, y: height * .18, duration: 400, hold: 1100, yoyo: true, onComplete: () => notice.destroy() });
   }
 
   leave() {
@@ -213,7 +232,7 @@ export default class CaveScene extends Phaser.Scene {
     this.syncMeditationVisual();
   }
 
-  commit(character) {
+  commit(character, onSaved) {
     const save = loadGameSave();
     const index = save.characters.findIndex(item => item.id === character.id);
     if (index < 0) return;
@@ -221,7 +240,8 @@ export default class CaveScene extends Phaser.Scene {
     save.activeCharacterId = character.id;
     this.saving = true;
     this.character = character;
-    persistGameSave(save).catch(error => this.registry.get("entry").onSaveError?.(error))
+    persistGameSave(save).then(() => { if (this.scene.isActive()) onSaved?.(); })
+      .catch(error => this.registry.get("entry").onSaveError?.(error))
       .finally(() => { this.saving = false; });
   }
 
