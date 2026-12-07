@@ -18,6 +18,8 @@ export default class BootScene extends Phaser.Scene {
     this.load.image("disciple-female", "assets/pixel/disciple-female.png");
     this.load.image("disciple-male-meditating", "assets/pixel/disciple-male-meditating.png");
     this.load.image("disciple-female-meditating", "assets/pixel/disciple-female-meditating.png");
+    this.load.spritesheet("disciple-male-walk", "assets/pixel/disciple-male-walk.png", { frameWidth: 270, frameHeight: 360 });
+    this.load.spritesheet("disciple-female-walk", "assets/pixel/disciple-female-walk.png", { frameWidth: 270, frameHeight: 360 });
   }
 
   create() {

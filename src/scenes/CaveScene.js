@@ -34,9 +34,14 @@ export default class CaveScene extends Phaser.Scene {
     this.matY = top + displayedHeight * .64;
     this.shadow = this.add.ellipse(left + sceneWidth * .23, this.groundY + 4, 50, 12, 0x17271d, .3);
     const appearance = this.character.appearance === "female" ? "disciple-female" : "disciple-male";
-    this.standingTexture = appearance;
+    this.standingTexture = `${appearance}-walk`;
     this.meditatingTexture = `${appearance}-meditating`;
-    this.player = this.add.image(left + sceneWidth * .23, this.groundY, appearance).setOrigin(.5, .95).setDepth(6);
+    this.walkAnimation = `${appearance}-walking`;
+    if (!this.anims.exists(this.walkAnimation)) this.anims.create({
+      key: this.walkAnimation, frames: this.anims.generateFrameNumbers(this.standingTexture, { start: 0, end: 3 }),
+      frameRate: 7, repeat: -1,
+    });
+    this.player = this.add.sprite(left + sceneWidth * .23, this.groundY, this.standingTexture, 1).setOrigin(.5, .95).setDepth(6);
     this.player.setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
     this.add.rectangle(width / 2, 35, width, 70, 0x10231c, .97);
     addText(this, 18, 10, this.character.name, { fontSize: portrait ? "17px" : "20px", color: "#f4e2ba" });
@@ -101,9 +106,10 @@ export default class CaveScene extends Phaser.Scene {
     const target = Phaser.Math.Clamp(x, this.left, this.right);
     this.tweens.killTweensOf(this.player);
     this.player.setFlipX(target < this.player.x);
+    this.player.play(this.walkAnimation, true);
     this.tweens.add({ targets: this.player, x: target, duration: Math.max(150, Math.abs(target - this.player.x) * 5),
       onUpdate: () => this.shadow.setX(this.player.x),
-      onComplete: () => action?.() });
+      onComplete: () => { this.player.stop().setFrame(1); action?.(); } });
   }
 
   showMeditation() {
@@ -128,6 +134,7 @@ export default class CaveScene extends Phaser.Scene {
     if (this.activity && !this.isMeditating) {
       this.isMeditating = true;
       this.tweens.killTweensOf(this.player);
+      this.player.stop();
       this.player.setTexture(this.meditatingTexture).setFlipX(false).setOrigin(.5, .9);
       this.player.setPosition(this.matX, this.matY).setDisplaySize(100, 100);
       this.shadow.setPosition(this.matX, this.matY + 2).setSize(72, 12).setAlpha(.22);
@@ -140,7 +147,7 @@ export default class CaveScene extends Phaser.Scene {
       this.auraTween?.stop();
       this.aura?.destroy();
       const portrait = this.scale.gameSize.width < this.scale.gameSize.height;
-      this.player.setTexture(this.standingTexture).setOrigin(.5, .95).setPosition(this.matX, this.groundY)
+      this.player.setTexture(this.standingTexture, 1).setOrigin(.5, .95).setPosition(this.matX, this.groundY)
         .setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
       this.shadow.setPosition(this.matX, this.groundY + 4).setSize(50, 12).setAlpha(.3);
     }

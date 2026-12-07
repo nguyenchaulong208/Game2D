@@ -158,3 +158,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Bổ sung bảng bế quan trước khi bắt đầu và thống nhất thông số thưởng. | Đã triển khai; theo yêu cầu tạm bỏ qua kiểm thử. | Xem commit chứa cập nhật này |
 
 | 07/12/2026 | Chuyển hình ảnh game sang phong cách pixel tiên hiệp mềm mại theo yêu cầu. | Đã thay ảnh nền bản đồ, động phủ, chân dung và nhân vật; tạo hình đứng/ngồi vẫn dùng chuyển động đơn giản, chưa có spritesheet hoạt họa. Tạm bỏ qua kiểm thử theo yêu cầu. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Thêm hoạt ảnh đi 4 khung hình cho hai tạo hình trong động phủ. | Nhân vật đứng khi dừng, phát chu kỳ bước khi di chuyển và đổi tư thế khi bế quan; kiểm thử tạm hoãn theo yêu cầu. | Xem commit chứa cập nhật này |
