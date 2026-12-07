@@ -91,6 +91,8 @@ export default class CaveScene extends Phaser.Scene {
 
   leave() {
     if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng chờ…"); return; }
+    const onMap = this.registry.get("entry").onMap;
+    if (onMap) { onMap(); return; }
     this.scene.start("WorldMapScene", { characterId: this.character.id });
   }
 

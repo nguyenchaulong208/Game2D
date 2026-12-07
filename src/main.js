@@ -1,44 +1,38 @@
-import Phaser from "phaser";
+import { mountWorldMap } from "./world-map.js";
+import "./world-map.css";
 
-import BootScene from "./scenes/BootScene.js";
-import MainMenuScene from "./scenes/MainMenuScene.js";
-import CharacterSelectScene from "./scenes/CharacterSelectScene.js";
-import CharacterCreateScene from "./scenes/CharacterCreateScene.js";
-import GameScene from "./scenes/GameScene.js";
-import WorldMapScene from "./scenes/WorldMapScene.js";
-import CaveScene from "./scenes/CaveScene.js";
-
-const config = {
-  type: Phaser.AUTO,
-  parent: "game-container",
-  dom: { createContainer: true },
-  width: 960,
-  height: 600,
-  backgroundColor: "#f4ead8",
-  scene: [
-    BootScene,
-    MainMenuScene,
-    CharacterSelectScene,
-    CharacterCreateScene,
-    GameScene,
-    WorldMapScene,
-    CaveScene,
-  ],
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-  },
-  render: {
-    antialias: true,
-  },
-};
-
+// The map uses responsive HTML; Phaser is loaded only when entering a playable area.
 export function startGame(entry) {
-  const portrait = window.matchMedia("(orientation: portrait)").matches;
-  return new Phaser.Game({
-    ...config,
-    width: portrait ? 420 : config.width,
-    height: portrait ? 760 : config.height,
-    callbacks: { preBoot: (game) => game.registry.set("entry", entry) },
-  });
+  const container = document.querySelector("#game-container");
+  let map;
+  let game;
+  let disposed = false;
+
+  function showMap() {
+    if (disposed) return;
+    game?.destroy(true);
+    game = undefined;
+    container.replaceChildren();
+    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave });
+  }
+
+  async function enterCave(characterId) {
+    const [{ default: Phaser }, { default: BootScene }, { default: CaveScene }] = await Promise.all([
+      import("phaser"), import("./scenes/BootScene.js"), import("./scenes/CaveScene.js"),
+    ]);
+    if (disposed) return;
+    map?.destroy();
+    map = undefined;
+    container.replaceChildren();
+    const portrait = window.matchMedia("(orientation: portrait)").matches;
+    game = new Phaser.Game({
+      type: Phaser.AUTO, parent: container, width: portrait ? 420 : 960, height: portrait ? 760 : 600,
+      backgroundColor: "#172b27", scene: [BootScene, CaveScene],
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap }) },
+    });
+  }
+
+  showMap();
+  return { destroy() { disposed = true; map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
 }
