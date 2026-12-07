@@ -1,219 +1,192 @@
-import { addText } from "../lib/ui.js";
+import { addButton, addText } from "../lib/ui.js";
 import { getActiveCharacter, loadGameSave, persistGameSave } from "../lib/save.js";
 import { gainCultivation, levelLabel } from "../lib/characters.js";
 import { LOCATIONS } from "../lib/locations.js";
 
-const MODES = { cave: { label: "Bế quan", reward: 100 }, realm: { label: "Ngao du", reward: 60 }, forest: { label: "Ngao du", reward: 60 } };
-const SYMBOLS = { cave: "☯", sect: "◆", realm: "✦", forest: "✣", array: "◇", tree: "✿", pavilion: "◆" };
+const SESSION_SECONDS = 10;
+const BE_QUAN = { label: "Tiến vào", reward: 100 };
+const NGAO_DU = { label: "Ngao du", reward: 60 };
 
 export default class WorldMapScene extends Phaser.Scene {
-  constructor() { super("WorldMapScene"); }
+  constructor() {
+    super("WorldMapScene");
+  }
 
   create(data) {
-    const save = loadGameSave();
-    this.character = save.characters.find((item) => item.id === data?.characterId) ?? getActiveCharacter(save);
-    if (!this.character) { this.registry.get("entry").onBack(); return; }
-    const saved = this.character.mapActivity;
-    this.activity = MODES[saved?.locationId] && saved.remaining > 0 ? saved : null;
-    this.location = LOCATIONS.find((item) => item.id === this.character.mapLocationId) ?? LOCATIONS.find((item) => item.id === "cave");
-    this.notice = this.character.mapJournal ?? "";
+    this.save = loadGameSave();
+    this.character = this.save.characters.find((item) => item.id === data?.characterId)
+      ?? getActiveCharacter(this.save);
+
+    if (!this.character) {
+      this.registry.get("entry").onBack();
+      return;
+    }
+
+    const savedActivity = this.character.mapActivity;
+    const activityLocation = LOCATIONS.find((item) => item.id === savedActivity?.locationId);
+    this.activity = activityLocation && this.getMode(activityLocation) && savedActivity.remaining > 0
+      ? savedActivity
+      : null;
+    this.location = LOCATIONS.find((item) => item.id === this.character.mapLocationId)
+      ?? LOCATIONS.find((item) => item.id === "cave");
     this.elapsed = 0;
     this.skipFrame = true;
 
-    const { width: w, height: h } = this.scale.gameSize;
-    const portrait = w < h;
-    const top = portrait ? 92 : 70;
-    const bottom = portrait ? h - 205 : h - 145;
-    const mapHeight = bottom - top;
-    const image = this.textures.get("world-map").getSourceImage();
-    const imageScale = Math.max(w / image.width, mapHeight / image.height);
-    const mapWidth = image.width * imageScale;
-    const drawnHeight = image.height * imageScale;
-    const initialX = Phaser.Math.Clamp(w / 2 - mapWidth * this.location.x / 100, Math.min(0, w - mapWidth), 0);
-    const map = this.add.container(initialX, top + (mapHeight - drawnHeight) / 2);
-    map.add(this.add.image(0, 0, "world-map").setOrigin(0).setDisplaySize(mapWidth, drawnHeight));
-    const mask = this.make.graphics({ x: 0, y: 0, add: false });
-    mask.fillStyle(0xffffff).fillRect(0, top, w, mapHeight);
-    map.setMask(mask.createGeometryMask());
+    const { width, height } = this.scale.gameSize;
+    const portrait = width < height;
+    const headerHeight = portrait ? 125 : 66;
+    const detailsY = portrait ? 476 : 420;
+    const padding = 18;
+    const contentWidth = width - padding * 2;
 
+    const background = this.add.image(width / 2, height / 2, "world-map");
+    background.setScale(Math.max(width / background.width, height / background.height));
+    this.add.rectangle(width / 2, headerHeight / 2, width, headerHeight, 0x142320, 0.95);
+    this.add.rectangle(width / 2, (detailsY + height) / 2, width, height - detailsY, 0x142320, 0.95);
+
+    this.profile = this.text(padding, 10, "", portrait ? "18px" : "17px", portrait ? contentWidth : 725);
+    this.clock = this.text(padding, portrait ? 58 : 38, "", "13px", contentWidth);
+    addButton(this, portrait ? 92 : 860, portrait ? 100 : 33, 148, portrait ? 44 : 38, "Đổi nhân vật", () => {
+      this.registry.get("entry").onBack();
+    }, { fontSize: "16px" });
+
+    const markerWidth = portrait ? 92 : 106;
+    const mapHeight = detailsY - headerHeight;
     this.markers = LOCATIONS.map((location) => {
-      const x = Phaser.Math.Clamp(location.x * mapWidth / 100, 56, mapWidth - 56);
-      const y = Phaser.Math.Clamp(location.y * drawnHeight / 100, 35, drawnHeight - 44);
-      const group = this.add.container(x, y);
-      const halo = this.add.circle(0, 0, 18, 0x102a25, 0.77).setStrokeStyle(1, 0xd6c292, 0.85);
-      const ring = this.add.circle(0, 0, 13).setStrokeStyle(1, 0xe9d4a0, 0.7);
-      const symbol = this.text(0, 0, SYMBOLS[location.id], "15px", "#f4deb0").setOrigin(0.5);
-      const labelWidth = Math.max(70, location.short.length * 14 + 24);
-      const label = this.add.rectangle(0, 31, labelWidth, 24, 0x172b28, 0.83).setStrokeStyle(1, 0xb9a579, 0.55);
-      const name = this.text(0, 31, location.short, "13px", "#f6edda").setOrigin(0.5);
-      const current = this.text(0, -29, "• ĐANG Ở ĐÂY", "10px", "#fff0be").setOrigin(0.5);
-      group.add([halo, ring, symbol, label, name, current]);
-      const hit = this.add.zone(0, 12, Math.max(labelWidth, 58), 65).setInteractive({ useHandCursor: true });
-      hit.on("pointerdown", () => { this.pressedLocation = location; });
-      group.add(hit);
-      map.add(group);
-      return { location, halo, ring, current, group };
+      const x = Phaser.Math.Clamp(location.x * width / 100, markerWidth / 2 + 4, width - markerWidth / 2 - 4);
+      const y = headerHeight + location.y * mapHeight / 100;
+      const marker = addButton(
+        this, x, y, markerWidth, portrait ? 46 : 34, location.short,
+        () => {
+          this.location = location;
+          this.notice = "";
+          this.refresh();
+        },
+        { fill: 0x293e38, hoverFill: 0x495b45, fontSize: "15px" },
+      );
+      return { location, marker };
     });
 
-    const clampMap = () => {
-      const minX = Math.min(0, w - mapWidth * map.scaleX);
-      const minY = Math.min(top, bottom - drawnHeight * map.scaleY);
-      map.x = Phaser.Math.Clamp(map.x, minX, 0);
-      map.y = Phaser.Math.Clamp(map.y, minY, top);
-    };
-    const zoom = (factor) => {
-      const old = map.scaleX;
-      const next = Phaser.Math.Clamp(old * factor, 1, 2.5);
-      const cx = w / 2, cy = (top + bottom) / 2;
-      map.x = cx - (cx - map.x) * next / old;
-      map.y = cy - (cy - map.y) * next / old;
-      map.setScale(next); clampMap();
-    };
-    this.input.addPointer(1);
-    const touches = new Map();
-    let pinchDistance = 0;
-    let last = null;
-    let moved = false;
-    this.input.on("pointerdown", (p) => {
-      if (p.y < top || p.y > bottom) return;
-      touches.set(p.id, p);
-      if (touches.size === 1) { last = { x: p.x, y: p.y }; moved = false; }
-      if (touches.size === 2) {
-        const [a, b] = [...touches.values()];
-        pinchDistance = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y); moved = true;
-      }
+    this.title = this.text(padding, detailsY + 14, "", "22px", contentWidth);
+    this.description = this.text(padding, detailsY + 48, "", "16px", portrait ? contentWidth : 640);
+    this.requirement = this.text(padding, detailsY + (portrait ? 126 : 96), "", "14px", contentWidth);
+    this.status = this.text(padding, detailsY + (portrait ? 150 : 132), "", "15px", contentWidth);
+    const actionX = portrait ? width / 2 : 830;
+    const actionY = portrait ? height - 44 : 474;
+    this.action = addButton(this, actionX, actionY, portrait ? contentWidth : 200, 46, "", () => this.startActivity(), {
+      fontSize: "16px",
     });
-    this.input.on("pointermove", (p) => {
-      if (!touches.has(p.id)) return;
-      if (touches.size >= 2) {
-        const [a, b] = [...touches.values()];
-        const distance = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
-        if (pinchDistance > 0) zoom(distance / pinchDistance);
-        pinchDistance = distance; moved = true; return;
-      }
-      if (!last) return;
-      const dx = p.x - last.x, dy = p.y - last.y;
-      if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
-      map.x += dx; map.y += dy; clampMap(); last = { x: p.x, y: p.y };
-    });
-    this.input.on("pointerup", (p) => {
-      if (touches.has(p.id) && !moved && this.pressedLocation) {
-        this.location = this.pressedLocation; this.notice = ""; this.refresh();
-      }
-      touches.delete(p.id); this.pressedLocation = null; pinchDistance = 0; last = null;
-    });
-    this.input.on("wheel", (p, _objects, _dx, dy) => {
-      if (p.y >= top && p.y <= bottom) zoom(dy < 0 ? 1.15 : 1 / 1.15);
-    });
+    this.actionLabel = this.text(actionX, actionY, "", "16px").setOrigin(0.5);
+    this.notice = this.character.mapJournal ?? "";
 
-    // Restrained ink panels frame the painting without covering its landmarks.
-    const chrome = this.add.graphics();
-    chrome.fillStyle(0x152a27, 0.98).fillRect(0, 0, w, top);
-    chrome.fillStyle(0x172b27, 0.97).fillRect(0, bottom, w, h - bottom);
-    chrome.lineStyle(1, 0xc5ad78, 0.75).lineBetween(0, top - 1, w, top - 1);
-    chrome.lineBetween(0, bottom + 1, w, bottom + 1);
-    chrome.lineStyle(1, 0x8a9f8a, 0.35).lineBetween(24, top - 5, w - 24, top - 5);
-    chrome.lineBetween(24, bottom + 5, w - 24, bottom + 5);
-    chrome.fillStyle(0xc4a970, 1).fillCircle(22, 25, 3);
-    this.text(34, 14, "TIÊN ĐẠO", "13px", "#dec999").setLetterSpacing(3);
-    this.text(34, 34, "SƠN HẢI ĐỒ", "10px", "#9fb0a0").setLetterSpacing(2);
-    this.profile = this.text(portrait ? 145 : 205, 16, "", portrait ? "15px" : "16px");
-    this.clock = this.text(portrait ? 145 : 205, 40, "", "11px", "#aab9a8");
-    this.button(w - (portrait ? 48 : 80), portrait ? 68 : 34, portrait ? 74 : 122, 30, portrait ? "Đổi" : "Đổi nhân vật", () => this.registry.get("entry").onBack());
-    this.button(w - 68, top + 24, 32, 30, "−", () => zoom(1 / 1.25));
-    this.button(w - 30, top + 24, 32, 30, "+", () => zoom(1.25));
-    this.text(22, bottom - 25, portrait ? "KÉO ĐỂ XEM BẢN ĐỒ" : "KÉO ĐỂ DI CHUYỂN   ·   CUỘN ĐỂ PHÓNG TO", "10px", "#ffffff")
-      .setShadow(1, 1, "#172b27", 4, true, true).setLetterSpacing(1);
-
-    const left = portrait ? 22 : 30;
-    this.text(left, bottom + 18, "✦  ĐỊA ĐIỂM", "10px", "#ccb782").setLetterSpacing(2);
-    this.title = this.text(left, bottom + 35, "", portrait ? "23px" : "25px", "#f7edd6");
-    this.description = this.text(left, bottom + 70, "", "14px", "#c7d0bf").setWordWrapWidth(portrait ? w - 44 : w - 280);
-    this.requirement = this.text(left, bottom + (portrait ? 127 : 111), "", "12px", "#e1c58b");
-    this.status = this.text(left, bottom + (portrait ? 147 : 128), "", "11px", "#b5c8b1").setWordWrapWidth(portrait ? w - 44 : w - 270);
-    this.action = this.button(portrait ? w / 2 : w - 118, portrait ? h - 28 : bottom + 75, portrait ? w - 44 : 160, 40, "Tiến vào  ›", () => this.enterCave(), true);
     const skipNextFrame = () => { this.skipFrame = true; };
     document.addEventListener("visibilitychange", skipNextFrame);
-    this.events.once("shutdown", () => document.removeEventListener("visibilitychange", skipNextFrame));
+    this.events.once("shutdown", () => {
+      document.removeEventListener("visibilitychange", skipNextFrame);
+    });
     this.refresh();
     this.registry.get("entry").onReady?.();
   }
 
-  text(x, y, value, fontSize = "14px", color = "#f4ead4") {
-    return addText(this, x, y, value, { fontSize, color, align: "left" });
-  }
-
-  button(x, y, width, height, label, action, primary = false) {
-    const bg = this.add.rectangle(0, 0, width, height, primary ? 0x617d65 : 0x203832, 0.95)
-      .setStrokeStyle(1, primary ? 0xd6c18f : 0x9caa91, 0.8).setInteractive({ useHandCursor: true });
-    const caption = this.text(0, 0, label, primary ? "16px" : "13px", "#f6ebd2").setOrigin(0.5);
-    const group = this.add.container(x, y, [bg, caption]);
-    bg.on("pointerover", () => bg.setFillStyle(primary ? 0x80977a : 0x415b4c));
-    bg.on("pointerout", () => bg.setFillStyle(primary ? 0x617d65 : 0x203832));
-    bg.on("pointerdown", action);
-    group.hit = bg;
-    return group;
-  }
-
-  isUnlocked(location) { return this.character.realmCode !== "luyen_khi" || this.character.levelIndex >= location.minLevel; }
-  refresh() {
-    const portrait = this.scale.gameSize.width < this.scale.gameSize.height;
-    this.profile.setText(portrait
-      ? `${this.character.name}  ·  Tu vi ${this.character.cultivation}`
-      : `${this.character.name}  ·  ${levelLabel(this.character)}  ·  Tu vi ${this.character.cultivation}`);
-    const seconds = this.character.worldSeconds ?? 0;
-    this.clock.setText(portrait
-      ? `${levelLabel(this.character)}  ·  Tháng ${Math.floor(seconds / 3600) + 1}`
-      : `THIÊN ĐỊA  ·  THÁNG ${Math.floor(seconds / 3600) + 1}  ·  ${seconds % 3600}/3600`);
-    this.markers.forEach(({ location, halo, ring, current, group }) => {
-      const selected = location.id === this.location.id;
-      halo.setFillStyle(selected ? 0x8b7246 : 0x102a25, 0.9).setStrokeStyle(selected ? 2 : 1, selected ? 0xffdfa0 : 0xd6c292, 0.9);
-      ring.setAlpha(selected ? 1 : 0.55);
-      group.setAlpha(this.isUnlocked(location) ? 1 : 0.8);
-      current.setVisible(location.id === (this.character.mapLocationId ?? "cave"));
+  text(x, y, value, fontSize, width = 900) {
+    return addText(this, x, y, value, {
+      fontSize, color: "#f4ead4", align: "left", wordWrap: { width },
     });
+  }
+
+  isUnlocked(location) {
+    return this.character.realmCode !== "luyen_khi"
+      || this.character.levelIndex >= location.minLevel;
+  }
+
+  getMode(location) {
+    if (location.id === "cave") return BE_QUAN;
+    if (location.id === "realm" || location.id === "forest") return NGAO_DU;
+    return null;
+  }
+
+  refresh() {
+    const character = this.character;
+    this.profile.setText(`${character.name}   ·   ${levelLabel(character)}   ·   Tu vi ${character.cultivation}`);
+    const seconds = character.worldSeconds ?? 0;
+    this.clock.setText(`Thiên địa · Tháng ${Math.floor(seconds / 3600) + 1} · ${seconds % 3600}/3600 giây chơi`);
+
+    this.markers.forEach(({ location, marker }) => {
+      marker.setStrokeStyle(location === this.location ? 2 : 1, 0xe2bd72);
+      marker.setAlpha(this.isUnlocked(location) ? 1 : 0.65);
+    });
+
     const unlocked = this.isUnlocked(this.location);
+    const mode = this.getMode(this.location);
+    const canStart = unlocked && mode && (!this.activity || this.location.id === "cave");
     this.title.setText(this.location.name);
     this.description.setText(this.location.desc);
-    this.requirement.setText(unlocked ? (this.location.id === "cave" ? "✦  Đã mở khóa  ·  Bế quan" : "✧  Khu vực đang phát triển") : `◇  Cần Luyện Khí tầng ${this.location.minLevel}  ·  Đang phát triển`);
-    const canEnter = unlocked && this.location.id === "cave";
-    this.action.setVisible(canEnter); this.action.hit.input.enabled = canEnter;
-    const activityLocation = LOCATIONS.find((item) => item.id === this.activity?.locationId);
-    this.status.setText(activityLocation ? `${MODES[activityLocation.id].label} tại ${activityLocation.name} · Còn ${this.activity.remaining} giây` : this.notice);
+    this.requirement.setText(unlocked
+      ? (mode ? "Đã mở khóa" : "Hoạt động đang phát triển")
+      : `Cần Luyện Khí tầng ${this.location.minLevel}`);
+    this.action.setVisible(Boolean(canStart));
+    this.action.input.enabled = Boolean(canStart);
+    this.actionLabel.setVisible(Boolean(canStart)).setText(mode?.label ?? "");
+    const activeLocation = LOCATIONS.find((item) => item.id === this.activity?.locationId);
+    this.status.setText(activeLocation
+      ? `${activeLocation.id === "cave" ? "Bế quan" : this.getMode(activeLocation).label} tại ${activeLocation.name} · Còn ${this.activity.remaining} giây`
+      : this.notice);
   }
 
-  enterCave() {
-    if (this.location.id !== "cave" || !this.isUnlocked(this.location)) return;
-    this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
-    this.scene.start("CaveScene", { characterId: this.character.id });
+  startActivity() {
+    if (this.location.id === "cave" && !this.saving) {
+      this.scene.start("CaveScene", { characterId: this.character.id });
+      return;
+    }
+    if (this.saving || this.activity || !this.isUnlocked(this.location) || !this.getMode(this.location)) return;
+    this.elapsed = 0;
+    this.activity = { locationId: this.location.id, remaining: SESSION_SECONDS };
+    this.commit({ ...this.character, mapLocationId: this.location.id, mapActivity: this.activity });
+    this.refresh();
   }
 
   update(_time, delta) {
-    if (!this.character || document.hidden) return;
-    if (this.skipFrame) { this.skipFrame = false; return; }
+    if (!this.character || this.saving || document.hidden) return;
+    if (this.skipFrame) {
+      this.skipFrame = false;
+      return;
+    }
+
     this.elapsed += delta;
     if (this.elapsed < 1000) return;
     this.elapsed -= 1000;
     let character = { ...this.character, worldSeconds: (this.character.worldSeconds ?? 0) + 1 };
+
     if (this.activity) {
-      const mode = MODES[this.activity.locationId];
+      const location = LOCATIONS.find((item) => item.id === this.activity.locationId);
+      const mode = location && this.getMode(location);
       const remaining = this.activity.remaining - 1;
       this.activity = mode && remaining > 0 ? { ...this.activity, remaining } : null;
       character.mapActivity = this.activity;
+
       if (mode && !this.activity) {
         character = gainCultivation(character, mode.reward);
+        const outcome = mode === NGAO_DU ? " · Kỳ ngộ: tìm thấy linh tuyền cổ" : "";
         const levelUp = character.levelUp ? ` · Lên bậc ${character.levelIndex}` : "";
-        this.notice = `${mode.label} hoàn tất · +${mode.reward} tu vi${levelUp}`;
+        this.notice = `${mode.label} hoàn tất · +${mode.reward} tu vi${levelUp}${outcome}`;
         character.mapJournal = this.notice;
       }
     }
-    this.commit(character); this.refresh();
+
+    this.commit(character);
+    this.refresh();
   }
+
   commit(character) {
     const save = loadGameSave();
     const index = save.characters.findIndex((item) => item.id === character.id);
     if (index < 0) return;
-    save.characters[index] = character; save.activeCharacterId = character.id;
-    persistGameSave(save); this.character = character;
+    save.characters[index] = character;
+    save.activeCharacterId = character.id;
+    this.saving = true;
+    this.character = character;
+    persistGameSave(save).catch((error) => {
+      this.registry.get("entry").onSaveError?.(error);
+    }).finally(() => { this.saving = false; });
   }
 }
