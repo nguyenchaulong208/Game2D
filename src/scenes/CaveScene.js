@@ -3,6 +3,7 @@ import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 import { inventoryEntries, ITEM_CATEGORIES } from "../lib/items.js";
+import { claimTrialSword, loadTrialSword, setTrialSwordEquipped } from "../lib/trial-sword.js";
 
 const DURATION = CAVE_MEDITATION.duration;
 
@@ -51,6 +52,9 @@ export default class CaveScene extends Phaser.Scene {
     this.cultivationFill = this.add.rectangle(18, 61, 150, 5, 0xd8c487).setOrigin(0, .5);
     this.cultivationText = addText(this, 177, 53, "", { fontSize: "11px", color: "#e9d8a9" });
     addButton(this, width - 70, 35, 120, 42, "Bản đồ", () => this.leave(), { fontSize: "16px" });
+    addButton(this, width - 190, 35, 105, 42, "Nhân vật", () => {
+      if (!this.dialog) this.registry.get("entry").onCharacterInfo?.(this.character);
+    }, { fontSize: "15px" });
     this.hint = addText(this, width / 2, top + displayedHeight + 24, "Chạm để di chuyển · Chạm vật thể để tương tác", {
       fontSize: portrait ? "13px" : "15px", color: "#e4d8b8", wordWrap: { width: width - 30 }, align: "center",
     }).setOrigin(.5, 0);
@@ -198,6 +202,10 @@ export default class CaveScene extends Phaser.Scene {
     const hint = add(addText(this, cx, cy + 105, "Rê chuột hoặc chạm vào vật phẩm để xem thông tin", {
       fontSize: "13px", color: "#cbb98f", wordWrap: { width: panelWidth - 44 }, align: "center",
     }).setOrigin(.5, 0).setDepth(52));
+    const swordButton = add(addText(this, cx, cy + 158, "Kiếm thử nghiệm", {
+      fontSize: "15px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 12, y: 7 },
+    }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    swordButton.on("pointerdown", () => { dismiss(); this.showTrialSword(); });
     const tooltipWidth = Math.min(260, width - 32);
     const tooltipBox = add(this.add.rectangle(0, 0, tooltipWidth, 10, 0x10271f, .98)
       .setStrokeStyle(1, 0xd0b77e).setOrigin(0).setDepth(60).setVisible(false));
@@ -277,6 +285,40 @@ export default class CaveScene extends Phaser.Scene {
     previous.on("pointerdown", () => { page = (page + pages - 1) % pages; render(); });
     next.on("pointerdown", () => { page = (page + 1) % pages; render(); });
     render();
+  }
+
+  async showTrialSword() {
+    if (this.dialog) return;
+    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    this.saving = true;
+    try {
+      const sword = await loadTrialSword(this.character.id);
+      if (!this.scene.isActive()) return;
+      const state = sword ? (sword.equipped ? "Đang trang bị · Công kích +12" : "Đã sở hữu · Chưa trang bị") : "Chưa nhận kiếm thử";
+      this.showDialog("Thanh Trúc Kiếm", `Hoàng phẩm · Vũ khí chính\n${state}\nChỉ số thử nghiệm, chưa áp dụng vào chiến đấu.\nKiếm được lưu riêng trên máy chủ.`,
+        sword ? (sword.equipped ? "Tháo kiếm" : "Trang bị") : "Nhận kiếm thử",
+        () => this.changeTrialSword(sword));
+    } catch {
+      if (this.scene.isActive()) this.showDialog("Kiếm thử nghiệm", "Không tải được dữ liệu kiếm. Kiểm tra kết nối và migration Supabase.");
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  async changeTrialSword(sword) {
+    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    this.saving = true;
+    try {
+      if (sword) await setTrialSwordEquipped(this.character.id, !sword.equipped);
+      else await claimTrialSword(this.character.id);
+      if (this.scene.isActive()) this.message.setText("Đã lưu kiếm thử trên máy chủ.");
+    } catch {
+      if (this.scene.isActive()) this.showDialog("Kiếm thử nghiệm", "Không thể lưu thay đổi. Kiểm tra kết nối và thử lại.");
+      return;
+    } finally {
+      this.saving = false;
+    }
+    if (this.scene.isActive()) this.showTrialSword();
   }
 
   showBreakthrough() {

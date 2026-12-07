@@ -164,3 +164,5 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Đổi thông tin túi đồ sang tooltip. | Rê chuột để xem; chạm để xem/ẩn trên màn hình cảm ứng. Chưa kiểm thử theo yêu cầu. | Xem commit chứa cập nhật này |
 
 | 07/12/2026 | Thiết kế tám nhóm vật phẩm, bổ sung danh mục mẫu có hình và lọc túi đồ. | Dữ liệu hiển thị; công dụng, cấp thưởng và giao dịch chưa triển khai. Kiểm thử tạm hoãn theo yêu cầu. | Xem commit chứa cập nhật này |
+
+| 07/12/2026 | Thử Thanh Trúc Kiếm với bảng Supabase riêng và nút trong tủ đồ. | Người dùng đã chạy migration; thử API nhận một lần, trang bị/tháo và đọc lại đạt trên tài khoản thử. Build và 11 kiểm thử logic đạt; chưa kiểm thử thao tác canvas trực tiếp. Công kích +12 chỉ hiển thị trong bảng kiếm, chưa áp dụng vào hệ chỉ số/chiến đấu. Save JSON cũ vẫn do client ghi. | Chưa commit |

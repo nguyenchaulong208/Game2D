@@ -1,0 +1,21 @@
+# Migration chạy thủ công trên Supabase
+
+Chạy các tệp `.sql` theo thứ tự tên trong SQL Editor của **project thử nghiệm**.
+Chỉ chạy từng tệp một lần; kiểm tra lỗi trước khi chạy tệp tiếp theo. Lưu lại
+ngày chạy, tên project và kết quả bên ngoài SQL Editor. Không đưa mật khẩu,
+service-role key hoặc access token vào repository.
+
+Trước khi chạy, sao lưu database và xác nhận migration trước đó của dự án đã
+được áp dụng, đặc biệt bảng `public.account_game_saves`.
+
+## 001 — Kiếm thử nghiệm
+
+Tệp `001_trial_sword.sql` tạo bảng riêng và hai hàm cho Thanh Trúc Kiếm.
+Không sửa hoặc xóa dữ liệu trong `account_game_saves`; không tự cấp kiếm.
+Mỗi nhân vật có thể nhận một kiếm thử, sau đó trang bị hoặc tháo kiếm.
+Chỉ chủ tài khoản được đọc dữ liệu của mình; thao tác ghi phải qua hàm.
+
+Giao diện local có nút **Kiếm thử nghiệm** trong tủ đồ, kết nối các hàm này.
+Save JSON cũ vẫn được ứng dụng ghi trực tiếp; không coi toàn bộ hệ thống vật
+phẩm hoặc chỉ số nhân vật là đã được bảo vệ. Công kích +12 hiện chỉ hiển thị
+trong bảng kiếm thử, chưa áp dụng vào hệ chỉ số hoặc chiến đấu.

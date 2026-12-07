@@ -1,5 +1,6 @@
 import { mountWorldMap } from "./world-map.js";
 import "./world-map.css";
+import { openCharacterInfo } from "./character-info.js";
 
 // The map uses responsive HTML; Phaser is loaded only when entering a playable area.
 export function startGame(entry) {
@@ -7,13 +8,18 @@ export function startGame(entry) {
   let map;
   let game;
   let disposed = false;
+  let closeInfo;
+  function showCharacterInfo(character) {
+    closeInfo?.();
+    closeInfo = openCharacterInfo(character);
+  }
 
   function showMap() {
     if (disposed) return;
     game?.destroy(true);
     game = undefined;
     container.replaceChildren();
-    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave });
+    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave, onCharacterInfo: showCharacterInfo });
   }
 
   async function enterCave(characterId) {
@@ -29,10 +35,10 @@ export function startGame(entry) {
       type: Phaser.AUTO, parent: container, width: portrait ? 420 : 960, height: portrait ? 760 : 600,
       backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, CaveScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap }) },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap, onCharacterInfo: showCharacterInfo }) },
     });
   }
 
   showMap();
-  return { destroy() { disposed = true; map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
+  return { destroy() { disposed = true; closeInfo?.(); map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
 }

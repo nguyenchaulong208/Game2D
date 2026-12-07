@@ -19,7 +19,7 @@ export function mountWorldMap(container, entry) {
   container.innerHTML = `<main class="world-shell">
     <header class="world-header"><div class="world-brand"><span class="world-seal">道</span><div><small>THIÊN ĐỊA</small><strong>Sơn Hải Đồ</strong></div></div>
       <div class="world-profile"><strong data-name></strong><span data-level></span></div><div class="world-stats"><span>TU VI</span><strong data-cultivation></strong></div>
-      <button type="button" class="world-back">Đổi nhân vật</button></header>
+      <button type="button" class="world-back world-info">Nhân vật</button><button type="button" class="world-back">Đổi nhân vật</button></header>
     <div class="world-layout"><section class="world-stage" aria-label="Bản đồ thế giới">
       <div class="world-stage-caption"><span>VÂN MỘNG CHÂU</span><small>Khám phá tiên cảnh</small></div>
       <div class="world-viewport" tabindex="0" aria-label="Bản đồ: kéo hoặc cuộn để xem các địa điểm"><div class="world-image"><div class="world-markers"></div></div></div>
@@ -66,7 +66,8 @@ export function mountWorldMap(container, entry) {
     catch (error) { if (!disposed) entry.onSaveError?.(error); throw error; }
     finally { busy = false; if (!disposed) refresh(); }
   }
-  $(".world-back").addEventListener("click", () => { if (!busy) entry.onBack(); });
+  $(".world-info").addEventListener("click", () => entry.onCharacterInfo?.(character));
+  $(".world-back:not(.world-info)").addEventListener("click", () => { if (!busy) entry.onBack(); });
   async function activate(selected) {
     location = selected;
     notice = "";
