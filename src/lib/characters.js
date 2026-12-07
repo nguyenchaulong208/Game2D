@@ -92,9 +92,11 @@ export function breakthrough(character) {
     levelUp: true, updatedAt: new Date().toISOString() };
 }
 
+export const CAVE_MEDITATION = Object.freeze({ duration: 10, cultivation: 100, herb: 1 });
+
 export function completeCaveMeditation(character) {
   const inventory = { ...(character.inventory ?? {}) };
-  inventory.linh_thao = (inventory.linh_thao ?? 0) + 1;
-  return { ...gainCultivation(character, 100), inventory,
-    mapActivity: null, mapJournal: "Bế quan hoàn tất · +100 tu vi · +1 Linh thảo" };
+  inventory.linh_thao = (inventory.linh_thao ?? 0) + CAVE_MEDITATION.herb;
+  return { ...gainCultivation(character, CAVE_MEDITATION.cultivation), inventory,
+    mapActivity: null, mapJournal: `Bế quan hoàn tất · +${CAVE_MEDITATION.cultivation} tu vi · +${CAVE_MEDITATION.herb} Linh thảo` };
 }

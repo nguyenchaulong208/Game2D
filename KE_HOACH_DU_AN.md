@@ -67,7 +67,7 @@ Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó 
 
 - [~] Thanh tu vi và bảng đột phá: đã có bản đầu, cần kiểm thử giao diện, số liệu và giới hạn cảnh giới.
 - [ ] Thống nhất quy tắc tu luyện/đột phá ở mục 4; cập nhật bảng điều kiện theo quy tắc được duyệt.
-- [ ] Bế quan: thông báo rõ thời gian, kết quả và phần thưởng; xử lý bắt đầu, hoàn thành, rời cảnh và quay lại.
+- [~] Bế quan: thêm bảng thời gian và phần thưởng dự kiến trước khi bắt đầu; kết quả hiển thị sau khi hoàn thành. Đã có lưu trạng thái rời/quay lại; chưa kiểm thử các luồng này.
 - [~] Thêm hiệu ứng đột phá: đã có ánh sáng, vòng linh khí và thông báo sau khi lưu thành công; bảng đột phá cho biết tu vi còn thiếu. Chưa kiểm tra giao diện trực tiếp.
 - [ ] Tủ đồ và tài nguyên hiển thị số lượng đúng sau khi nhận thưởng và mở lại game.
 
@@ -155,3 +155,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Chốt tạm thời phạm vi online. | Chưa có tương tác thời gian thực giữa người chơi; hoạt động và đồng hồ dừng khi đăng xuất. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Bắt đầu giai đoạn 0: kiểm thử logic tu luyện. | Build và 4 kiểm thử tự động đạt; kiểm thử trình duyệt/tài khoản/lưu còn chờ. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Tạm hoãn kiểm thử theo yêu cầu; bổ sung hiệu ứng đột phá. | Đã có hiệu ứng và thông báo sau khi lưu thành công; chưa kiểm tra trực tiếp. | Xem commit chứa cập nhật này |
+| 07/12/2026 | Bổ sung bảng bế quan trước khi bắt đầu và thống nhất thông số thưởng. | Đã triển khai; theo yêu cầu tạm bỏ qua kiểm thử. | Xem commit chứa cập nhật này |
