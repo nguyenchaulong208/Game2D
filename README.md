@@ -1,6 +1,6 @@
 # Game Tiên Hiệp 2D
 
-Webgame 2D phong cách thủy mặc dựa trên Phaser 3 + Vite. Bản hiện có menu, chọn/tạo nhân vật, màn hình nhân vật và tu trì demo.
+Webgame 2D phong cách pixel tiên hiệp mềm mại dựa trên Phaser 3 + Vite. Bản hiện có menu, chọn/tạo nhân vật, màn hình nhân vật và tu trì demo.
 
 ## Cấu trúc
 

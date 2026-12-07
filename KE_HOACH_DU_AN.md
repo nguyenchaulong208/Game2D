@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu dự án
 
-Xây dựng **webgame online** tu tiên 2D phong cách thủy mặc, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; khả năng đóng gói Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
+Xây dựng **webgame online** tu tiên 2D phong cách pixel tiên hiệp mềm mại, trong đó người chơi tạo nhân vật, tu luyện trong động phủ, khám phá thế giới, tìm tài nguyên, phát triển công pháp và tham gia các sự kiện. Trước mắt phát triển và kiểm thử bản web trên máy tính và điện thoại; khả năng đóng gói Android và cập nhật nội dung tiếp tục được xem xét trong các giai đoạn sau.
 
 **Quyết định hiện tại:** Đây là webgame online theo tài khoản. Tạm thời chưa có tương tác giữa người chơi theo thời gian thực; hoạt động và đồng hồ thiên địa dừng khi người chơi đăng xuất. Các tính năng tương tác khác và cách xử lý khi chuyển tab hoặc mất kết nối sẽ được thiết kế riêng, không mặc định giống đăng xuất.
 
@@ -156,3 +156,5 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Bắt đầu giai đoạn 0: kiểm thử logic tu luyện. | Build và 4 kiểm thử tự động đạt; kiểm thử trình duyệt/tài khoản/lưu còn chờ. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Tạm hoãn kiểm thử theo yêu cầu; bổ sung hiệu ứng đột phá. | Đã có hiệu ứng và thông báo sau khi lưu thành công; chưa kiểm tra trực tiếp. | Xem commit chứa cập nhật này |
 | 07/12/2026 | Bổ sung bảng bế quan trước khi bắt đầu và thống nhất thông số thưởng. | Đã triển khai; theo yêu cầu tạm bỏ qua kiểm thử. | Xem commit chứa cập nhật này |
+
+| 07/12/2026 | Chuyển hình ảnh game sang phong cách pixel tiên hiệp mềm mại theo yêu cầu. | Đã thay ảnh nền bản đồ, động phủ, chân dung và nhân vật; tạo hình đứng/ngồi vẫn dùng chuyển động đơn giản, chưa có spritesheet hoạt họa. Tạm bỏ qua kiểm thử theo yêu cầu. | Xem commit chứa cập nhật này |
