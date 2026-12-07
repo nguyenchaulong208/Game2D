@@ -1,6 +1,7 @@
 import { mountWorldMap } from "./world-map.js";
 import "./world-map.css";
 import { openCharacterInfo } from "./character-info.js";
+import { createGameLog } from "./game-log.js";
 
 // The map uses responsive HTML; Phaser is loaded only when entering a playable area.
 export function startGame(entry) {
@@ -9,9 +10,11 @@ export function startGame(entry) {
   let game;
   let disposed = false;
   let closeInfo;
-  function showCharacterInfo(character) {
+  const log = createGameLog();
+  log.add("Hệ thống", "Đã vào thế giới.");
+  function showCharacterInfo(character, options) {
     closeInfo?.();
-    closeInfo = openCharacterInfo(character);
+    closeInfo = openCharacterInfo(character, options);
   }
 
   function showMap() {
@@ -19,7 +22,7 @@ export function startGame(entry) {
     game?.destroy(true);
     game = undefined;
     container.replaceChildren();
-    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave, onCharacterInfo: showCharacterInfo });
+    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) });
   }
 
   async function enterCave(characterId) {
@@ -42,10 +45,10 @@ export function startGame(entry) {
       type: Phaser.AUTO, parent: container, width: gameWidth, height: gameHeight,
       backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, CaveScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap, onCharacterInfo: showCharacterInfo }) },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
     });
   }
 
   showMap();
-  return { destroy() { disposed = true; closeInfo?.(); map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
+  return { destroy() { disposed = true; closeInfo?.(); log.destroy(); map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
 }

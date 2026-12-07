@@ -22,3 +22,7 @@
 .world-footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .world-back{min-height:44px}.world-map-controls button{width:44px;height:44px}
 @media(max-width:700px){.world-header{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-top:max(9px,env(safe-area-inset-top));gap:6px}.world-back{padding:6px;font-size:11px}.world-seal{width:32px;height:32px}.world-profile span{font-size:11px}.world-footer{padding-bottom:max(7px,env(safe-area-inset-bottom))}}
+.world-back,.world-map-controls button{border:2px solid #a78d59;background:#29483a;color:#fff0cb;box-shadow:inset 0 0 0 2px #183328,3px 3px 0 #071510;text-shadow:1px 1px #0a1c15}
+.world-back:hover,.world-map-controls button:hover{background:#426853}.world-back:active,.world-map-controls button:active{background:#1a352a}
+.world-marker-name{border:2px solid #a78d59;background:#1b392deF;box-shadow:inset 0 0 0 1px #0b2118,2px 2px 0 #071510;color:#fff1cd}
+.world-status,.world-hint,.world-footer{display:none}

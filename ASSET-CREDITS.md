@@ -21,6 +21,7 @@ The pack is handpainted watercolor-style. CC0 means it can be used, modified and
 ## Pixel tiên hiệp mềm mại
 
 - `public/assets/pixel/`: bản đồ, động phủ và các tạo hình nhân vật được tạo bằng AI từ hình ảnh tham chiếu hiện có của dự án, tháng 12/2026.
+- `public/assets/pixel/Jade lake peach tree grotto.png`: ảnh nền động phủ do người dùng cung cấp; nguồn gốc và quyền sử dụng chưa được xác minh, cần rà soát trước khi phát hành.
 - Các ảnh gốc trong `public/assets/xianxia/` được giữ lại để đối chiếu. Nhân vật có ảnh ngồi và spritesheet đi bốn khung hình.
 
 - `disciple-male-walk.png`, `disciple-female-walk.png`: bộ bốn khung hình đi tạo bằng AI dựa trên tạo hình pixel của dự án, tháng 12/2026.

@@ -13,6 +13,7 @@ export function mountWorldMap(container, entry) {
   let activity = modes[character.mapActivity?.locationId] && character.mapActivity.remaining > 0 ? character.mapActivity : null;
   let busy = false;
   let notice = "";
+  let lastLog = "";
   let disposed = false;
   let zoom = 1;
   let lastTick = performance.now();
@@ -47,6 +48,8 @@ export function mountWorldMap(container, entry) {
     $("[data-clock]").textContent = `Tháng ${Math.floor((character.worldSeconds ?? 0) / 3600) + 1}`;
     const active = LOCATIONS.find(item => item.id === activity?.locationId);
     $("[data-status]").textContent = notice || (active ? `${modes[active.id].label} tại ${active.name} · Còn ${activity.remaining} giây` : (character.mapJournal ?? ""));
+    const logMessage = notice || (!busy && !active ? character.mapJournal : "");
+    if (logMessage && logMessage !== lastLog) { entry.onLog?.(notice ? "Hệ thống" : "Tu luyện", logMessage); lastLog = logMessage; }
     for (const item of LOCATIONS) {
       const button = markerButtons.get(item.id);
       button.classList.toggle("is-selected", item.id === location.id);

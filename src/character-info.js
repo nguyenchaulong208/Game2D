@@ -5,9 +5,10 @@ import { calculateCombatStats, ELEMENTS } from "./lib/combat-stats.js";
 import { rootElementsLabel, validRootElements } from "./lib/spiritual-roots.js";
 import { ELEMENT_CONTENT, ROOT_CONTENT } from "./lib/cultivation-content.js";
 import { chooseLegacyRoots, loadLegacyRoots } from "./lib/legacy-roots.js";
+import { inventoryEntries } from "./lib/items.js";
 import "./character-info.css";
 
-export function openCharacterInfo(character) {
+export function openCharacterInfo(character, { showInventory = false, onInventory } = {}) {
   document.querySelector(".character-info-dialog")?.remove();
   const dialog = document.createElement("dialog");
   dialog.className = "character-info-dialog";
@@ -81,6 +82,40 @@ export function openCharacterInfo(character) {
   gear.append(gearTitle, gearGrid);
   showcase.append(portrait, gear);
   dialog.append(showcase);
+
+  let inventoryList;
+  let inventoryEmpty;
+  if (showInventory) {
+    const inventory = document.createElement("section");
+    inventory.className = "character-inventory";
+    const heading = document.createElement("h3");
+    heading.textContent = "Túi đồ";
+    inventory.append(heading);
+    const entries = inventoryEntries(character.inventory);
+    inventoryList = document.createElement("ul");
+    inventoryList.className = "character-inventory-list";
+    for (const item of entries) {
+      const entry = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = item.name;
+      const detail = document.createElement("small");
+      detail.textContent = `${item.type} · ${item.rarity} · ×${item.quantity}`;
+      entry.append(name, detail);
+      inventoryList.append(entry);
+    }
+    inventory.append(inventoryList);
+    inventoryEmpty = document.createElement("p");
+    inventoryEmpty.textContent = entries.length ? "" : "Đang kiểm tra vật phẩm…";
+    inventory.append(inventoryEmpty);
+    if (onInventory) {
+      const detailButton = document.createElement("button");
+      detailButton.type = "button";
+      detailButton.textContent = "Mở túi đồ chi tiết";
+      detailButton.addEventListener("click", () => { dialog.close(); onInventory(); });
+      inventory.append(detailButton);
+    }
+    dialog.append(inventory);
+  }
 
   const identity = section("Thân thế", [
     ["Đạo hiệu", character.name], ["Ngoại hình", appearance === "female" ? "Nữ" : "Nam"],
@@ -217,10 +252,23 @@ export function openCharacterInfo(character) {
     combat.querySelectorAll("dd")[2].textContent = `${calculated.attack} (${calculated.attackBase} cơ bản + ${calculated.attackBonus} trang bị)`;
     mainHand.state.textContent = sword?.equipped ? "Thanh Trúc Kiếm" : "Trống";
     mainHand.icon.classList.toggle("is-trial-sword", Boolean(sword?.equipped));
+    if (inventoryList) {
+      if (sword) {
+        const entry = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = "Thanh Trúc Kiếm";
+        const detail = document.createElement("small");
+        detail.textContent = `Trang bị · Hoàng phẩm · ×1${sword.equipped ? " · Đang trang bị" : ""}`;
+        entry.append(name, detail);
+        inventoryList.append(entry);
+      }
+      inventoryEmpty.textContent = inventoryList.children.length ? "" : "Túi đồ hiện chưa có vật phẩm.";
+    }
   }).catch(() => {
     equipment.querySelectorAll("dd").forEach(value => { value.textContent = "Không tải được"; });
     mainHand.state.textContent = "Không tải được";
     combat.querySelectorAll("dd")[2].textContent = `${stats.attackBase} cơ bản · không tải được trang bị`;
+    if (inventoryEmpty) inventoryEmpty.textContent = "Không tải được trang bị từ máy chủ.";
   });
   return () => { if (dialog.open) dialog.close(); else dialog.remove(); };
 }

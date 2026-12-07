@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
-import { inventoryEntries, ITEM_CATEGORIES } from "../lib/items.js";
+import { inventoryEntries, ITEM_CATEGORIES, ITEMS } from "../lib/items.js";
 import { claimTrialSword, loadTrialSword, setTrialSwordEquipped } from "../lib/trial-sword.js";
 
 const DURATION = CAVE_MEDITATION.duration;
@@ -23,17 +23,19 @@ export default class CaveScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const portrait = width < height;
     this.add.rectangle(width / 2, height / 2, width, height, 0x0d201a);
-    const sceneWidth = Math.min(width, (height - 175) * 1672 / 941);
-    const displayedHeight = sceneWidth * 941 / 1672;
-    const left = (width - sceneWidth) / 2;
-    const top = portrait ? 108 : 70;
-    const image = this.add.image(width / 2, top + displayedHeight / 2, "cave-background");
-    image.setDisplaySize(sceneWidth, displayedHeight);
-    this.groundY = top + displayedHeight * .82;
+    const image = this.add.image(width / 2, height / 2, "cave-background");
+    const source = image.texture.getSourceImage();
+    const cover = Math.max(width / source.width, height / source.height);
+    image.setDisplaySize(source.width * cover, source.height * cover);
+    const sceneWidth = width;
+    const displayedHeight = height;
+    const left = 0;
+    const top = 0;
+    this.groundY = height * .90;
     this.left = left + 22;
     this.right = left + sceneWidth - 22;
-    this.matX = left + sceneWidth * .55;
-    this.matY = top + displayedHeight * .64;
+    this.matX = width * .5;
+    this.matY = height * .72;
     this.shadow = this.add.ellipse(left + sceneWidth * .23, this.groundY + 4, 50, 12, 0x17271d, .3);
     const appearance = this.character.appearance === "female" ? "disciple-female" : "disciple-male";
     this.standingTexture = `${appearance}-walk`;
@@ -45,32 +47,19 @@ export default class CaveScene extends Phaser.Scene {
     });
     this.player = this.add.sprite(left + sceneWidth * .23, this.groundY, this.standingTexture, 1).setOrigin(.5, .95).setDepth(6);
     this.player.setDisplaySize(portrait ? 65 : 105, portrait ? 105 : 175);
-    this.add.rectangle(width / 2, portrait ? 46 : 35, width, portrait ? 92 : 70, 0x10231c, .97);
-    addText(this, 18, 10, this.character.name, { fontSize: portrait ? "17px" : "20px", color: "#f4e2ba" });
-    this.realmText = addText(this, 18, 37, "", { fontSize: "13px", color: "#cdbd98" });
-    const progressBarY = portrait ? 77 : 61;
-    this.add.rectangle(18, progressBarY, 150, 5, 0x587363).setOrigin(0, .5);
-    this.cultivationFill = this.add.rectangle(18, progressBarY, 150, 5, 0xd8c487).setOrigin(0, .5);
-    this.cultivationText = addText(this, 177, portrait ? 69 : 53, "", { fontSize: "11px", color: "#e9d8a9" });
-    addButton(this, width - 70, portrait ? 31 : 35, 120, 42, "Bản đồ", () => this.leave(), { fontSize: "16px" });
-    addButton(this, width - 190, portrait ? 31 : 35, 105, 42, "Nhân vật", () => {
-      if (!this.dialog) this.registry.get("entry").onCharacterInfo?.(this.character);
-    }, { fontSize: "15px" });
+    this.createHud(width, portrait);
     this.hint = addText(this, width / 2, top + displayedHeight + 24, "Chạm để di chuyển · Chạm vật thể để tương tác", {
       fontSize: portrait ? "13px" : "15px", color: "#e4d8b8", wordWrap: { width: width - 30 }, align: "center",
-    }).setOrigin(.5, 0);
+    }).setOrigin(.5, 0).setVisible(false);
     this.message = addText(this, width / 2, top + displayedHeight + (portrait ? 65 : 50), "", {
       fontSize: portrait ? "15px" : "16px", color: "#f5dda6", wordWrap: { width: width - 36 }, align: "center",
-    }).setOrigin(.5, 0);
-    const progressY = top + displayedHeight + (portrait ? 102 : 82);
+    }).setOrigin(.5, 0).setVisible(false);
+    const progressY = height - 26;
     this.progressTrack = this.add.rectangle(width / 2, progressY, 180, 4, 0x53705b, .55).setVisible(false);
     this.progressFill = this.add.rectangle(width / 2 - 90, progressY, 180, 4, 0xd8c487).setOrigin(0, .5).setVisible(false);
-    this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .55, "Cửa động", () => this.leave());
-    this.createHotspot(this.matX, top + displayedHeight * .55, "Bồ đoàn", () => this.showMeditation());
-    this.createHotspot(left + sceneWidth * .87, top + displayedHeight * .46, "Tủ đồ", () => {
-      this.showInventory();
-    });
-    this.createHotspot(left + sceneWidth * .72, top + displayedHeight * .68, "Đột phá", () => this.showBreakthrough());
+    this.createHotspot(left + sceneWidth * .15, top + displayedHeight * .76, "Cửa động", () => this.leave());
+    this.createHotspot(this.matX, top + displayedHeight * .68, "Bồ đoàn", () => this.showMeditation());
+    this.createHotspot(left + sceneWidth * .78, top + displayedHeight * .76, "Đột phá", () => this.showBreakthrough());
     this.input.on("pointerdown", pointer => {
       if (!this.dialog && pointer.y >= top && pointer.y <= top + displayedHeight && !this.activity) this.walkTo(pointer.x);
     });
@@ -82,14 +71,50 @@ export default class CaveScene extends Phaser.Scene {
     this.updateHotspotVisibility();
   }
 
+  createHud(width, portrait) {
+    this.add.rectangle(118, 34, 190, 48, 0x10251d, .82).setStrokeStyle(1, 0x8e805b);
+    this.add.circle(30, 34, 24, 0x263e31).setStrokeStyle(2, 0xbba46f);
+    const portraitTexture = this.character.appearance === "female" ? "disciple-female" : "disciple-male";
+    const texture = this.textures.get(portraitTexture);
+    const source = texture.getSourceImage();
+    if (!texture.has("hud-portrait")) texture.add("hud-portrait", 0, Math.floor((source.width - 130) / 2), 0, 130, 130);
+    this.add.image(30, 34, portraitTexture, "hud-portrait").setDisplaySize(42, 42);
+    const name = addText(this, 58, 15, this.character.name, { fontSize: "14px", color: "#f3e2bd", fontStyle: "bold" });
+    const maxNameWidth = Math.max(55, width - 190);
+    if (name.width > Math.min(135, maxNameWidth)) name.setScale(Math.min(135, maxNameWidth) / name.width);
+    this.realmText = addText(this, 58, 35, "", { fontSize: "10px", color: "#b9c7af" });
+    const barWidth = 174;
+    this.add.rectangle(8, 65, barWidth, 6, 0x486053).setOrigin(0, .5).setStrokeStyle(1, 0x9c8b61);
+    this.cultivationFill = this.add.rectangle(8, 65, barWidth, 6, 0xd8c487).setOrigin(0, .5);
+    this.cultivationText = addText(this, 98, 74, "", { fontSize: "10px", color: "#eee1bd", stroke: "#10251d", strokeThickness: 3 }).setOrigin(.5, 0);
+    const hudAction = (x, symbol, action) => {
+      const hit = this.add.circle(x, 27, 20, 0x1d3a2f).setStrokeStyle(1, 0x9c9069)
+        .setInteractive({ useHandCursor: true });
+      addText(this, x, 27, symbol, { fontSize: "17px", color: "#e0c88f" }).setOrigin(.5);
+      hit.on("pointerover", () => hit.setFillStyle(0x35594a));
+      hit.on("pointerout", () => hit.setFillStyle(0x1d3a2f));
+      hit.on("pointerdown", action);
+    };
+    hudAction(width - 160, "▣", () => {
+      if (!this.dialog) this.registry.get("entry").onCharacterInfo?.(this.character, { showInventory: true, onInventory: () => this.showInventory() });
+    });
+    hudAction(width - 100, "人", () => {
+      if (!this.dialog) this.registry.get("entry").onCharacterInfo?.(this.character);
+    });
+    hudAction(width - 38, "圖", () => this.leave());
+  }
+
   createHotspot(x, y, label, action, destinationX = x) {
     const marker = this.add.container(x, y);
-    const text = addText(this, 0, 0, label, { fontSize: "14px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 5 }).setOrigin(.5);
-    marker.add(text).setSize(100, 44).setInteractive({ useHandCursor: true }).setDepth(5);
-    const hotspot = { text, destinationX, label, ready: false };
+    const symbols = { "Cửa động": "↗", "Bồ đoàn": "☯", "Tủ đồ": "▣", "Đột phá": "✦" };
+    const badge = this.add.circle(0, 0, 15, 0x19382d, .88).setStrokeStyle(1, 0xe1ca91);
+    const icon = addText(this, 0, 0, symbols[label] ?? "✦", { fontSize: "17px", color: "#f4dca6" }).setOrigin(.5);
+    const text = addText(this, 0, -24, label, { fontSize: "12px", color: "#fff5d7", stroke: "#10271d", strokeThickness: 4 }).setOrigin(.5).setVisible(false);
+    marker.add([badge, icon, text]).setSize(44, 44).setInteractive({ useHandCursor: true }).setDepth(5);
+    const hotspot = { marker, icon, text, destinationX, label, ready: false };
     this.hotspots.push(hotspot);
-    marker.on("pointerover", () => text.setColor("#f9d58b"));
-    marker.on("pointerout", () => text.setColor(hotspot.ready ? "#f9d58b" : "#fff5d7"));
+    marker.on("pointerover", pointer => { if (!pointer.wasTouch) text.setVisible(true); badge.setFillStyle(0x315d48); });
+    marker.on("pointerout", () => { text.setVisible(false); badge.setFillStyle(0x19382d, .88); });
     marker.on("pointerdown", (_pointer, _x, _y, event) => {
       event.stopPropagation();
       if (this.dialog || (this.activity && label !== "Cửa động")) return;
@@ -102,8 +127,8 @@ export default class CaveScene extends Phaser.Scene {
     // Movement in the cave is horizontal, so use the interaction position rather
     // than the label's height to decide when the character has approached it.
     const distance = this.scale.gameSize.width < this.scale.gameSize.height ? 48 : 65;
-    this.hotspots.forEach(({ text, destinationX }) => {
-      text.setVisible(Math.abs(this.player.x - destinationX) > distance);
+    this.hotspots.forEach(({ marker, destinationX }) => {
+      marker.setAlpha(Math.abs(this.player.x - destinationX) > distance ? 1 : .8);
     });
   }
 
@@ -121,16 +146,17 @@ export default class CaveScene extends Phaser.Scene {
   showMeditation() {
     if (this.activity || this.saving) return;
     if (this.character.mapActivity && this.character.mapActivity.locationId !== "cave") {
-      this.message.setText("Hãy hoàn thành hoạt động đang diễn ra trước khi bế quan.");
+      this.registry.get("entry").onLog?.("Hệ thống", "Hãy hoàn thành hoạt động đang diễn ra trước khi bế quan.");
       return;
     }
     this.showDialog("Bế quan", `Thời gian: ${DURATION} giây\nNhận được: +${CAVE_MEDITATION.cultivation} tu vi\nVật phẩm: +${CAVE_MEDITATION.herb} Linh thảo\nTiến trình dừng khi đăng xuất.`, "Bắt đầu", () => this.meditate());
   }
 
   meditate() {
-    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng thử lại."); return; }
     if (this.activity || (this.character.mapActivity && this.character.mapActivity.locationId !== "cave")) return;
     this.activity = { locationId: "cave", remaining: DURATION };
+    this.registry.get("entry").onLog?.("Tu luyện", "Bắt đầu bế quan.");
     this.commit({ ...this.character, mapLocationId: "cave", mapActivity: this.activity });
     this.refresh();
     this.syncMeditationVisual();
@@ -187,7 +213,7 @@ export default class CaveScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const panelWidth = Math.min(width - 32, 520);
     const cx = width / 2, cy = height / 2;
-    const allEntries = inventoryEntries(this.character.inventory);
+    let allEntries = inventoryEntries(this.character.inventory);
     let entries = allEntries;
     const objects = [];
     const add = object => { objects.push(object); return object; };
@@ -203,10 +229,16 @@ export default class CaveScene extends Phaser.Scene {
     const hint = add(addText(this, cx, cy + 105, "Rê chuột hoặc chạm vào vật phẩm để xem thông tin", {
       fontSize: "13px", color: "#cbb98f", wordWrap: { width: panelWidth - 44 }, align: "center",
     }).setOrigin(.5, 0).setDepth(52));
-    const swordButton = add(addText(this, cx, cy + 158, "Kiếm thử nghiệm", {
+    const swordButton = add(addText(this, cx, cy + 158, "Đang tải trang bị…", {
       fontSize: "15px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 12, y: 7 },
-    }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
-    swordButton.on("pointerdown", () => { dismiss(); this.showTrialSword(); });
+    }).setOrigin(.5).setDepth(53));
+    let swordLoaded = false;
+    let swordOwned = false;
+    let selectedSword = false;
+    swordButton.setInteractive({ useHandCursor: true }).on("pointerdown", () => {
+      if (!swordLoaded || swordOwned && !selectedSword) return;
+      dismiss(); this.showTrialSword();
+    });
     const tooltipWidth = Math.min(260, width - 32);
     const tooltipBox = add(this.add.rectangle(0, 0, tooltipWidth, 10, 0x10271f, .98)
       .setStrokeStyle(1, 0xd0b77e).setOrigin(0).setDepth(60).setVisible(false));
@@ -227,6 +259,8 @@ export default class CaveScene extends Phaser.Scene {
         .on("pointerout", pointer => { if (!pointer.wasTouch) hideTooltip(); })
         .on("pointerdown", pointer => {
           const slot = slots[index];
+          selectedSword = Boolean(slot.item?.serverSword);
+          if (swordOwned) swordButton.setVisible(selectedSword);
           if (!slot.item) { hideTooltip(); return; }
           if (pointer.wasTouch && activeSlot === slot) hideTooltip();
           else showTooltip(slot);
@@ -246,11 +280,15 @@ export default class CaveScene extends Phaser.Scene {
       activeSlot = null;
       tooltipBox.setVisible(false); tooltipText.setVisible(false);
       slots.forEach(slot => slot.bg.setStrokeStyle(1, 0x9c8b61));
+      if (swordOwned) swordButton.setVisible(selectedSword);
     }
     function showTooltip(slot) {
       const item = slot.item;
       activeSlot = slot;
-      tooltipText.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}${item.functionality ? `\n${item.functionality}` : ""}`);
+      tooltipText.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.serverSword ? `Công kích +12\n${item.equipped ? "Đang trang bị" : "Chưa trang bị"}` : `${item.description}${item.functionality ? `\n${item.functionality}` : ""}`}`);
+      if (swordOwned && item.serverSword) {
+        swordButton.setText(item.equipped ? "Tháo kiếm" : "Trang bị kiếm");
+      }
       const boxHeight = tooltipText.height + 24;
       const right = slot.bg.x + 34;
       const left = right + tooltipWidth <= width - 8 ? right : slot.bg.x - 34 - tooltipWidth;
@@ -261,6 +299,7 @@ export default class CaveScene extends Phaser.Scene {
       slots.forEach(other => other.bg.setStrokeStyle(other === slot ? 2 : 1, other === slot ? 0xe9ce8b : 0x9c8b61));
     }
     function render() {
+      selectedSword = false;
       hideTooltip();
       slots.forEach((slot, index) => {
         const item = entries[page * pageSize + index];
@@ -286,11 +325,29 @@ export default class CaveScene extends Phaser.Scene {
     previous.on("pointerdown", () => { page = (page + pages - 1) % pages; render(); });
     next.on("pointerdown", () => { page = (page + 1) % pages; render(); });
     render();
+    loadTrialSword(this.character.id).then(sword => {
+      if (this.dialog !== objects) return;
+      swordLoaded = true;
+      swordOwned = Boolean(sword);
+      if (sword) {
+        allEntries = [...allEntries, { ...ITEMS.thanh_truc_kiem, quantity: 1, serverSword: true, equipped: sword.equipped }];
+        swordButton.setVisible(false);
+      } else {
+        swordButton.setText("Nhận Thanh Trúc Kiếm").setVisible(true);
+      }
+      const category = ITEM_CATEGORIES[categoryIndex];
+      entries = categoryIndex === 0 ? allEntries : allEntries.filter(item => item.type === category);
+      pages = Math.max(1, Math.ceil(entries.length / pageSize));
+      render();
+    }).catch(() => {
+      if (this.dialog !== objects) return;
+      swordButton.setText("Không tải được trang bị").setVisible(true);
+    });
   }
 
   async showTrialSword() {
     if (this.dialog) return;
-    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng thử lại."); return; }
     this.saving = true;
     try {
       const sword = await loadTrialSword(this.character.id);
@@ -307,12 +364,12 @@ export default class CaveScene extends Phaser.Scene {
   }
 
   async changeTrialSword(sword) {
-    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng thử lại."); return; }
+    if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng thử lại."); return; }
     this.saving = true;
     try {
       if (sword) await setTrialSwordEquipped(this.character.id, !sword.equipped);
       else await claimTrialSword(this.character.id);
-      if (this.scene.isActive()) this.message.setText("Đã lưu kiếm thử trên máy chủ.");
+      if (this.scene.isActive()) this.registry.get("entry").onLog?.("Hệ thống", "Đã lưu thay đổi trang bị.");
     } catch {
       if (this.scene.isActive()) this.showDialog("Kiếm thử nghiệm", "Không thể lưu thay đổi. Kiểm tra kết nối và thử lại.");
       return;
@@ -335,7 +392,7 @@ export default class CaveScene extends Phaser.Scene {
         const next = breakthrough(this.character);
         if (!next) return;
         next.mapJournal = `Đột phá thành công · ${levelLabel(next)}`;
-        this.commit(next, () => this.showBreakthroughEffect(levelLabel(next))); this.refresh();
+        this.commit(next, () => { this.showBreakthroughEffect(levelLabel(next)); this.registry.get("entry").onLog?.("Tu luyện", next.mapJournal); }); this.refresh();
       });
   }
 
@@ -353,7 +410,7 @@ export default class CaveScene extends Phaser.Scene {
   }
 
   leave() {
-    if (this.saving) { this.message.setText("Đang lưu tiến trình, vui lòng chờ…"); return; }
+    if (this.saving) { this.registry.get("entry").onLog?.("Hệ thống", "Đang lưu tiến trình, vui lòng chờ…"); return; }
     const onMap = this.registry.get("entry").onMap;
     if (onMap) { onMap(); return; }
     this.scene.start("WorldMapScene", { characterId: this.character.id });
@@ -367,15 +424,17 @@ export default class CaveScene extends Phaser.Scene {
     if (this.elapsed < 1000) return;
     this.elapsed -= 1000;
     let character = { ...this.character, worldSeconds: (this.character.worldSeconds ?? 0) + 1 };
+    let completedJournal;
     if (this.activity) {
       const remaining = this.activity.remaining - 1;
       this.activity = remaining > 0 ? { ...this.activity, remaining } : null;
       character.mapActivity = this.activity;
       if (!this.activity) {
         character = completeCaveMeditation(character);
+        completedJournal = character.mapJournal;
       }
     }
-    this.commit(character);
+    this.commit(character, completedJournal ? () => this.registry.get("entry").onLog?.("Tu luyện", completedJournal) : undefined);
     this.refresh();
     this.syncMeditationVisual();
   }
@@ -402,8 +461,7 @@ export default class CaveScene extends Phaser.Scene {
     const breakthroughHotspot = this.hotspots.find(hotspot => hotspot.label === "Đột phá");
     if (breakthroughHotspot) {
       breakthroughHotspot.ready = threshold !== undefined && cultivation >= threshold;
-      breakthroughHotspot.text.setText(breakthroughHotspot.ready ? "✦ Đột phá" : "Đột phá")
-        .setColor(breakthroughHotspot.ready ? "#f9d58b" : "#fff5d7");
+      breakthroughHotspot.icon.setColor(breakthroughHotspot.ready ? "#f9d58b" : "#f4dca6");
     }
     this.message.setText(this.activity
       ? "Đang bế quan · Còn " + this.activity.remaining + " giây"
