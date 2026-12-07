@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { addButton, addText } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCultivationThreshold, levelLabel } from "../lib/characters.js";
-import { inventoryEntries } from "../lib/items.js";
+import { inventoryEntries, ITEM_CATEGORIES } from "../lib/items.js";
 
 const DURATION = CAVE_MEDITATION.duration;
 
@@ -182,7 +182,8 @@ export default class CaveScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const panelWidth = Math.min(width - 32, 520);
     const cx = width / 2, cy = height / 2;
-    const entries = inventoryEntries(this.character.inventory);
+    const allEntries = inventoryEntries(this.character.inventory);
+    let entries = allEntries;
     const objects = [];
     const add = object => { objects.push(object); return object; };
     add(this.add.rectangle(cx, cy, width, height, 0x07130f, .84).setInteractive().setDepth(50));
@@ -194,7 +195,7 @@ export default class CaveScene extends Phaser.Scene {
     objects[0].on("pointerdown", dismiss);
     this.dialog = objects;
 
-    const hint = add(addText(this, cx, cy + 75, "Rê chuột hoặc chạm vào vật phẩm để xem thông tin", {
+    const hint = add(addText(this, cx, cy + 105, "Rê chuột hoặc chạm vào vật phẩm để xem thông tin", {
       fontSize: "13px", color: "#cbb98f", wordWrap: { width: panelWidth - 44 }, align: "center",
     }).setOrigin(.5, 0).setDepth(52));
     const tooltipWidth = Math.min(260, width - 32);
@@ -224,9 +225,13 @@ export default class CaveScene extends Phaser.Scene {
       slots.push({ bg, image, quantity, item: null });
     }
     let page = 0;
-    const pages = Math.max(1, Math.ceil(entries.length / pageSize));
+    let pages = Math.max(1, Math.ceil(entries.length / pageSize));
     const previous = add(addText(this, cx - 80, cy + 20, "‹", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
     const next = add(addText(this, cx + 80, cy + 20, "›", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    const categoryText = add(addText(this, cx, cy + 62, "", { fontSize: "14px", color: "#e8d4a1" }).setOrigin(.5).setDepth(52));
+    const categoryPrev = add(addText(this, cx - 145, cy + 62, "‹", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    const categoryNext = add(addText(this, cx + 145, cy + 62, "›", { fontSize: "24px", color: "#e8d4a1" }).setOrigin(.5).setDepth(53).setInteractive({ useHandCursor: true }));
+    let categoryIndex = 0;
     let activeSlot = null;
     function hideTooltip() {
       activeSlot = null;
@@ -236,7 +241,7 @@ export default class CaveScene extends Phaser.Scene {
     function showTooltip(slot) {
       const item = slot.item;
       activeSlot = slot;
-      tooltipText.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}`);
+      tooltipText.setText(`${item.name}  × ${item.quantity}\n${item.type} · ${item.rarity}\n${item.description}${item.functionality ? `\n${item.functionality}` : ""}`);
       const boxHeight = tooltipText.height + 24;
       const right = slot.bg.x + 34;
       const left = right + tooltipWidth <= width - 8 ? right : slot.bg.x - 34 - tooltipWidth;
@@ -252,14 +257,23 @@ export default class CaveScene extends Phaser.Scene {
         const item = entries[page * pageSize + index];
         slot.item = item;
         slot.image.setVisible(Boolean(item));
-        if (item) slot.image.setTexture(item.icon).setDisplaySize(46, 46);
+        if (item) slot.image.setTexture(item.icon, item.frame).setDisplaySize(46, 46);
         slot.quantity.setText(item ? String(item.quantity) : "");
         slot.bg.setStrokeStyle(1, 0x9c8b61);
       });
-      pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Túi đồ trống");
+      pageLabel.setText(entries.length ? `Trang ${page + 1} / ${pages}` : "Không có vật phẩm");
       previous.setVisible(pages > 1); next.setVisible(pages > 1);
-      hint.setText(entries.length ? "Rê chuột hoặc chạm vào vật phẩm để xem thông tin" : "Hãy bế quan hoặc khám phá để nhận vật phẩm.");
+      categoryText.setText(ITEM_CATEGORIES[categoryIndex]);
+      hint.setText(entries.length ? "Rê chuột hoặc chạm vào vật phẩm để xem thông tin" : "Chưa có vật phẩm trong nhóm này.");
     }
+    function changeCategory(direction) {
+      categoryIndex = (categoryIndex + direction + ITEM_CATEGORIES.length) % ITEM_CATEGORIES.length;
+      const category = ITEM_CATEGORIES[categoryIndex];
+      entries = categoryIndex === 0 ? allEntries : allEntries.filter(item => item.type === category);
+      page = 0; pages = Math.max(1, Math.ceil(entries.length / pageSize)); render();
+    }
+    categoryPrev.on("pointerdown", () => changeCategory(-1));
+    categoryNext.on("pointerdown", () => changeCategory(1));
     previous.on("pointerdown", () => { page = (page + pages - 1) % pages; render(); });
     next.on("pointerdown", () => { page = (page + 1) % pages; render(); });
     render();

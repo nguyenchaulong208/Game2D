@@ -26,3 +26,5 @@ The pack is handpainted watercolor-style. CC0 means it can be used, modified and
 - `disciple-male-walk.png`, `disciple-female-walk.png`: bộ bốn khung hình đi tạo bằng AI dựa trên tạo hình pixel của dự án, tháng 12/2026.
 
 - `items/linh-thao.png`: biểu tượng Linh Thảo pixel tạo bằng AI cho dự án, tháng 12/2026.
+
+- `items/item-atlas.png`, `items/bua-ho-bao.png`: biểu tượng pixel vật phẩm tạo bằng AI cho dự án, tháng 12/2026.
