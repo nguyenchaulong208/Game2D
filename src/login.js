@@ -27,7 +27,7 @@ if (!supabase) {
 } else {
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "SIGNED_OUT") {
-      void showSession(session);
+      setTimeout(() => { void showSession(session); }, 0);
     }
   });
 

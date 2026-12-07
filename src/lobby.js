@@ -3,7 +3,7 @@ import { mountCharacterProfile } from "./character-profile.js";
 import { mountCharacterForm } from "./character-form.js";
 import { normalizeAncestry, RACES } from "./lib/ancestry.js";
 import { createCharacter, getRootName, levelLabel } from "./lib/characters.js";
-import { createCharacterAndSave, loadGameSave } from "./lib/save.js";
+import { createCharacterAndSave, loadGameSave, openAccountSave, closeAccountSave, setSaveStatusListener, hasLegacySave, importLegacySave } from "./lib/save.js";
 
 export function mountLobby() {
   const element = document.querySelector("#lobby");
@@ -16,6 +16,10 @@ export function mountLobby() {
   const status = document.querySelector("#lobby-status");
   const container = document.querySelector("#game-container");
   const loading = document.querySelector("#game-loading");
+  const syncStatus = document.querySelector("#sync-status");
+  const importButton = document.querySelector("#import-legacy");
+  let userGeneration = 0;
+  setSaveStatusListener(message => { syncStatus.textContent = message; });
   let game;
   let userId;
   let opening = false;
@@ -117,6 +121,17 @@ export function mountLobby() {
   document.querySelector("#new-character").addEventListener("click", showCreation);
   document.querySelector("#back-to-lobby").addEventListener("click", () => show(home, "Tiên Đạo"));
   document.querySelector("#cancel-character").addEventListener("click", showCharacters);
+  importButton.addEventListener("click", () => {
+    if (!window.confirm("Chuyển các nhân vật cũ trong trình duyệt này vào tài khoản đang đăng nhập? Dữ liệu gốc sẽ được giữ lại.")) return;
+    try {
+      const count = importLegacySave();
+      importButton.hidden = true;
+      show(home, "Tiên Đạo");
+      status.textContent = count ? `Đã thêm ${count} nhân vật cũ; đang đồng bộ.` : "Các nhân vật cũ đã có trong tài khoản.";
+    } catch {
+      status.textContent = "Không thể chuyển dữ liệu cũ. Dữ liệu gốc vẫn được giữ trên trình duyệt.";
+    }
+  });
   const creator = mountCharacterForm(form, (attributes) => {
     if (opening || !userId) return;
     const character = createCharacter(attributes);
@@ -129,12 +144,27 @@ export function mountLobby() {
   });
 
   return {
-    setUser(id) {
+    async setUser(id) {
       if (userId === id) return;
+      const current = ++userGeneration;
       userId = id;
       closeGame();
+      closeAccountSave();
       element.hidden = !id;
-      if (id) show(home, "Tiên Đạo");
+      syncStatus.textContent = "";
+      importButton.hidden = true;
+      if (!id) return;
+      home.hidden = selection.hidden = form.hidden = profilePanel.hidden = true;
+      status.textContent = "Đang tải dữ liệu tài khoản…";
+      try {
+        const ready = await openAccountSave(id);
+        if (!ready || current !== userGeneration) return;
+        show(home, "Tiên Đạo");
+        importButton.hidden = !hasLegacySave();
+      } catch {
+        if (current !== userGeneration) return;
+        status.textContent = "Không thể tải dữ liệu tài khoản. Kiểm tra kết nối và tải lại trang; dữ liệu trên thiết bị vẫn được giữ.";
+      }
     },
   };
 }
