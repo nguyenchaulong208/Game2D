@@ -41,7 +41,7 @@ Xây dựng game tu tiên 2D phong cách thủy mặc, trong đó người chơi
 | Vấn đề | Tài liệu cũ / bản đang chạy | Quyết định cần chốt |
 | --- | --- | --- |
 | Nền tảng và engine | GDD cũ chọn Unity 2D, Android offline; bản hiện tại là web dùng Phaser 3 + Vite. | Tiếp tục lấy bản web Phaser làm nền trước mắt; xác định cách đóng gói Android ở giai đoạn riêng. Nếu đổi engine, lập kế hoạch chuyển đổi trước khi thực hiện. |
-| Offline và lưu tài khoản | GDD yêu cầu offline-first và xuất/nhập save; bản hiện tại cần tài khoản Supabase và kết nối để lưu. | Chốt phạm vi offline, cách đồng bộ và xử lý xung đột trước khi triển khai; không tuyên bố hiện đã chơi offline đầy đủ. |
+| Offline và lưu tài khoản | GDD yêu cầu offline-first và xuất/nhập save; bản hiện tại cần tài khoản Supabase và kết nối để lưu. | Webgame online. |
 | Đột phá | GDD đề xuất tự lên bậc nhỏ, qua đại cảnh có vật phẩm và xác suất; bản thử hiện đột phá thủ công, tiêu tu vi và 100% thành công. | Chốt quy tắc chính thức, chi phí, cách xử lý thất bại và cân bằng trước khi thay bản thử. |
 | Thời gian | GDD yêu cầu đồng hồ thiên địa chỉ chạy khi chơi; bản thử có bộ đếm 10 giây. | Kiểm tra thống nhất giữa các màn, chuyển tab, đóng/mở game và các trường hợp lưu lỗi. |
 | Phần thưởng | Bế quan thử cho tu vi và linh thảo; GDD phân biệt tu luyện và thu thập qua ngao du. | Quyết định nguồn linh thảo chính thức và cân bằng để mỗi hoạt động có mục đích riêng. |
