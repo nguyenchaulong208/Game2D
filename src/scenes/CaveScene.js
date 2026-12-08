@@ -249,7 +249,26 @@ export default class CaveScene extends Phaser.Scene {
     let swordLoaded = false;
     let swordOwned = false;
     let selectedSword = false;
+    let selectedTechnique = false;
+    function updateInventoryAction() {
+      if (selectedTechnique) {
+        swordButton.setText("Quản lý công pháp").setVisible(true);
+      } else if (selectedSword) {
+        swordButton.setVisible(true);
+      } else if (swordLoaded && !swordOwned) {
+        swordButton.setText("Nhận Thanh Trúc Kiếm").setVisible(true);
+      } else {
+        swordButton.setVisible(false);
+      }
+    }
     swordButton.setInteractive({ useHandCursor: true }).on("pointerdown", () => {
+      if (selectedTechnique) {
+        dismiss();
+        this.registry.get("entry").onCharacterInfo?.(this.character, {
+          showInventory: true, focusTechnique: true, onInventory: () => this.showInventory(),
+        });
+        return;
+      }
       if (!swordLoaded || swordOwned && !selectedSword) return;
       dismiss(); this.showTrialSword();
     });
@@ -274,7 +293,8 @@ export default class CaveScene extends Phaser.Scene {
         .on("pointerdown", pointer => {
           const slot = slots[index];
           selectedSword = Boolean(slot.item?.serverSword);
-          if (swordOwned) swordButton.setVisible(selectedSword);
+          selectedTechnique = slot.item?.id === "trial_thanh_tam_scroll" || slot.item?.id === "trial_thanh_tam_technique";
+          updateInventoryAction();
           if (!slot.item) { hideTooltip(); return; }
           if (pointer.wasTouch && activeSlot === slot) hideTooltip();
           else showTooltip(slot);
@@ -294,7 +314,7 @@ export default class CaveScene extends Phaser.Scene {
       activeSlot = null;
       tooltipBox.setVisible(false); tooltipText.setVisible(false);
       slots.forEach(slot => slot.bg.setStrokeStyle(1, 0x9c8b61));
-      if (swordOwned) swordButton.setVisible(selectedSword);
+      updateInventoryAction();
     }
     function showTooltip(slot) {
       const item = slot.item;
@@ -314,6 +334,7 @@ export default class CaveScene extends Phaser.Scene {
     }
     function render() {
       selectedSword = false;
+      selectedTechnique = false;
       hideTooltip();
       slots.forEach((slot, index) => {
         const item = entries[page * pageSize + index];

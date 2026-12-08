@@ -10,7 +10,7 @@ import { TECHNIQUES, TECHNIQUE_TYPES, trialTechniqueInventoryEntry } from "./lib
 import { loadTrialTechnique, updateTrialTechnique } from "./lib/trial-technique.js";
 import "./character-info.css";
 
-export function openCharacterInfo(character, { showInventory = false, onInventory } = {}) {
+export function openCharacterInfo(character, { showInventory = false, onInventory, focusTechnique = false } = {}) {
   document.querySelector(".character-info-dialog")?.remove();
   const dialog = document.createElement("dialog");
   dialog.className = "character-info-dialog";
@@ -253,6 +253,7 @@ export function openCharacterInfo(character, { showInventory = false, onInventor
   document.body.append(dialog);
   dialog.showModal();
   close.focus();
+  if (focusTechnique) trialPanel.scrollIntoView({ block: "center" });
 
   loadTrialTechnique(character.id).then(state => {
     if (dialog.isConnected) renderTechnique(state);
