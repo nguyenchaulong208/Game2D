@@ -3,7 +3,9 @@ import { mountCharacterProfile } from "./character-profile.js";
 import { mountCharacterForm } from "./character-form.js";
 import { normalizeAncestry, RACES } from "./lib/ancestry.js";
 import { createCharacter, getRootName, levelLabel } from "./lib/characters.js";
-import { createCharacterAndSave, loadGameSave, openAccountSave, closeAccountSave, setSaveStatusListener } from "./lib/save.js";
+import { createCharacterAndSave, getSaveFailure, loadGameSave, openAccountSave, closeAccountSave, setSaveStatusListener } from "./lib/save.js";
+
+const saveFailureMessage = "Lưu chưa được xác nhận. Kiểm tra kết nối và tải lại trang để đọc dữ liệu từ máy chủ.";
 
 export function mountLobby() {
   const element = document.querySelector("#lobby");
@@ -34,7 +36,7 @@ export function mountLobby() {
     profilePanel.hidden = view !== profilePanel;
     if (view !== profilePanel) selectedId = undefined;
     title.textContent = heading;
-    status.textContent = "";
+    status.textContent = getSaveFailure() ? saveFailureMessage : "";
     title.focus();
   }
 
@@ -55,7 +57,7 @@ export function mountLobby() {
       list.append(row);
     }
     show(selection, "Chọn nhân vật");
-    if (!characters.length) status.textContent = "Chưa có nhân vật.";
+    if (!characters.length && !getSaveFailure()) status.textContent = "Chưa có nhân vật.";
   }
 
   function showProfile(id) {
@@ -78,6 +80,7 @@ export function mountLobby() {
 
   async function enter(characterId) {
     if (opening || game || !userId || characterId !== selectedId) return;
+    if (getSaveFailure()) { status.textContent = saveFailureMessage; return; }
     opening = true;
     loading.hidden = false;
     profile.setLoading(true);
@@ -85,7 +88,7 @@ export function mountLobby() {
     status.textContent = "Đang tải bản đồ…";
     try {
       const { startGame } = await import("./main.js");
-      if (owner !== userId || selectedId !== characterId) return;
+      if (owner !== userId || selectedId !== characterId || getSaveFailure()) return;
       element.hidden = true;
       container.hidden = false;
       game = startGame({
@@ -94,7 +97,7 @@ export function mountLobby() {
         onSaveError: (error) => {
           closeGame();
           element.hidden = false;
-          status.textContent = error.message || "Không thể lưu tiến trình. Vui lòng tải lại trang.";
+          status.textContent = `${error.message || "Không thể lưu tiến trình."} ${saveFailureMessage}`;
         },
         onBack: () => {
           closeGame();
@@ -127,6 +130,7 @@ export function mountLobby() {
   document.querySelector("#cancel-character").addEventListener("click", showCharacters);
   const creator = mountCharacterForm(form, async (attributes) => {
     if (opening || !userId) return;
+    if (getSaveFailure()) { status.textContent = saveFailureMessage; return; }
     const character = createCharacter(attributes);
     const current = userGeneration;
     opening = true;
@@ -137,7 +141,7 @@ export function mountLobby() {
       await createCharacterAndSave(character);
       if (current === userGeneration) showProfile(character.id);
     } catch (error) {
-      if (current === userGeneration) status.textContent = error.message || "Không thể tạo nhân vật. Vui lòng thử lại.";
+      if (current === userGeneration) status.textContent = getSaveFailure() ? saveFailureMessage : (error.message || "Không thể tạo nhân vật. Vui lòng thử lại.");
     } finally {
       opening = false;
       submit.disabled = false;

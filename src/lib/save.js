@@ -12,6 +12,7 @@ let failed = null;
 let statusListener = () => {};
 
 export function setSaveStatusListener(listener) { statusListener = listener; }
+export function getSaveFailure() { return failed; }
 
 export function closeAccountSave() {
   generation++;

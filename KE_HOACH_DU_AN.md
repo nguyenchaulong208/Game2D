@@ -30,7 +30,7 @@ Danh sách định hướng để không bỏ sót; thứ tự và phạm vi tri
 - [~] **Tu luyện:** bế quan, tu vi, cảnh giới và đột phá bản thử; cần chốt công thức, phần thưởng, điều kiện, cân bằng và xử lý thời gian.
 - [ ] **Công pháp và kỹ năng:** bí tịch, lĩnh ngộ, chủ tu, chiến kỹ, thần thông, thân pháp, cấp và ô lắp.
 - [~] **Vật phẩm và trang bị:** danh mục/túi đồ và kiếm thử; còn nguồn nhận, tiêu hao, trang bị tổng quát, phẩm chất, hiệu ứng và giao dịch.
-- [ ] **Chiến đấu và sinh vật:** chỉ số, kỹ năng, mục tiêu, yêu thú, AI, thắng/thua, phần thưởng và cân bằng.
+- [~] **Chiến đấu và sinh vật:** có U Ảnh Thú và trận tự động thử trong Yêu Lâm; chỉ số/phần thưởng, kỹ năng, AI, cân bằng và xác thực còn thiếu.
 - [~] **Thế giới và địa điểm:** bản đồ, động phủ và hoạt động thử; còn cảnh khám phá, di chuyển, thu thập, bí cảnh và mở khóa.
 - [ ] **Mô phỏng thế giới:** thời gian thiên địa, chu kỳ, NPC, hành vi, quan hệ, sự kiện và tính liên tục; cần chốt phạm vi và quy tắc online.
 - [ ] **Xã hội và tiến trình:** tông môn, NPC, nhiệm vụ, danh vọng, kinh tế, chế tạo, luyện đan và trao đổi; xác định thứ tự ưu tiên.
@@ -96,9 +96,10 @@ Danh sách định hướng để không bỏ sót; thứ tự và phạm vi tri
 
 ### Giai đoạn 2 — Khám phá địa điểm đầu tiên
 
-- [ ] Chọn và thiết kế khu khám phá đầu tiên, địa điểm mở khóa và mối liên hệ với động phủ.
-- [ ] Tạo cảnh 2D, điểm tương tác, quy tắc nhãn tự ẩn khi nhân vật đến gần; hỗ trợ desktop và điện thoại.
-- [ ] Tạo hoạt động thu thập linh thảo, kết quả và nhật ký; chốt thời lượng, giới hạn và nguồn thưởng.
+- [~] Yêu Lâm mở từ Luyện Khí tầng 6 theo địa điểm hiện có; có cảnh Phaser thử và lối về bản đồ/động phủ.
+- [~] Cảnh 2D dựng bằng hình khối pixel và sprite sẵn có; có nhiều lớp rừng, chạm di chuyển ngang, điểm Linh Thảo, nút thu thập và thanh tiến độ. Chưa có nhãn tự ẩn hoặc rà soát desktop/điện thoại.
+- [~] Thu thập thử: 10 giây, +1 Linh Thảo, có trạng thái và nhật ký; tiếp tục giữ phần thưởng ngao du cũ đối với lượt đã bắt đầu. Thông số chưa chốt, chưa kiểm thử và chưa xác thực máy chủ.
+- [ ] Chốt thời lượng, giới hạn và nguồn thưởng thu thập; tạo cảnh và tương tác khám phá.
 - [ ] Quay về động phủ, kiểm tra vật phẩm và tiến trình được lưu.
 
 **Hoàn thành khi:** chơi trọn vòng động phủ → khám phá → nhận tài nguyên → trở về mà không mất hoặc nhân đôi phần thưởng.
@@ -170,7 +171,7 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
    - [~] Bế quan mẫu có thưởng theo loại linh căn, hiển thị trước khi bắt đầu và ghi cố định theo lượt; lượt cũ thiếu thông tin giữ mức 100. Hệ số là bản thử, chưa xác thực máy chủ hay kiểm thử toàn luồng mạng.
    - [ ] Chốt thời gian, tốc độ, nguồn tu vi, ảnh hưởng linh căn/công pháp, và phần thưởng Linh Thảo.
    - [ ] Chốt đột phá bậc nhỏ/đại cảnh, chi phí, điều kiện, khả năng thất bại, tu vi dư và giới hạn.
-   - [~] Bản đồ tạm dừng đồng hồ và không cho bắt đầu hoạt động khi lưu thất bại; yêu cầu tải lại để đọc trạng thái máy chủ. Chưa kiểm thử mất mạng hoặc phản hồi lưu không chắc chắn trên trình duyệt; dữ liệu đang hiển thị có thể chưa được máy chủ xác nhận.
+   - [~] Khi lưu thất bại, game về sảnh; sảnh chặn vào game và tạo nhân vật cho đến khi tải lại dữ liệu tài khoản. Bản đồ cũng tạm dừng đồng hồ. Chưa kiểm thử mất mạng hoặc phản hồi lưu không chắc chắn trên trình duyệt; dữ liệu đang hiển thị có thể chưa được máy chủ xác nhận.
    - [ ] Thiết kế dừng khi đăng xuất; quy định riêng khi chuyển tab, mất mạng, tải lại và nhiều phiên. Kiểm tra không mất hoặc nhân đôi thưởng.
    - [ ] Thiết kế tính toán, xác thực và ghi nhận tiến trình phía máy chủ trước khi dùng làm cơ chế online chính thức.
 3. **Công pháp và kỹ năng:** bắt đầu bằng một chủ tu, sau đó mới thử chiến kỹ.
@@ -203,6 +204,12 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 
 | Ngày | Nội dung | Trạng thái / kiểm tra | Phiên bản |
 | --- | --- | --- | --- |
+| 09/12/2026 | Thêm U Ảnh Thú và trận tự động thử tại Yêu Lâm. | Chạm ma thú hoặc nút khiêu chiến; sinh lực chỉ tồn tại trong trận, có thắng/thua và rút lui về bản đồ; không có chiến lợi phẩm hay mất đồ. Dùng chỉ số nền client, chưa áp dụng kiếm/công pháp, chưa lưu hoặc xác thực trận; chưa build/kiểm thử theo yêu cầu. | Chưa commit |
+| 09/12/2026 | Mở rộng cảnh Yêu Lâm theo phản hồi quá đơn giản. | Thêm rừng nhiều lớp, trăng, sương, bia đá và linh hỏa trang trí; nhân vật đi ngang tới Linh Thảo và có thanh tiến độ. Đồ họa là hình khối dựng bằng mã, chưa có chiến đấu/sự kiện; theo yêu cầu chưa chạy build hay kiểm thử trực quan. | Chưa commit |
+| 09/12/2026 | Tạo cảnh Phaser thử cho U Minh Yêu Lâm, vào từ bản đồ và thu thập Linh Thảo. | Cảnh hình khối pixel, nhân vật đứng, điểm/nút thu thập và lối về; tương thích lượt thu thập/ngao du forest cũ. Theo yêu cầu chưa chạy build hay kiểm thử; chưa có di chuyển, chiến đấu, kiểm tra giao diện hoặc xác thực phần thưởng máy chủ. | Chưa commit |
+| 09/12/2026 | Chuẩn bị công cụ thủ công đưa một nhân vật thử lên Kim Đan bậc 4/4 theo yêu cầu. | `supabase/manual-migrations/DEBUG_max_level_character.sql` chỉ chỉnh nhân vật theo user ID và character ID; cần sao lưu, đóng phiên và người dùng tự chạy. Chưa chạy SQL hoặc kiểm thử; không dùng cho dữ liệu phát hành. | Chưa commit |
+| 09/12/2026 | Bắt đầu giai đoạn khám phá với hoạt động thu thập Linh Thảo thử ở Yêu Lâm. | Chọn Yêu Lâm trên bản đồ rồi dùng nút thu thập; 10 giây nhận 1 Linh Thảo, giữ lượt ngao du cũ. Theo yêu cầu chưa chạy kiểm thử/build; chưa có cảnh riêng, chưa kiểm tra lưu hoặc xác thực phần thưởng máy chủ. | Chưa commit |
+| 09/12/2026 | Chặn vào lại game và tạo nhân vật sau lỗi lưu trong cùng phiên dữ liệu. | Build và 24 kiểm thử logic hiện có đạt; chưa có kiểm thử tự động cho sảnh hoặc thử mất mạng thực tế. Khi tải lại, trạng thái được đọc từ máy chủ; chưa bảo đảm chống mất/nhân thưởng. | Chưa commit |
 | 09/12/2026 | Dừng tiến trình bản đồ khi lưu thất bại và yêu cầu tải lại. | Build và 24 kiểm thử logic hiện có đạt; chưa có kiểm thử tự động cho lỗi lưu này hoặc kiểm thử mất mạng thực tế. Không bảo đảm chống mất/nhân thưởng, chưa thay cơ chế xác thực máy chủ. | Chưa commit |
 | 07/12/2026 | Động phủ, bế quan, hình nhân vật ngồi và ẩn tên tương tác. | Đã có bản thử; chưa ghi nhận kết quả kiểm thử trình duyệt đầy đủ. | `95e7065`, `b0e6db7`, `c9335c5` trên `working` |
 | 07/12/2026 | Thanh tu vi, bảng điều kiện đột phá. | Build và kiểm tra logic ngưỡng cơ bản đạt; chưa kiểm tra giao diện trực tiếp. | `96a6aa5` trên `working` |

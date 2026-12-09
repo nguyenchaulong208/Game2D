@@ -48,7 +48,8 @@ export function mountWorldMap(container, entry) {
     $("[data-cultivation]").textContent = String(character.cultivation);
     $("[data-clock]").textContent = `Tháng ${Math.floor((character.worldSeconds ?? 0) / 3600) + 1}`;
     const active = LOCATIONS.find(item => item.id === activity?.locationId);
-    $("[data-status]").textContent = notice || (active ? `${modes[active.id].label} tại ${active.name} · Còn ${activity.remaining} giây` : (character.mapJournal ?? ""));
+    const activityLabel = activity?.kind === "gather_herbs" ? "Thu thập Linh Thảo" : modes[active?.id]?.label;
+    $("[data-status]").textContent = notice || (active ? `${activityLabel} tại ${active.name} · Còn ${activity.remaining} giây` : (character.mapJournal ?? ""));
     const logMessage = notice || (!busy && !active ? character.mapJournal : "");
     if (logMessage && logMessage !== lastLog) { entry.onLog?.(notice ? "Hệ thống" : "Tu luyện", logMessage); lastLog = logMessage; }
     for (const item of LOCATIONS) {
@@ -84,7 +85,14 @@ export function mountWorldMap(container, entry) {
     if (busy) { notice = "Đang lưu tiến trình, vui lòng thử lại."; refresh(); return; }
     if (!unlocked(selected)) { notice = `${selected.name} · Cần Luyện Khí tầng ${selected.minLevel}.`; refresh(); return; }
     if (!modes[selected.id]) { notice = `${selected.name} đang được phát triển.`; refresh(); return; }
-    if (selected.id !== "cave" && activity) { notice = "Hãy hoàn tất hoạt động hiện tại trước khi ngao du."; refresh(); return; }
+    if (selected.id !== "cave" && activity && !(selected.id === "forest" && activity.locationId === "forest")) { notice = "Hãy hoàn tất hoạt động hiện tại trước khi ngao du."; refresh(); return; }
+    if (selected.id === "forest") {
+      try {
+        await commit({ ...character, mapLocationId: "forest", mapActivity: activity });
+        if (!disposed) await entry.onEnterForest(character.id);
+      } catch (error) { if (!disposed) { if (!saveFailed) notice = error.message || "Không thể vào Yêu Lâm."; refresh(); } }
+      return;
+    }
     refresh();
     try {
       if (selected.id === "cave") {
@@ -121,7 +129,16 @@ export function mountWorldMap(container, entry) {
       const remaining = activity.remaining - 1;
       activity = remaining > 0 ? { ...activity, remaining } : null;
       next.mapActivity = activity;
-      if (!activity) { next = mode === modes.cave ? completeCaveMeditation(next, previousActivity) : gainCultivation(next, mode.reward); if (mode !== modes.cave) next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`; notice = ""; }
+      if (!activity) {
+        if (previousActivity.kind === "gather_herbs" && previousActivity.locationId === "forest") {
+          next = { ...next, inventory: { ...(next.inventory ?? {}), linh_thao: (next.inventory?.linh_thao ?? 0) + 1 },
+            mapJournal: "Thu thập hoàn tất · +1 Linh Thảo (thử nghiệm)" };
+        } else {
+          next = mode === modes.cave ? completeCaveMeditation(next, previousActivity) : gainCultivation(next, mode.reward);
+          if (mode !== modes.cave) next.mapJournal = `${mode.label} hoàn tất · +${mode.reward} tu vi`;
+        }
+        notice = "";
+      }
     }
     commit(next).catch(() => {});
   }, 1000);

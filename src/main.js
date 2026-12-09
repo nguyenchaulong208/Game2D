@@ -22,14 +22,14 @@ export function startGame(entry) {
     game?.destroy(true);
     game = undefined;
     container.replaceChildren();
-    map = mountWorldMap(container, { ...entry, onEnterCave: enterCave, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) });
+    map = mountWorldMap(container, { ...entry, onEnterCave: characterId => enterArea(characterId, "CaveScene"), onEnterForest: characterId => enterArea(characterId, "ForestScene"), onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) });
   }
 
-  async function enterCave(characterId) {
+  async function enterArea(characterId, sceneName) {
     // Phaser text is rasterized when created; wait for the local font first.
     await document.fonts.load('16px "Fusion Pixel"').catch(() => {});
-    const [{ default: Phaser }, { default: BootScene }, { default: CaveScene }] = await Promise.all([
-      import("phaser"), import("./scenes/BootScene.js"), import("./scenes/CaveScene.js"),
+    const [{ default: Phaser }, { default: BootScene }, { default: AreaScene }] = await Promise.all([
+      import("phaser"), import("./scenes/BootScene.js"), sceneName === "ForestScene" ? import("./scenes/ForestScene.js") : import("./scenes/CaveScene.js"),
     ]);
     if (disposed) return;
     map?.destroy();
@@ -45,9 +45,9 @@ export function startGame(entry) {
     const gameHeight = Math.round(viewportHeight * scale);
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: container, width: gameWidth, height: gameHeight,
-      backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, CaveScene],
+      backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, AreaScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "CaveScene", onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: sceneName, onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
     });
   }
 
