@@ -241,3 +241,77 @@ Then synthesize the design system + detailed searches and implement.
 ## Before Delivering App UI
 
 Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist. It covers icon/visual-element discipline, interaction feedback, light/dark contrast, safe-area layout, and accessibility — scoped to native/mobile app UI (iOS/Android/React Native/Flutter).
+
+## Applying CSS to Tool Pages
+
+When improving CSS for existing tool pages (client-side tools):
+1. **Create NEW CSS file** — e.g., `tools-pro.css` — instead of overwriting existing tool CSS. Preserves original styles for pages that don't need updates.
+2. **Update ALL tool pages** — find and replace `<link href="...tools.css">` → `...tools-pro.css` in every HTML file (use automated script to batch update).
+3. **Update main pages** — also update `index.html`, `about.html`, `privacy.html`, `contact.html`, `thu-vien.html` to use new CSS.
+4. **Remove external tools** — if user requests "no external tools", clear the `external` array in `assets/js/db.js` (set to `[]`) and `externalTools` in `assets/js/tools.js`.
+5. **Update meta descriptions** — refresh page descriptions to reflect removal of external tool links.
+6. **Verify by browser test** — access tool pages to confirm visual improvements apply.
+7. **Run link check** — execute `npm run check:links` to ensure all 200+ HTML references remain valid (0 errors expected).
+
+### Color Palette (Professional Financial Tool)
+
+When applying new style, use these colors:
+- **Primary**: `#1E3A5F` (Navy) — professional header, primary CTAs
+- **Secondary**: `#2563EB` (Blue) — links, secondary actions
+- **Accent**: `#059669` (Paid green) — success states, positive indicators
+- **Destructive**: `#DC2626` (Red) — error states, destructive actions
+- **Background**: `#F8FAFC` — main page background
+- **Background muted**: `#F1F3F5` — secondary surfaces
+- **Foreground**: `#0F172A` — primary text
+- **Foreground muted**: `#475569` — secondary text
+- **Card**: `#FFFFFF` — card backgrounds
+- **Border**: `#E4E7EB` — subtle dividers
+
+### Style
+
+- **Grid**: Bento Box Grid (rounded-xl, 16px)
+- **Minimalism**: Swiss Style — clean, simple, spacious
+- **Flat Design**: No gradients, skeuomorphism, or decorative embellishments
+- **Subtle shadows**: Not heavy
+- **CSS Prefix**: `nd-` to avoid conflicts
+
+### Color Palette (Professional Financial Tool)
+
+When applying new style, use these colors:
+- **Primary**: `#1E3A5F` (Navy) — professional header, primary CTAs
+- **Secondary**: `#2563EB` (Blue) — links, secondary actions
+- **Accent**: `#059669` (Paid green) — success states, positive indicators
+- **Destructive**: `#DC2626` (Red) — error states, destructive actions
+- **Background**: `#F8FAFC` — main page background
+- **Background muted**: `#F1F3F5` — secondary surfaces
+- **Foreground**: `#0F172A` — primary text
+- **Foreground muted**: `#475569` — secondary text
+- **Card**: `#FFFFFF` — card backgrounds
+- **Border**: `#E4E7EB` — subtle dividers
+
+### Style Guidelines
+
+When applying new UI/UX style to tool pages:
+- **Grid**: Bento Box Grid with `rounded-xl` (16px radius), subtle shadows
+- **Minimalism**: Swiss Style — clean, simple, spacious layout
+- **Flat Design**: No gradients, skeuomorphism, or decorative embellishments
+- **CSS Prefix**: Use `nd-` prefix on all new CSS classes to avoid conflicts with existing styles
+- **Typography**: Match base font size, line-height, and weight from design system
+- **Spacing**: Use consistent spacing scale (e.g., `--space-xs` = 0.25rem, `--space-sm` = 0.5rem, `--space-md` = 1rem)
+
+### Pitfall: Always declare function with const/let
+
+When writing IIFE in strict mode (e.g., `dia-gioi.js`), always declare functions with `const`/`let`/`var`. Assigning to undeclared variable (e.g., `openCommune = (...) => {...}`) throws ReferenceError at parse time, preventing the entire IIFE from executing (including DOMContentLoaded listener registration). This applies to ALL client-side tool scripts, not just the admin page.
+
+### Pitfall: Clean up dead code and stale files
+
+After removing external tools or restructuring, delete unused scripts and files (e.g., `db/source/`, `db/data/`, `seed-*.sql`, `assets/data/admin-*.json`, `vietnam-admin-merger.json`). The GitHub repo may be "cleaned" (commit that deleted these) — do not reference files that no longer exist. Dead code like `getAdminDivisions`, `mapProvince`, `computeStats`, `renderBeforeCards/openDetailBefore` should be removed if not called anywhere.
+
+### Workflow: Style Consistency Across Tool Pages
+
+When applying a new UI/UX style (Bento Box Grid, Minimalism & Swiss Style, Flat Design) to multiple tool pages:
+1. Search for relevant product/domain/style/color patterns (one search per domain).
+2. Create a unified CSS file with the new style rules.
+3. Update ALL tool page HTML files to use the new CSS file.
+4. Test each page in browser to verify consistency.
+5. Document the style decisions in SKILL.md for future sessions.

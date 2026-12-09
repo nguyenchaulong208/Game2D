@@ -1,0 +1,53 @@
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("/assets/fonts/fusion-pixel/fusion-pixel-10px-proportional-latin.ttf.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Các chữ Việt dùng cùng một font pixel; font hệ thống là dự phòng. */
+body, body * { font-family: "Fusion Pixel", system-ui, sans-serif !important; }
+
+:root {
+  --pixel-ink: #10251d;
+  --pixel-panel: #183329;
+  --pixel-line: #d6bd82;
+  --pixel-text: #fff0cf;
+  --pixel-shadow: #071710;
+}
+
+.login-card, .character-info-dialog, .journey-card, .game-log {
+  border: 2px solid var(--pixel-line);
+  border-radius: 0;
+  background-color: var(--pixel-panel);
+  box-shadow: inset 0 0 0 3px var(--pixel-ink), 4px 4px 0 var(--pixel-shadow);
+}
+
+.login-card button, .character-info-dialog button, .world-back,
+.world-map-controls button, .game-log button {
+  border-radius: 0;
+  color: var(--pixel-text);
+  text-shadow: none;
+}
+
+.login-card input, .login-card select {
+  border: 2px solid #9e916d;
+  border-radius: 0;
+  background: #10251d;
+  color: var(--pixel-text);
+}
+
+.world-shell, .game-log, .character-info-dialog { font-size: 16px; }
+.character-info-dialog dl { font-size: 15px; }
+.character-info-dialog h2, .character-info-dialog h3 { line-height: 1.35; }
+.character-slot-icon, .character-skill-slot {
+  border: 2px solid #a99467;
+  box-shadow: inset 2px 2px 0 #081811, 2px 2px 0 #081811;
+}
+
+@media (max-width: 700px) {
+  .world-back { font-size: 12px; }
+  .character-info-dialog { width: min(520px, calc(100vw - 20px)); padding: 16px; }
+  .character-info-dialog header { top: -16px; }
+}

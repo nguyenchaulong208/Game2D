@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { addButton, addText } from "../lib/ui.js";
+import { addButton, addText, FONT } from "../lib/ui.js";
 import { loadGameSave, persistGameSave } from "../lib/save.js";
 import { breakthrough, CAVE_MEDITATION, completeCaveMeditation, getCaveMeditationReward, getCultivationThreshold, levelLabel } from "../lib/characters.js";
 import { inventoryEntries, ITEM_CATEGORIES, ITEMS } from "../lib/items.js";
@@ -208,14 +208,14 @@ export default class CaveScene extends Phaser.Scene {
       .setStrokeStyle(2, 0xbca775).setDepth(51);
     const heading = addText(this, width / 2, height / 2 - 116, title, { fontSize: "23px", color: "#f4e2ba" }).setOrigin(.5).setDepth(52);
     const detail = addText(this, width / 2, height / 2 - 78, body, { fontSize: "15px", color: "#e3d5b8", wordWrap: { width: w - 42 }, lineSpacing: 7 }).setOrigin(.5, 0).setDepth(52);
-    const close = this.add.text(width / 2 + w / 2 - 22, height / 2 - 130, "✕", { fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+    const close = this.add.text(width / 2 + w / 2 - 22, height / 2 - 130, "✕", { fontFamily: FONT, fontSize: "22px", color: "#f4e2ba" }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
     const objects = [overlay, panel, heading, detail, close];
     this.dialog = objects;
     const dismiss = () => { objects.forEach(object => object.destroy()); this.dialog = null; };
     close.on("pointerdown", dismiss);
     overlay.on("pointerdown", dismiss);
     if (actionLabel) {
-      const button = this.add.text(width / 2, height / 2 + 110, actionLabel, { fontSize: "17px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 22, y: 9 } }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
+      const button = this.add.text(width / 2, height / 2 + 110, actionLabel, { fontFamily: FONT, fontSize: "17px", color: "#fff0d0", backgroundColor: "#80663f", padding: { x: 22, y: 9 } }).setOrigin(.5).setInteractive({ useHandCursor: true }).setDepth(52);
       objects.push(button);
       button.on("pointerdown", () => { dismiss(); action(); });
     }

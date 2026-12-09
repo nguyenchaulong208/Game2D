@@ -37,6 +37,9 @@ Danh sách định hướng để không bỏ sót; thứ tự và phạm vi tri
 - [ ] **Vòng đời tu sĩ:** thọ nguyên, kiếp nạn, tử vong và luân hồi; xác định có đưa vào MVP và tác động tới save hay không.
 - [~] **Tài khoản và dữ liệu:** Supabase/save bản thử; cần xác thực phía máy chủ, quyền truy cập, chống ghi trùng, xung đột, migration và khôi phục.
 - [ ] **Trải nghiệm và phát hành:** giao diện/chạm desktop–điện thoại, tiếp cận, hiệu năng, âm thanh, giấy phép asset, Android và kiểm thử thiết bị thực.
+- [~] **Nguồn UI tham khảo:** đã khảo sát NES.css, Uiverse và một số gói UI trên itch.io. Chưa chọn/tải/tích hợp; cần xác minh giấy phép từng asset, đặc biệt quyền đưa file vào repository công khai. Game UI Database cấm dùng nội dung cho tạo asset bằng AI.
+- [~] **Giao diện pixel:** dùng font Fusion Pixel có kiểm tra bộ ký tự tiếng Việt và đồng bộ khung/nút HTML + chữ Phaser. Cần rà soát trực quan từng màn, kích thước/độ tương phản và thao tác chạm.
+- [~] **Tạo hình và nền pixel:** dùng phiên bản giảm độ phân giải nearest-neighbor của ảnh nhân vật và ảnh động phủ hiện có; giữ nguyên file gốc. Đây là xử lý thử, chưa phải sprite pixel vẽ tay, cần kiểm tra chất lượng và quyền ảnh nguồn trước phát hành.
 - [ ] **Cân bằng và vận hành:** dữ liệu cấu hình, kiểm tra tham chiếu, đo trải nghiệm, nội dung thử, phiên bản, theo dõi lỗi và quy trình phát hành.
 
 ## 3. Hiện trạng được xác định từ mã nguồn
@@ -167,6 +170,7 @@ Thứ tự đề xuất, không tự xem các thông số là quyết định ch
    - [~] Bế quan mẫu có thưởng theo loại linh căn, hiển thị trước khi bắt đầu và ghi cố định theo lượt; lượt cũ thiếu thông tin giữ mức 100. Hệ số là bản thử, chưa xác thực máy chủ hay kiểm thử toàn luồng mạng.
    - [ ] Chốt thời gian, tốc độ, nguồn tu vi, ảnh hưởng linh căn/công pháp, và phần thưởng Linh Thảo.
    - [ ] Chốt đột phá bậc nhỏ/đại cảnh, chi phí, điều kiện, khả năng thất bại, tu vi dư và giới hạn.
+   - [~] Bản đồ tạm dừng đồng hồ và không cho bắt đầu hoạt động khi lưu thất bại; yêu cầu tải lại để đọc trạng thái máy chủ. Chưa kiểm thử mất mạng hoặc phản hồi lưu không chắc chắn trên trình duyệt; dữ liệu đang hiển thị có thể chưa được máy chủ xác nhận.
    - [ ] Thiết kế dừng khi đăng xuất; quy định riêng khi chuyển tab, mất mạng, tải lại và nhiều phiên. Kiểm tra không mất hoặc nhân đôi thưởng.
    - [ ] Thiết kế tính toán, xác thực và ghi nhận tiến trình phía máy chủ trước khi dùng làm cơ chế online chính thức.
 3. **Công pháp và kỹ năng:** bắt đầu bằng một chủ tu, sau đó mới thử chiến kỹ.
@@ -199,6 +203,7 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 
 | Ngày | Nội dung | Trạng thái / kiểm tra | Phiên bản |
 | --- | --- | --- | --- |
+| 09/12/2026 | Dừng tiến trình bản đồ khi lưu thất bại và yêu cầu tải lại. | Build và 24 kiểm thử logic hiện có đạt; chưa có kiểm thử tự động cho lỗi lưu này hoặc kiểm thử mất mạng thực tế. Không bảo đảm chống mất/nhân thưởng, chưa thay cơ chế xác thực máy chủ. | Chưa commit |
 | 07/12/2026 | Động phủ, bế quan, hình nhân vật ngồi và ẩn tên tương tác. | Đã có bản thử; chưa ghi nhận kết quả kiểm thử trình duyệt đầy đủ. | `95e7065`, `b0e6db7`, `c9335c5` trên `working` |
 | 07/12/2026 | Thanh tu vi, bảng điều kiện đột phá. | Build và kiểm tra logic ngưỡng cơ bản đạt; chưa kiểm tra giao diện trực tiếp. | `96a6aa5` trên `working` |
 | 07/12/2026 | Import Phaser trong các scene sau báo lỗi. | Build đạt; cần người dùng / kiểm thử xác nhận vào động phủ được. | `6816388` trên `working` |
@@ -247,3 +252,4 @@ Tạm thời chưa triển khai tương tác thời gian thực giữa người 
 | 07/12/2026 | Kiểm tra API Thanh Tâm Quyết trên Supabase thử nghiệm. | Migration 003 đã chạy; kiểm tra nhận và học lặp, lắp/tháo, đọc lại và từ chối nhân vật không tồn tại đạt. Lâm Vân đã học, hiện tháo chủ tu; chưa thử toàn vòng giao diện/bế quan và mất mạng. | Chưa commit |
 | 07/12/2026 | Hiển thị công pháp đã học trong túi đồ. | Đọc trạng thái Supabase và hiển thị công pháp đã học ở nhóm Công pháp, kể cả chưa lắp; ngọc giản chưa lĩnh ngộ ở nhóm Bí tịch. Build và 24 kiểm thử logic đạt; cần thử trực tiếp giao diện và các trường hợp lỗi mạng. | Chưa commit |
 | 07/12/2026 | Nối vật phẩm công pháp tới bảng quản lý. | Chọn ngọc giản/công pháp trong túi đồ chi tiết để mở phần lĩnh ngộ/lắp; cần kiểm tra trực tiếp thao tác chuột, chạm và điều hướng trở lại. | Chưa commit |
+| 09/12/2026 | Chuyển chữ và khung UI sang hướng pixel kiểu NES. | Dùng Fusion Pixel OFL, đã kiểm tra 102 ký tự tiếng Việt chọn mẫu; build và 24 kiểm thử logic đạt, đã xem màn đăng nhập. Chưa kiểm tra đủ các màn/kích thước; nền động phủ do người dùng cung cấp chưa phải pixel art. | Chưa commit |

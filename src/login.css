@@ -67,10 +67,10 @@ button:disabled { cursor: default; opacity: .65; }
   width: min(100%, 220px);
   aspect-ratio: 3 / 4;
   justify-self: center;
-  background: #233a32 url("/assets/pixel/novice-disciples.png") left center / 200% auto no-repeat;
+  background: #233a32 url("/assets/pixel/generated/disciple-male.png") center / contain no-repeat;
   border-radius: 8px;
 }
-.disciple-art[data-appearance="female"] { background-position: right center; }
+.disciple-art[data-appearance="female"] { background-image: url("/assets/pixel/generated/disciple-female.png"); }
 #race-talent { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
 
 #character-profile .disciple-art { margin-inline: auto; }

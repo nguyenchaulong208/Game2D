@@ -12,6 +12,7 @@ export function mountWorldMap(container, entry) {
   let location = LOCATIONS.find(item => item.id === character.mapLocationId) ?? LOCATIONS.find(item => item.id === "cave");
   let activity = modes[character.mapActivity?.locationId] && character.mapActivity.remaining > 0 ? character.mapActivity : null;
   let busy = false;
+  let saveFailed = false;
   let notice = "";
   let lastLog = "";
   let disposed = false;
@@ -66,13 +67,19 @@ export function mountWorldMap(container, entry) {
     latest.characters[index] = next; latest.activeCharacterId = next.id;
     busy = true; character = next; refresh();
     try { await persistGameSave(latest); }
-    catch (error) { if (!disposed) entry.onSaveError?.(error); throw error; }
+    catch (error) {
+      saveFailed = true;
+      notice = "Không thể xác nhận lưu. Tiến trình đã tạm dừng; hãy kiểm tra kết nối và tải lại trang.";
+      if (!disposed) entry.onSaveError?.(error);
+      throw error;
+    }
     finally { busy = false; if (!disposed) refresh(); }
   }
   $(".world-info").addEventListener("click", () => entry.onCharacterInfo?.(character));
   $(".world-back:not(.world-info)").addEventListener("click", () => { if (!busy) entry.onBack(); });
   async function activate(selected) {
     location = selected;
+    if (saveFailed) { refresh(); return; }
     notice = "";
     if (busy) { notice = "Đang lưu tiến trình, vui lòng thử lại."; refresh(); return; }
     if (!unlocked(selected)) { notice = `${selected.name} · Cần Luyện Khí tầng ${selected.minLevel}.`; refresh(); return; }
@@ -87,7 +94,7 @@ export function mountWorldMap(container, entry) {
         activity = { locationId: selected.id, remaining: 10 };
         await commit({ ...character, mapLocationId: selected.id, mapActivity: activity });
       }
-    } catch (error) { if (!disposed) { notice = error.message || "Không thể mở khu vực."; refresh(); } }
+    } catch (error) { if (!disposed) { if (!saveFailed) notice = error.message || "Không thể mở khu vực."; refresh(); } }
   }
   function setZoom(value) { zoom = Math.max(1, Math.min(2, value)); image.style.setProperty("--map-zoom", zoom); }
   $("[data-zoom=out]").addEventListener("click", () => setZoom(zoom - 0.2));
@@ -105,7 +112,7 @@ export function mountWorldMap(container, entry) {
   document.addEventListener("visibilitychange", visibility);
   const timer = setInterval(() => {
     const now = performance.now();
-    if (document.hidden || busy || now - lastTick < 1000) { if (document.hidden || busy) lastTick = now; return; }
+    if (document.hidden || busy || saveFailed || now - lastTick < 1000) { if (document.hidden || busy || saveFailed) lastTick = now; return; }
     lastTick = now;
     let next = { ...character, worldSeconds: (character.worldSeconds ?? 0) + 1 };
     if (activity) {

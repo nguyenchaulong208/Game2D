@@ -13,13 +13,13 @@ export default class BootScene extends Phaser.Scene {
 
     this.load.image("game-background", "assets/pixel/world-map-background.png");
     this.load.image("world-map", "assets/pixel/world-map-background.png");
-    this.load.image("cave-background", "assets/pixel/Jade%20lake%20peach%20tree%20grotto.png");
-    this.load.image("disciple-male", "assets/pixel/disciple-male.png");
-    this.load.image("disciple-female", "assets/pixel/disciple-female.png");
-    this.load.image("disciple-male-meditating", "assets/pixel/disciple-male-meditating.png");
-    this.load.image("disciple-female-meditating", "assets/pixel/disciple-female-meditating.png");
-    this.load.spritesheet("disciple-male-walk", "assets/pixel/disciple-male-walk.png", { frameWidth: 270, frameHeight: 360 });
-    this.load.spritesheet("disciple-female-walk", "assets/pixel/disciple-female-walk.png", { frameWidth: 270, frameHeight: 360 });
+    this.load.image("cave-background", "assets/pixel/generated/cave-background.png");
+    this.load.image("disciple-male", "assets/pixel/generated/disciple-male.png");
+    this.load.image("disciple-female", "assets/pixel/generated/disciple-female.png");
+    this.load.image("disciple-male-meditating", "assets/pixel/generated/disciple-male-meditating.png");
+    this.load.image("disciple-female-meditating", "assets/pixel/generated/disciple-female-meditating.png");
+    this.load.spritesheet("disciple-male-walk", "assets/pixel/generated/disciple-male-walk.png", { frameWidth: 270, frameHeight: 360 });
+    this.load.spritesheet("disciple-female-walk", "assets/pixel/generated/disciple-female-walk.png", { frameWidth: 270, frameHeight: 360 });
     this.load.image("item-linh-thao", "assets/pixel/items/linh-thao.png");
     this.load.spritesheet("item-atlas", "assets/pixel/items/item-atlas.png", { frameWidth: 128, frameHeight: 128 });
     this.load.image("item-bua-ho-bao", "assets/pixel/items/bua-ho-bao.png");

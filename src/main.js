@@ -26,6 +26,8 @@ export function startGame(entry) {
   }
 
   async function enterCave(characterId) {
+    // Phaser text is rasterized when created; wait for the local font first.
+    await document.fonts.load('16px "Fusion Pixel"').catch(() => {});
     const [{ default: Phaser }, { default: BootScene }, { default: CaveScene }] = await Promise.all([
       import("phaser"), import("./scenes/BootScene.js"), import("./scenes/CaveScene.js"),
     ]);

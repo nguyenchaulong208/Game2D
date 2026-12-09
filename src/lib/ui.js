@@ -1,4 +1,4 @@
-export const FONT = 'Georgia, "Times New Roman", serif';
+export const FONT = '"Fusion Pixel", sans-serif';
 
 export const COLORS = {
   bg: "#f4ead8",
