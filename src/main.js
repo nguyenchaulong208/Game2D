@@ -1,40 +1,22 @@
-import { mountWorldMap } from "./world-map.js";
-import "./world-map.css";
-import { openCharacterInfo } from "./character-info.js";
 import { createGameLog } from "./game-log.js";
 
-// The map uses responsive HTML; Phaser is loaded only when entering a playable area.
+// The game now uses Phaser for the main experience; no HTML world-map.
 export function startGame(entry) {
   const container = document.querySelector("#game-container");
-  let map;
   let game;
   let disposed = false;
-  let closeInfo;
   const log = createGameLog();
   log.add("Hệ thống", "Đã vào thế giới.");
-  function showCharacterInfo(character, options) {
-    closeInfo?.();
-    closeInfo = openCharacterInfo(character, options);
-  }
 
-  function showMap() {
-    if (disposed) return;
-    game?.destroy(true);
-    game = undefined;
-    container.replaceChildren();
-    map = mountWorldMap(container, { ...entry, onEnterCave: characterId => enterArea(characterId, "CaveScene"), onEnterForest: characterId => enterArea(characterId, "ForestScene"), onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) });
-  }
-
-  async function enterArea(characterId, sceneName) {
+  async function enterHome(characterId) {
     // Phaser text is rasterized when created; wait for the local font first.
     await document.fonts.load('16px "Fusion Pixel"').catch(() => {});
+    if (disposed) return;
+    container.replaceChildren();
     const [{ default: Phaser }, { default: BootScene }, { default: HomeScene }] = await Promise.all([
       import("phaser"), import("./scenes/BootScene.js"), import("./scenes/HomeScene.js"),
     ]);
     if (disposed) return;
-    map?.destroy();
-    map = undefined;
-    container.replaceChildren();
     const bounds = container.getBoundingClientRect();
     const viewportWidth = Math.max(1, Math.round(bounds.width));
     const viewportHeight = Math.max(1, Math.round(bounds.height));
@@ -45,10 +27,12 @@ export function startGame(entry) {
       type: Phaser.AUTO, parent: container, width: gameWidth, height: gameHeight,
       backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, HomeScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "HomeScene", onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "HomeScene", onLog: (type, message) => log.add(type, message) }) },
     });
   }
 
-  showMap();
-  return { destroy() { disposed = true; closeInfo?.(); log.destroy(); map?.destroy(); game?.destroy(true); container.replaceChildren(); } };
+  // Skip world-map; go directly to HomeScene
+  enterHome(entry.characterId);
+
+  return { destroy() { disposed = true; log.destroy(); game?.destroy(true); container.replaceChildren(); } };
 }

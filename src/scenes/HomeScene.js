@@ -15,14 +15,6 @@ export default class HomeScene extends Phaser.Scene {
     this.updateTimer = 0;
   }
 
-  preload() {
-    // Load UI assets
-    this.load.image("jade-lake", "assets/ui/home/jade-lake.png");
-    this.load.image("avatar-male", "assets/ui/character/avatar-male.png");
-    this.load.image("meditation-male", "assets/ui/character/meditation-male.png");
-    this.load.image("van-chau", "assets/ui/world/van-chau.png");
-  }
-
   create() {
     const save = loadGameSave();
     const selected = this.characterId
