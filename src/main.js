@@ -28,8 +28,8 @@ export function startGame(entry) {
   async function enterArea(characterId, sceneName) {
     // Phaser text is rasterized when created; wait for the local font first.
     await document.fonts.load('16px "Fusion Pixel"').catch(() => {});
-    const [{ default: Phaser }, { default: BootScene }, { default: AreaScene }] = await Promise.all([
-      import("phaser"), import("./scenes/BootScene.js"), sceneName === "ForestScene" ? import("./scenes/ForestScene.js") : import("./scenes/CaveScene.js"),
+    const [{ default: Phaser }, { default: BootScene }, { default: HomeScene }] = await Promise.all([
+      import("phaser"), import("./scenes/BootScene.js"), import("./scenes/HomeScene.js"),
     ]);
     if (disposed) return;
     map?.destroy();
@@ -38,16 +38,14 @@ export function startGame(entry) {
     const bounds = container.getBoundingClientRect();
     const viewportWidth = Math.max(1, Math.round(bounds.width));
     const viewportHeight = Math.max(1, Math.round(bounds.height));
-    // Use the available aspect ratio rather than fitting a fixed 420×760 canvas
-    // into every portrait screen, which can leave large empty side margins.
     const scale = viewportWidth < viewportHeight ? 420 / viewportWidth : 960 / viewportWidth;
     const gameWidth = Math.round(viewportWidth * scale);
     const gameHeight = Math.round(viewportHeight * scale);
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: container, width: gameWidth, height: gameHeight,
-      backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, AreaScene],
+      backgroundColor: "#172b27", pixelArt: true, roundPixels: true, scene: [BootScene, HomeScene],
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: sceneName, onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
+      callbacks: { preBoot: (instance) => instance.registry.set("entry", { ...entry, characterId, startScene: "HomeScene", onMap: showMap, onCharacterInfo: showCharacterInfo, onLog: (type, message) => log.add(type, message) }) },
     });
   }
 

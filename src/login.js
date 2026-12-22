@@ -1,5 +1,6 @@
 import "./login.css";
 import "./pixel-theme.css";
+import "./login-entrance.css";
 import { mountLobby } from "./lobby.js";
 import { supabase } from "./lib/supabase.js";
 

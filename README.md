@@ -1,6 +1,8 @@
-# Game Tiên Hiệp 2D
+# Game Tiên Hiệp 2D (Web)
 
-Webgame 2D phong cách pixel tiên hiệp mềm mại dựa trên Phaser 3 + Vite. Bản hiện có menu, chọn/tạo nhân vật, màn hình nhân vật và tu trì demo.
+*Webgame 2D phong cách pixel tiên hiệp, xây dựng bằng Phaser 3 + Supabase.*
+
+Xem **GDD.md** để biết chi tiết thiết kế, hệ thống và lộ trình.
 
 ## Cấu trúc
 
@@ -10,6 +12,8 @@ Webgame 2D phong cách pixel tiên hiệp mềm mại dựa trên Phaser 3 + Vit
 - `src/lib/ui.js`: component UI dùng chung.
 - `src/lib/characters.js`: tạo nhân vật, nhãn cảnh giới/linh căn, tăng tu vi.
 - `src/lib/save.js`: lưu/trải lòng save versioned trong `localStorage`.
+- `src/ui/components.js`: UI components (StatusBar, TabBar, CharacterStats).
+- `src/scenes/HomeScene.js`: màn hình chính 7 tab.
 - `src/scenes/WorldMapScene.js`: bản đồ tiên cảnh HUD theo hướng main screen.
 - `src/scenes/CharacterSelectScene.js`: chọn/tạo nhân vật.
 - `public/assets/xianxia/world-map-background.png`: nền bản đồ tiên cảnh.
@@ -33,6 +37,38 @@ npm run build
 npm run preview
 ```
 
+## Giao diện người dùng
+
+### HomeScene — Màn hình chính 7 tab
+
+Giao diện chính gồm 3 phần:
+
+| Phần | Mô tả |
+| --- | --- |
+| **Header** | Tiêu đề "TIÊN ĐẠO" + nút Menu |
+| **Status Bar** | 4 chỉ số: Tu vi, Máu, Pháp lực, Tu vi ngày |
+| **Tab Content** | Nội dung thay đổi theo tab đang chọn |
+| **Tab Bar** | 7 tab: Nhân Vật, Tu luyện, Công pháp, Túi đồ, Bí cảnh, Tông môn, Thêm |
+
+### 7 Tabs
+
+| Tab | Nội dung |
+| --- | --- |
+| 👤 **Nhân Vật** | 5 chỉ số (lực chiến, thông tuệ, tốc độ, công kích, phòng thủ) + thông tin nhân vật |
+| ☯ **Tu luyện** | 4 chế độ (tu luyện, bế quan, ngao du, luyện đan) với nút action |
+| 📜 **Công pháp** | Danh sách công pháp đã học + nút lĩnh ngộ |
+| 🎒 **Túi đồ** | Vật phẩm + chức năng trang bị/phân giải |
+| 🗺️ **Bí cảnh** | Danh sách bí cảnh + nút bắt đầu |
+| ⚔️ **Tông môn** | Thông tin tông môn + chức năng gia nhập/chiến tranh |
+| ⚙️ **Thêm** | Cài đặt (âm thanh, nhạc, xuất/nhập save, thông tin) |
+
+### UI Components (`src/ui/components.js`)
+
+- `addStatusBar(scene, options)`: Thanh trạng thái 4 chỉ số
+- `addTabBar(scene, options)`: Thanh điều hướng 7 tab
+- `addCharacterStats(scene, options)`: 5 chỉ số nhân vật
+- `addCultivationModes(scene, options)`: 4 chế độ tu luyện
+
 ## Hệ thống nhân vật
 
 - Lưu trong `localStorage` key `game2d.save.v1`.
@@ -50,7 +86,8 @@ npm run preview
 
 ## Phạm vi
 
-Bản hiện tại là vertical slice menu → chọn/tạo nhân vật → màn hình nhân vật → tu trì. Chưa có combat, crafting, online save và cập nhật nội dung.
+Bản hiện tại là vertical slice menu → chọn/tạo nhân vật → HomeScene (7 tab) → tu trì. Chưa có combat, crafting, online save và cập nhật nội dung.
+
 ## Bản đồ và hoạt động thử nghiệm
 
 Lát cắt hai lớp: chọn **Động Phủ** trên bản đồ rồi nhấn **Tiến vào**. Trong động, nhấn mặt đất để di chuyển, nhấn bồ đoàn để bế quan, tủ đồ để xem trạng thái phát triển, hoặc cửa động để trở lại bản đồ. Trên bản đồ, kéo để di chuyển; dùng nút +/−, con lăn hoặc chụm hai ngón tay để điều chỉnh độ phóng đại. Những khu vực khác hiện chưa có cảnh riêng. Nền động dùng tranh concept của dự án; nhân vật vẫn là hình minh họa tạm, chưa phải sprite hoạt hình theo hướng.

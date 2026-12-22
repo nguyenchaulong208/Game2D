@@ -263,6 +263,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 - `error-state-chart` - Data load failure must show error message with retry action, not a broken/empty chart
 - `export-option` - For data-heavy products, offer CSV/image export of chart data
 - `drill-down-consistency` - Drill-down interactions must maintain a clear back-path and hierarchy breadcrumb
+- `pagination` - For 50+ rows, paginate (20–50 rows/page) with numbered buttons, prev/next, and page indicator; never infinite scroll on web pages (Google crawls paginated pages better than infinite scroll)
 - `time-scale-clarity` - Time series charts must clearly label time granularity (day/week/month) and allow switching
 - `map-attribution` - Keep the web map's tile and data attribution (and the Mapbox logo with Mapbox tiles) visible on load; never hide it with CSS (OSMF, Mapbox)
 - `map-text-alternative` - Name the map region and add a text summary plus a feature list or table that follows the filters (WCAG)

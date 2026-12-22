@@ -242,6 +242,18 @@ Then synthesize the design system + detailed searches and implement.
 
 Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist. It covers icon/visual-element discipline, interaction feedback, light/dark contrast, safe-area layout, and accessibility — scoped to native/mobile app UI (iOS/Android/React Native/Flutter).
 
+## Responsive Review and Stale CSS
+
+When reviewing or fixing a responsive interface, do not rely on one viewport or a screenshot. Test 320, 390, 764, and 1440 CSS pixels; at each width compare `document.documentElement.scrollWidth` with `clientWidth`, and inspect the header, nav, and main-content boxes. A page with no page-level overflow can still have a header or nav extending past the viewport, so check the element rectangles rather than only the document width.
+
+Treat full-bleed headers as a common cause of mobile overflow: if a header uses negative margins to break out of a padded container, clamp the negative margin to the container's mobile side padding. If the nav cannot fit at 320–390px, use `flex-wrap: nowrap` with `overflow-x: auto` and a hidden scrollbar instead of letting it wrap into a tall header. A horizontally scrollable row keeps the header height stable and is acceptable when every item remains reachable.
+
+A framework stylesheet can change your layout even when the page does not use its components: Bootstrap's `.container` adds side padding that can shrink a custom article column and offset it from pages without the framework. If the page does not need the framework, remove its stylesheet link; otherwise override `.container` padding at the mobile breakpoint and re-measure.
+
+Static assets with long `Cache-Control` headers can make a correct repository change look absent on live. Separate CSS from the general asset rule (`max-age=0, must-revalidate`) or use hashed filenames; after deploy, fetch the live CSS and confirm the new rule, not just `git status`. When the browser may be serving cached HTML, use a cache-busting query for layout checks.
+
+A shared header or stylesheet affects every page that uses it. After a change, test the edited page plus the pages that share the header and footer, not only the page you edited.
+
 ## Applying CSS to Tool Pages
 
 When improving CSS for existing tool pages (client-side tools):
@@ -315,3 +327,12 @@ When applying a new UI/UX style (Bento Box Grid, Minimalism & Swiss Style, Flat 
 3. Update ALL tool page HTML files to use the new CSS file.
 4. Test each page in browser to verify consistency.
 5. Document the style decisions in SKILL.md for future sessions.
+
+### Pitfall: Pagination over infinite scroll for large tables
+
+For data tables with 50+ rows, always use pagination (20–50 rows/page) with numbered page buttons, prev/next, and a page indicator. Never use infinite scroll on web pages — Google crawls paginated pages much better than infinite scroll, which is critical for SEO. Implementation pattern:
+- `const ROWS_PER_PAGE = 50; let currentPage = 1;`
+- In `renderPreview()`, slice `allRows.slice((currentPage-1)*ROWS_PER_PAGE, currentPage*ROWS_PER_PAGE)`
+- Render pagination controls with buttons (max 7 visible page numbers, ellipsis for gaps)
+- Show "Trang X/Y — N dòng" indicator
+- Hide pagination when `totalPages <= 1`

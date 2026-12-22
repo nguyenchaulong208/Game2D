@@ -7,9 +7,12 @@
   </head>
   <body>
     <main id="login-screen" class="login-screen" aria-labelledby="game-title">
-      <section class="login-card">
-        <h1 id="game-title">Tiên Đạo</h1>
-        <h2>Đăng nhập</h2>
+      <section class="login-card entrance-card">
+        <header class="entrance-heading">
+          <span class="entrance-seal" aria-hidden="true"><span>道</span></span>
+          <h1 id="game-title">Tiên Đạo</h1>
+          <h2>Đăng nhập</h2>
+        </header>
         <form id="login-form">
           <label for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" required />
@@ -18,7 +21,7 @@
             <input id="password" name="password" type="password" autocomplete="current-password" required />
             <button type="button" id="toggle-password" aria-controls="password" aria-pressed="false">Hiện</button>
           </div>
-          <button type="submit" id="login-submit" disabled>Đăng nhập</button>
+          <button type="submit" id="login-submit" disabled>Tiến vào Tiên Đạo</button>
           <p id="login-status" role="status"></p>
         </form>
       </section>
