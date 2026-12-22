@@ -11,6 +11,20 @@ export default class BootScene extends Phaser.Scene {
       console.error(`Failed to load asset: ${file.key}`, file.src);
     });
 
+    // UI assets (from D:/OneDrive/LONG/Working/Coding/Game/2D/Assets/UI)
+    this.load.image("jade-lake", "assets/ui/home/jade-lake.png");
+    this.load.image("avatar-male", "assets/ui/character/avatar-male.png");
+    this.load.image("meditation-male", "assets/ui/character/meditation-male.png");
+    this.load.image("van-chau", "assets/ui/world/van-chau.png");
+    this.load.image("bag-icon", "assets/ui/shared/icons/bag.svg");
+    this.load.image("lock-icon", "assets/ui/shared/icons/lock.svg");
+    this.load.image("lotus-icon", "assets/ui/shared/icons/lotus.svg");
+    this.load.image("map-icon", "assets/ui/shared/icons/map.svg");
+    this.load.image("profile-icon", "assets/ui/shared/icons/profile.svg");
+    this.load.image("quest-icon", "assets/ui/shared/icons/quest.svg");
+    this.load.image("hud-style", "assets/ui/shared/hud.css");
+
+    // Legacy pixel assets (fallback)
     this.load.image("game-background", "assets/pixel/world-map-background.png");
     this.load.image("world-map", "assets/pixel/world-map-background.png");
     this.load.image("cave-background", "assets/pixel/generated/cave-background.png");
@@ -33,6 +47,6 @@ export default class BootScene extends Phaser.Scene {
     icon.destroy();
     createWatercolorTexture(this, "watercolor-bg");
     const entry = this.registry.get("entry");
-    this.scene.start(entry.startScene ?? "WorldMapScene", { characterId: entry.characterId });
+    this.scene.start(entry.startScene ?? "HomeScene", { characterId: entry.characterId });
   }
 }

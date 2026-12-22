@@ -9,12 +9,22 @@ export default class CharacterSelectScene extends Phaser.Scene {
     super("CharacterSelectScene");
   }
 
+  preload() {
+    // Load UI assets
+    this.load.image("avatar-male", "assets/ui/character/avatar-male.png");
+  }
+
   create({ page = 0 } = {}) {
     createWatercolorTexture(this, "watercolor-bg");
 
     this.add
       .image(480, 300, "watercolor-bg")
       .setDisplaySize(960, 600);
+
+    // Avatar icon
+    this.add.image(480, 50, "avatar-male")
+      .setOrigin(0.5)
+      .setScale(0.4);
 
     addText(this, 480, 70, "CHỌN NHÂN VẬT", {
       fontSize: "40px",

@@ -1,0 +1,34 @@
+header,nav,.user,.money{display:flex;align-items:center}
+header{position:absolute;top:2%;left:4%;right:4%;justify-content:space-between}
+.user,.money,.place span,dialog{background:linear-gradient(#173d41f7,#081f2bf7);border:1px solid #edc482;box-shadow:0 2px 6px #001c2b77,inset 0 0 0 2px #112630,inset 0 0 0 3px #dfba704d}
+.user{border-radius:32px 6px 6px 32px;padding-right:16px;text-align:left;gap:8px;font-weight:bold}
+.user img{width:55px;height:55px;border:2px solid #ffdc95;border-radius:50%;margin:-3px}
+small{display:block;font:12px Arial;color:#b7eee1;margin-top:3px}
+.money{gap:6px;padding:6px 11px;border-radius:20px;font:bold 14px Georgia}
+.money i{width:14px;height:20px;background:conic-gradient(from 35deg,#f6fff6,#4ec8ac,#178474,#98ffdf,#fff);clip-path:polygon(50% 0,100% 35%,85% 80%,45% 100%,0 60%,10% 26%);transform:rotate(22deg)}
+nav{position:absolute;bottom:0;width:100%;height:10%;justify-content:space-evenly;background:linear-gradient(#0d3035eb,#051821);border-top:1px solid #dcb477}
+nav button{width:20%;font-size:14px}
+nav .glyph{display:block;width:30px;height:30px;margin:0 auto 5px}
+nav button:nth-child(3) .glyph{border-radius:50%;width:56px;height:56px;margin-top:-26px;padding:8px;background:radial-gradient(#197967,#082c34);border:2px solid #edc482;box-shadow:0 0 0 3px #102f33,0 0 0 4px #bc9658}
+header,nav{z-index:5}
+main:not(.atlas) nav button:nth-child(3) .glyph{background:radial-gradient(#14524e,#082c34)}
+main:not(.atlas) nav button:nth-child(4){color:#91ffda;text-shadow:0 0 8px #48e5ab}
+main:not(.atlas) nav button:nth-child(4) .glyph{stroke:#a1ffde;filter:drop-shadow(0 0 6px #6dffd0)}
+
+header{gap:8px}
+.user,.user div{min-width:0}
+.user div,.user small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user img,.money{flex:none}
+.money{position:relative}
+.money:after{content:"";position:absolute;inset:-6px 0}
+nav button{min-height:44px;white-space:nowrap;font-size:clamp(12px,3.6vw,14px)}
+nav button[aria-current=page]{color:#a8ffdc}
+nav button[aria-current=page] .glyph{filter:drop-shadow(0 0 5px #44d8ae)}
+button:focus-visible{outline:2px solid #fbecb0;outline-offset:2px}
+@media(max-height:720px){
+ #stats button{height:34px;margin-top:8px}
+ nav button:nth-child(3) .glyph{width:46px;height:46px;margin-top:-16px}
+}
+.atlas .place.here em{font-size:10px;padding:2px 6px}
+.atlas footer{bottom:12.4%;font-size:16px}
+.atlas #back{padding:6px;font-size:13px;bottom:12.5%}

@@ -79,10 +79,18 @@ Giao diện chính gồm 3 phần:
 
 ## Assets
 
-- `public/assets/fly-to-freedom/`: pack handpainted watercolor của Chibizilla, CC0.
+- **UI Assets** (mới): `public/assets/ui/` — chứa toàn bộ UI assets từ `D:/OneDrive/LONG/Working/Coding/Game/2D/Assets/UI/`
+  - `home/jade-lake.png`: Nền màn hình HomeScene (2.7MB)
+  - `character/avatar-male.png`: Avatar nam (1.5MB)
+  - `character/meditation-male.png`: Nhân vật ngồi thiền (1.5MB)
+  - `world/van-chau.png`: Nền bản đồ Vân Châu (2.9MB)
+  - `shared/icons/*.svg`: Icon UI (bag, lock, lotus, map, profile, quest)
+  - `shared/hud.css`: Styles cho HUD
+  - `assets.json`: Manifest chứa ID, path, size, SHA-256 cho mỗi asset
+- `public/assets/pixel/`: Asset pixel legacy (fallback)
+- `public/assets/fly-to-freedom/`: Pack handpainted watercolor của Chibizilla, CC0.
 - Dùng `background_00.png`, `startscreen.png`, `player1-sprite.png` cho menu/màn hình nhân vật.
 - Chi tiết nguồn và giấy phép: `ASSET-CREDITS.md`.
-- `public/assets/xianxia/world-map-background.png` (1672x941): nền bản đồ tiên cảnh đã copy từ `Templates/xianxia-main-screen/assets/`; ảnh concept chỉ dùng để tham chiếu thiết kế.
 
 ## Phạm vi
 

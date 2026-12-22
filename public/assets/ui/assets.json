@@ -1,0 +1,93 @@
+[
+  {
+    "id": "world.van-chau",
+    "path": "world/van-chau.png",
+    "usedBy": [
+      "world",
+      "backdrop"
+    ],
+    "bytes": 2934327,
+    "sha256": "11e663408e341eb60bfc59d22366be0746c43d1ae86b790e134ab8e7adbc0a6e"
+  },
+  {
+    "id": "home.jade-lake",
+    "path": "home/jade-lake.png",
+    "usedBy": [
+      "home"
+    ],
+    "bytes": 2748866,
+    "sha256": "5e1eff2d7e98bf6108670123a77789eb60595d447d43ee6047432dad546afad5"
+  },
+  {
+    "id": "character.meditation-male",
+    "path": "character/meditation-male.png",
+    "usedBy": [
+      "home"
+    ],
+    "bytes": 1522321,
+    "sha256": "ba2e41a7fb1a85d17f3d81deb3822fd530dd4982a91d7049b07c93cb51826aa0"
+  },
+  {
+    "id": "character.avatar-male",
+    "path": "character/avatar-male.png",
+    "usedBy": [
+      "header"
+    ],
+    "bytes": 1572231,
+    "sha256": "cae1b761391af08c36fae0138778a26e0bf545a08d7e358337ec33dd34a02511"
+  },
+  {
+    "id": "shared.icons.lock",
+    "path": "shared/icons/lock.svg",
+    "usedBy": [
+      "world"
+    ],
+    "bytes": 218,
+    "sha256": "58e57b16e503f724629588ad863ce0820765965ea2229fc92a5cde1ddbb427b7"
+  },
+  {
+    "id": "shared.icons.profile",
+    "path": "shared/icons/profile.svg",
+    "usedBy": [
+      "footer"
+    ],
+    "bytes": 237,
+    "sha256": "a305bd41ea9a34335a82ca1ed313b2c5ecd4ff973daede597089eefbd4101d4b"
+  },
+  {
+    "id": "shared.icons.bag",
+    "path": "shared/icons/bag.svg",
+    "usedBy": [
+      "footer"
+    ],
+    "bytes": 227,
+    "sha256": "3d922795f32a1cca9f2e3a13ad78e517d09235c788293b7d6fb1349986ea14de"
+  },
+  {
+    "id": "shared.icons.map",
+    "path": "shared/icons/map.svg",
+    "usedBy": [
+      "footer"
+    ],
+    "bytes": 226,
+    "sha256": "4df62b33bbc4403e0ac754a0ec5eb5bb76e4c762660de1e8401d2e1ce8188a0d"
+  },
+  {
+    "id": "shared.icons.lotus",
+    "path": "shared/icons/lotus.svg",
+    "usedBy": [
+      "footer"
+    ],
+    "bytes": 257,
+    "sha256": "8fc0ca88ffc1b3584da05bb66d000101e004c3455d6cfda30415b0238b7c65ef"
+  },
+  {
+    "id": "shared.icons.quest",
+    "path": "shared/icons/quest.svg",
+    "usedBy": [
+      "footer"
+    ],
+    "bytes": 250,
+    "sha256": "398aa7a514712c6c9cd499aad41bd9009fe5feb777337911403eb1ef757bd37f"
+  }
+]

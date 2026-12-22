@@ -15,6 +15,14 @@ export default class HomeScene extends Phaser.Scene {
     this.updateTimer = 0;
   }
 
+  preload() {
+    // Load UI assets
+    this.load.image("jade-lake", "assets/ui/home/jade-lake.png");
+    this.load.image("avatar-male", "assets/ui/character/avatar-male.png");
+    this.load.image("meditation-male", "assets/ui/character/meditation-male.png");
+    this.load.image("van-chau", "assets/ui/world/van-chau.png");
+  }
+
   create() {
     const save = loadGameSave();
     const selected = this.characterId
@@ -30,14 +38,21 @@ export default class HomeScene extends Phaser.Scene {
     this.save = save;
     this.currentTabContent = null;
 
-    // Background
-    this.add.rectangle(480, 300, 960, 600, 0x1a2e1a).setAlpha(0.95);
+    // Background - Jade Lake (home scene backdrop)
+    this.add.image(480, 300, "jade-lake")
+      .setOrigin(0.5)
+      .setAlpha(0.95);
 
-    // Header title
-    addText(this, 480, 40, "TIÊN ĐẠO", {
+    // Header title with avatar
+    this.add.image(480, 40, "avatar-male")
+      .setOrigin(0.5)
+      .setScale(0.3);
+
+    addText(this, 480, 10, "TIÊN ĐẠO", {
       fontSize: "28px",
       fontStyle: "bold",
       color: "#c4a970",
+      shadow: { offsetX: 2, offsetY: 2, color: "#000000", blur: 4, fill: true },
     }).setOrigin(0.5);
 
     // Status bar (4 chỉ số)
@@ -80,6 +95,14 @@ export default class HomeScene extends Phaser.Scene {
     addButton(this, 40, 40, 100, 36, "← Menu", () => {
       this.scene.start("MainMenuScene");
     }, { fontSize: "16px", quiet: true });
+
+    // Character avatar on home screen
+    this.meditatingCharacter = this.add.image(700, 400, "meditation-male")
+      .setOrigin(0.5)
+      .setScale(0.8);
+
+    // Idle animation for character
+    this.meditatingCharacter.play({ key: "idle" });
   }
 
   addTabBar(tabs) {
@@ -319,11 +342,11 @@ export default class HomeScene extends Phaser.Scene {
       this,
       650,
       430,
-        200,
-        44,
-        "Phân giải",
-        () => this.doRefine(),
-        { fontSize: "16px" }
+      200,
+      44,
+      "Phân giải",
+      () => this.doRefine(),
+      { fontSize: "16px" }
     );
   }
 
@@ -416,22 +439,22 @@ export default class HomeScene extends Phaser.Scene {
       this,
       300,
       430,
-        160,
-        44,
-        "Gia nhập",
-        () => this.joinSect(),
-        { fontSize: "16px" }
+      160,
+      44,
+      "Gia nhập",
+      () => this.joinSect(),
+      { fontSize: "16px" }
     );
 
     addButton(
       this,
       500,
       430,
-        160,
-        44,
-        "Chiến tranh",
-        () => this.warSect(),
-        { fontSize: "16px" }
+      160,
+      44,
+      "Chiến tranh",
+      () => this.warSect(),
+      { fontSize: "16px" }
     );
   }
 
