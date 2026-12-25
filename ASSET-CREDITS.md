@@ -3,6 +3,9 @@
 ## Bộ UI do người dùng cung cấp
 
 - `public/assets/ui/world/van-chau.png`: nền Vân Châu dùng trong khung web làm lại, tham chiếu `Assets/UI/assets.json`.
+- `public/assets/ui/world/thanh-khe.png`: bản sao `Assets/design03/Thanh-Khe.png`, hình minh họa Thanh Khê cho cảnh xem trước; được cung cấp trong bộ asset dự án.
+- `public/assets/ui/world/van-hac.png`: bản sao `Assets/design03/Van-Hac.png`, hình minh họa bí cảnh Vân Hạc.
+- `public/assets/ui/character/luyen-khi/`: ảnh đứng nam/nữ từ `Game2D-02-Luyen-Khi.zip`, spritesheet đi ngang và tọa thiền nam/nữ từ `Game2D-02-Hoat-Anh-V2.zip`, trong `Assets/Canh Gioi/luyen khi/`. Điểm neo spritesheet (160, 420); đi 4 khung 320×448, 6 khung/giây; tọa thiền 48 khung, 12 khung/giây theo hướng dẫn trong gói.
 - Được người dùng cung cấp trong bộ asset dự án; chưa xác minh nguồn gốc và quyền phân phối. Chỉ sử dụng thử local, cần xác nhận trước khi công khai/phát hành.
 
 ## Fusion Pixel Font
