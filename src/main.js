@@ -229,6 +229,57 @@ function renderLobby(user) {
 
 function renderWorld(user, character, mountWorld) {
   closeWorld();
+  app.innerHTML = `<main class="play-screen">
+    <header class="play-hud">
+      <div class="play-identity"><span class="play-seal" aria-hidden="true">道</span><div>
+        <strong data-player-name></strong><span data-player-realm></span></div></div>
+      <button type="button" class="play-menu" id="play-leave">Rời cảnh</button>
+    </header>
+    <div class="play-stage"><div id="play-canvas" class="play-canvas" role="img" aria-label="Cảnh Thanh Khê, chạm vào mặt đất để di chuyển"></div>
+      <div class="play-location"><small>VÂN CHÂU</small><strong>Thanh Khê</strong><span>Ven suối · vùng an toàn</span></div>
+      <div class="play-message" role="status" aria-live="polite">Chạm vào mặt đất để di chuyển</div>
+    </div>
+    <nav class="play-actions" aria-label="Điều khiển">
+      <button type="button" data-direction="-55" aria-label="Đi sang trái">←<small>Trái</small></button>
+      <button type="button" id="play-cultivate" disabled><span>☯</span><small>Tu luyện</small></button>
+      <button type="button" data-direction="55" aria-label="Đi sang phải">→<small>Phải</small></button>
+    </nav>
+    <p class="play-disclaimer">Bản thử: tu vi hiển thị chưa được lưu.</p>
+  </main>`;
+  app.querySelector("[data-player-name]").textContent = character.name;
+  app.querySelector("[data-player-realm]").textContent = describeRealm(character.cultivation_levels) ?? "Cảnh giới chưa đồng bộ";
+  const message = app.querySelector(".play-message");
+  const meditate = app.querySelector("#play-cultivate");
+  const canvas = app.querySelector("#play-canvas");
+  const setMeditation = (active, amount, reason) => {
+    if (!meditate.isConnected) return;
+    meditate.querySelector("small").textContent = active ? "Thu công" : "Tu luyện";
+    message.textContent = active ? `Đang tu luyện · +${amount} tu vi thử`
+      : amount === undefined ? "Chạm vào mặt đất để di chuyển"
+        : `${reason ? "Đã dừng" : "Thu công"} · +${amount} tu vi thử, chưa lưu`;
+  };
+  app.querySelector("#play-leave").addEventListener("click", () => { closeWorld(); renderLobby(user); });
+  app.querySelectorAll("[data-direction]").forEach(button => button.addEventListener("click", () => {
+    if (worldGame?.scene.isActive("ThanhKhePreview")) worldGame.scene.getScene("ThanhKhePreview").moveBy(Number(button.dataset.direction));
+  }));
+  meditate.addEventListener("click", () => {
+    if (!worldGame?.scene.isActive("ThanhKhePreview")) return;
+    const scene = worldGame.scene.getScene("ThanhKhePreview");
+    if (scene.isMeditating) scene.stopMeditation();
+    else if (!scene.startMeditation()) message.textContent = "Không thể bắt đầu tu luyện. Hãy thử lại.";
+  });
+  worldGame = mountWorld(canvas, () => {
+    setTimeout(() => {
+      if (!canvas.isConnected || !worldGame) return;
+      worldGame.scene.stop("WorldPreview");
+      worldGame.scene.start("ThanhKhePreview");
+      meditate.disabled = false;
+    }, 0);
+  }, character.appearance, setMeditation);
+}
+
+function renderPreviewWorld(user, character, mountWorld) {
+  closeWorld();
   app.innerHTML = shell(`<section class="world-view">
     <header class="world-header">
       <div><p class="eyebrow">THIÊN ĐỊA · VÂN CHÂU</p><h1>Bản đồ thế giới</h1><p class="world-character"></p></div>
