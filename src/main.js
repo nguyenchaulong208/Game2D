@@ -6,6 +6,12 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = url && key ? createClient(url, key) : null;
 let authGeneration = 0;
+let worldGame = null;
+
+function closeWorld() {
+  worldGame?.destroy(true);
+  worldGame = null;
+}
 
 function shell(content) {
   return `<div class="app-frame">
@@ -83,7 +89,7 @@ function renderLobby(user) {
       <h3>Nhân vật của bạn</h3>
       <div id="characters" class="character-list" aria-live="polite"><p>Đang tải danh sách nhân vật…</p></div>
       <p id="selected-character" class="selected-character" role="status" aria-live="polite">Chưa chọn nhân vật.</p>
-      <button type="button" class="button secondary" disabled>Vào thế giới · Đang phát triển</button>
+      <button type="button" id="enter-world" class="button secondary" disabled>Vào thế giới</button>
       <form id="character-form">
         <label for="character-name">Tên nhân vật</label>
         <input id="character-name" name="name" type="text" minlength="2" maxlength="24" autocomplete="off" required placeholder="Nhập tên đạo hữu">
@@ -100,6 +106,8 @@ function renderLobby(user) {
   app.querySelector(".account-email").textContent = user.email || "Tài khoản đã đăng nhập";
   const list = app.querySelector("#characters");
   const selection = app.querySelector("#selected-character");
+  const enterButton = app.querySelector("#enter-world");
+  let selectedCharacter = null;
   const characterForm = app.querySelector("#character-form");
   const status = app.querySelector(".status");
   const generation = authGeneration;
@@ -113,6 +121,8 @@ function renderLobby(user) {
       if (!list.isConnected || generation !== authGeneration) return;
       if (error) throw error;
       list.replaceChildren();
+      selectedCharacter = null;
+      enterButton.disabled = true;
       selection.textContent = "Chưa chọn nhân vật.";
       if (!data.length) { list.textContent = "Chưa có nhân vật. Hãy tạo nhân vật đầu tiên."; return; }
       for (const character of data) {
@@ -133,6 +143,8 @@ function renderLobby(user) {
         row.addEventListener("click", () => {
           list.querySelectorAll(".character-row").forEach(item => item.setAttribute("aria-pressed", "false"));
           row.setAttribute("aria-pressed", "true");
+          selectedCharacter = character;
+          enterButton.disabled = false;
           selection.textContent = `Đã chọn: ${character.name} · ${detail.textContent}.`;
         });
         list.append(row);
@@ -169,6 +181,22 @@ function renderLobby(user) {
       if (characterForm.isConnected) button.disabled = false;
     }
   });
+  enterButton.addEventListener("click", async () => {
+    if (!selectedCharacter || enterButton.disabled) return;
+    const character = selectedCharacter;
+    enterButton.disabled = true;
+    status.textContent = "Đang mở Vân Châu…";
+    try {
+      const { mountWorld } = await import("./world.js");
+      if (!enterButton.isConnected || generation !== authGeneration) return;
+      renderWorld(user, character, mountWorld);
+    } catch {
+      if (enterButton.isConnected && generation === authGeneration) {
+        status.textContent = "Không thể tải bản đồ. Vui lòng thử lại.";
+        enterButton.disabled = false;
+      }
+    }
+  });
   // Không gọi Supabase đồng bộ trong callback onAuthStateChange.
   setTimeout(() => { if (list.isConnected && generation === authGeneration) loadCharacters(); }, 0);
   app.querySelector("#signout").addEventListener("click", async event => {
@@ -186,10 +214,27 @@ function renderLobby(user) {
   app.setAttribute("aria-busy", "false");
 }
 
+function renderWorld(user, character, mountWorld) {
+  closeWorld();
+  app.innerHTML = shell(`<section class="world-view">
+    <header class="world-header">
+      <div><p class="eyebrow">THIÊN ĐỊA · VÂN CHÂU</p><h1>Bản đồ thế giới</h1><p class="world-character"></p></div>
+      <button class="button secondary world-back" type="button">Về chọn nhân vật</button>
+    </header>
+    <div id="world-canvas" class="world-canvas" role="img" aria-label="Bản đồ Vân Châu, bản xem trước"></div>
+    <p class="world-caption">Bản đồ xem trước · Chưa có di chuyển, hoạt động hoặc lưu tiến trình.</p>
+  </section>`);
+  app.querySelector(".world-character").textContent = `Đạo hữu: ${character.name}`;
+  app.querySelector(".world-back").addEventListener("click", () => { closeWorld(); renderLobby(user); });
+  worldGame = mountWorld(app.querySelector("#world-canvas"));
+}
+
 async function start() {
   if (!supabase) { renderError(); return; }
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "TOKEN_REFRESHED" && session?.user) return;
     authGeneration++;
+    closeWorld();
     if (session?.user) renderLobby(session.user);
     else renderLogin();
   });

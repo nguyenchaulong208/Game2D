@@ -1,6 +1,6 @@
 # Kế hoạch phát triển Game Tiên Hiệp 2D
 
-> **25/12/2026 — Làm lại dự án:** theo yêu cầu, giữ cả hai GDD và toàn bộ SQL; đã gỡ mã, kiểm thử và script prototype cũ. Khung mới chỉ có giao diện xác thực và sảnh chờ, chưa có gameplay. Nội dung lịch sử bên dưới chỉ để tham khảo, không phản ánh tính năng hiện tại. Định hướng, các mâu thuẫn và thứ tự làm lại xem `KE_HOACH_LAM_LAI.md`.
+> **25/12/2026 — Làm lại dự án:** theo yêu cầu, giữ cả hai GDD và toàn bộ SQL; đã gỡ mã, kiểm thử và script prototype cũ. Khung mới có giao diện xác thực, tạo/chọn nhân vật và bản đồ Phaser xem trước, chưa có gameplay. Nội dung lịch sử bên dưới chỉ để tham khảo, không phản ánh tính năng hiện tại. Định hướng, các mâu thuẫn và thứ tự làm lại xem `KE_HOACH_LAM_LAI.md`.
 >
 > **Quyết định cảnh giới:** áp dụng cấu trúc asset gồm 16 đại cảnh, mỗi cảnh 9 tầng; GDD web đã được cập nhật. Ngưỡng tu vi và chuyển đổi dữ liệu cũ chưa được chốt hoặc thực hiện.
 

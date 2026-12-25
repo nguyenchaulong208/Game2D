@@ -1,6 +1,6 @@
 # Tiên Đạo · Webgame 2D
 
-Game đang được xây dựng lại theo `GDD.md` và `KE_HOACH_LAM_LAI.md`. Bản hiện tại có giao diện Supabase Auth và tạo/liệt kê nhân vật cơ bản qua bảng quan hệ; chưa có vào thế giới, tu luyện hay lưu tiến trình chơi.
+Game đang được xây dựng lại theo `GDD.md` và `KE_HOACH_LAM_LAI.md`. Bản hiện tại có giao diện Supabase Auth, tạo/chọn nhân vật cơ bản qua bảng quan hệ và cảnh Phaser xem trước Vân Châu; chưa có hoạt động tu luyện hay lưu tiến trình chơi.
 
 ## Chạy local
 
@@ -14,7 +14,8 @@ Tạo nhân vật cần `supabase/manual-migrations/005_create_character_foundat
 
 ## Cấu trúc
 
-- `index.html`, `src/main.js`, `src/style.css`: khung web và xác thực.
+- `index.html`, `src/main.js`, `src/style.css`: khung web, xác thực và sảnh.
+- `src/world.js`: cảnh Phaser xem trước Vân Châu, chưa có tương tác.
 - `supabase/migrations/`: lịch sử SQL; không sửa migration đã áp dụng.
 - `supabase/manual-migrations/`: các SQL chạy thủ công; đọc kỹ từng file. File reset là thao tác xóa một lần, không tự chạy.
 - `public/assets/ui/world/van-chau.png`: hình Vân Châu trong bộ asset người dùng cung cấp. Quyền phân phối cần xác minh trước khi phát hành.

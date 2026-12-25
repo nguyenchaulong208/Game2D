@@ -8,7 +8,8 @@ Ngày 25/12/2026. Phạm vi: làm lại game trên nhánh `working`, giữ hai G
 - [x] Đối chiếu `working` với `origin/working`: cùng commit tại thời điểm bắt đầu, cây làm việc sạch.
 - [x] Gỡ các file được Git theo dõi trong `src/`, `tests/`, `scripts/` và `index.html` của prototype cũ.
 - [~] Đã dựng lại khung Vite, đăng nhập/đăng ký/đăng xuất Supabase Auth và sảnh chờ. Theo yêu cầu chưa build/kiểm thử; chưa tự chạy SQL hoặc xóa tiến trình game.
-- [~] Bổ sung giao diện liệt kê, tạo và chọn nhân vật trong phiên qua bảng quan hệ và RPC trong SQL 005. Người dùng báo đã chạy xong SQL 004 và 005; chưa có kết quả kiểm tra chi tiết. Chưa có vào thế giới; nhân vật mới dùng thuộc tính schema mặc định tạm.
+- [~] Bổ sung giao diện liệt kê, tạo và chọn nhân vật trong phiên qua bảng quan hệ và RPC trong SQL 005. Người dùng báo đã chạy xong SQL 004 và 005; chưa có kết quả kiểm tra chi tiết. Nhân vật mới dùng thuộc tính schema mặc định tạm.
+- [~] Từ sảnh có thể mở cảnh Phaser xem trước bản đồ Vân Châu và quay lại. Chưa có di chuyển, địa điểm, tiến trình hoặc lưu vị trí; theo yêu cầu chưa build/kiểm thử.
 - [x] Giữ hai GDD, toàn bộ SQL, lịch sử Git, `.env.local` và dữ liệu Supabase. Chưa thay đổi bất kỳ migration nào.
 - [~] Giữ tạm asset, template, cấu hình, tài liệu khác và công cụ thiết kế trong repo để đối chiếu. Chỉ xóa phần không dùng sau khi xác định được bản thay thế và quyền sử dụng; thư mục nguồn OneDrive không bị sửa.
 - [ ] Xác nhận quyền đưa từng asset và nguồn vào repository công khai; chưa tìm thấy hồ sơ giấy phép được đặt tên rõ ràng trong thư mục asset.
