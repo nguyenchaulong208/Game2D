@@ -1,12 +1,21 @@
 # Migration chạy thủ công trên Supabase
 
-Chạy các tệp `.sql` theo thứ tự tên trong SQL Editor của **project thử nghiệm**.
+Chỉ chạy các migration được chọn theo thứ tự trong SQL Editor của **project thử nghiệm**.
+`004_RESET_PLAYER_PROGRESS_ONCE.sql` và `DEBUG_max_level_character.sql` là công cụ
+thủ công riêng, không tự động chạy theo thứ tự migration.
 Chỉ chạy từng tệp một lần; kiểm tra lỗi trước khi chạy tệp tiếp theo. Lưu lại
 ngày chạy, tên project và kết quả bên ngoài SQL Editor. Không đưa mật khẩu,
 service-role key hoặc access token vào repository.
 
 Trước khi chạy, sao lưu database và xác nhận migration trước đó của dự án đã
 được áp dụng, đặc biệt bảng `public.account_game_saves`.
+
+## 005 — Tạo nhân vật nền tảng bản mới
+
+`005_create_character_foundation.sql` tạo RPC dùng bảng `characters` quan hệ;
+cần schema gốc, migration ancestry và seed Luyện Khí tầng 1. Nếu dùng reset
+004, thực hiện trước khi tạo nhân vật mới. RPC chưa định nghĩa luật linh căn,
+roll hoặc chống gian lận toàn bộ; quyền ghi trực tiếp và RLS hiện có cần rà soát.
 
 ## 001 — Kiếm thử nghiệm
 

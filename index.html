@@ -1,141 +1,15 @@
 <!doctype html>
 <html lang="vi">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Tiên Đạo</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102b29">
+    <title>Tiên Đạo · Hành trình tu tiên</title>
   </head>
   <body>
-    <main id="login-screen" class="login-screen" aria-labelledby="game-title">
-      <section class="login-card entrance-card">
-        <header class="entrance-heading">
-          <span class="entrance-seal" aria-hidden="true"><span>道</span></span>
-          <h1 id="game-title">Tiên Đạo</h1>
-          <h2>Đăng nhập</h2>
-        </header>
-        <form id="login-form">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" required />
-          <label for="password">Mật khẩu</label>
-          <div class="password-field">
-            <input id="password" name="password" type="password" autocomplete="current-password" required />
-            <button type="button" id="toggle-password" aria-controls="password" aria-pressed="false">Hiện</button>
-          </div>
-          <button type="submit" id="login-submit" disabled>Tiến vào Tiên Đạo</button>
-          <p id="login-status" role="status"></p>
-        </form>
-      </section>
+    <main id="app" aria-busy="true">
+      <p class="initial-loading">Đang mở tiên lộ…</p>
     </main>
-    <main id="lobby" class="login-screen" hidden>
-      <section class="login-card lobby-card">
-        <header class="game-home-header">
-          <p class="game-home-place">Vân Mộng Châu · Ngoại môn</p>
-          <h1 id="lobby-title" tabindex="-1">Tiên Đạo</h1>
-          <p class="game-home-caption">Một bước nhập đạo, vạn dặm trường sinh</p>
-        </header>
-        <div id="lobby-home">
-          <section class="journey-card" aria-labelledby="recent-name">
-            <div class="journey-content">
-              <p id="journey-state" class="journey-state">Đạo lộ của bạn</p>
-              <div class="recent-character">
-                <h2 id="recent-name"></h2>
-                <p id="recent-level"></p>
-              </div>
-              <p id="journey-description" class="journey-description"></p>
-              <button type="button" id="continue-character" class="journey-primary">
-                <span>Tiếp tục hành trình</span><small>Hồ sơ nhân vật</small>
-              </button>
-            </div>
-          </section>
-          <nav class="lobby-actions" aria-label="Quản lý nhân vật">
-            <button type="button" id="choose-character" class="home-action secondary">
-              <span>Nhân vật</span><small>Xem và đổi nhân vật</small>
-            </button>
-            <button type="button" id="create-from-menu" class="home-action">
-              <span>Tạo nhân vật</span><small>Khởi đầu một đạo lộ mới</small>
-            </button>
-          </nav>
-        </div>
-        <div id="character-selection" hidden>
-          <ul id="character-list"></ul>
-          <button type="button" id="new-character">Tạo nhân vật mới</button>
-          <button type="button" class="secondary" id="back-to-lobby">Về menu</button>
-        </div>
-        <form id="character-form" class="creation-panel" hidden>
-          <header class="creation-heading">
-            <p>Nhập đạo · Bước 01</p>
-            <h2>Kiến tạo căn cơ</h2>
-            <span>Mọi lựa chọn đều có thể định hình hành trình tu tiên của đạo hữu.</span>
-          </header>
-          <section class="creation-preview" aria-label="Xem trước nhân vật">
-            <div id="character-art" class="disciple-art" role="img"></div>
-            <div class="creation-preview-copy">
-              <strong id="creation-preview-name">Đệ tử vô danh</strong>
-              <span id="creation-preview-detail">Nhân tộc · Linh căn chưa định</span>
-            </div>
-          </section>
-          <button type="button" class="randomize-button" id="random-character">Gợi ý một mệnh cách ngẫu nhiên</button>
-          <div class="creation-fields">
-            <label class="creation-field" for="appearance"><span>Ngoại hình</span>
-              <select id="appearance" name="appearance"><option value="male">Nam</option><option value="female">Nữ</option></select>
-            </label>
-            <label class="creation-field" for="race"><span>Chủng tộc</span>
-              <select id="race" name="race"></select>
-            </label>
-            <p id="race-talent" class="talent-note"></p>
-            <label class="creation-field" for="bloodline"><span>Huyết mạch</span>
-              <select id="bloodline" name="bloodline"></select>
-            </label>
-            <label class="creation-field creation-field-wide" for="character-name"><span>Đạo hiệu</span>
-              <input id="character-name" name="name" maxlength="24" placeholder="Đặt tên cho nhân vật" />
-            </label>
-            <label class="creation-field creation-field-wide" for="character-root"><span>Linh căn</span>
-              <select id="character-root" name="root"></select>
-            </label>
-            <fieldset class="root-elements creation-field-wide">
-              <legend>Hệ linh căn</legend>
-              <div id="root-elements-options" class="root-elements-options"></div>
-              <p id="root-elements-hint" aria-live="polite"></p>
-            </fieldset>
-          </div>
-          <div class="creation-actions">
-            <button type="submit">Xác lập nhân vật</button>
-            <button type="button" class="secondary" id="cancel-character">Trở về</button>
-          </div>
-        </form>
-        <section id="character-profile" aria-labelledby="profile-name" hidden>
-          <div class="disciple-art" role="img"></div>
-          <header class="profile-heading">
-            <h2 id="profile-name"></h2>
-            <p id="profile-level"></p>
-          </header>
-          <div class="profile-progress">
-            <label id="profile-cultivation" for="cultivation-progress"></label>
-            <progress id="cultivation-progress"></progress>
-          </div>
-          <dl class="profile-details">
-            <div><dt>Chủng tộc</dt><dd id="profile-race"></dd></div>
-            <div><dt>Linh căn</dt><dd id="profile-root"></dd></div>
-            <div><dt>Huyết mạch</dt><dd id="profile-bloodline"></dd></div>
-            <div><dt>Ngộ tính</dt><dd id="profile-insight"></dd></div>
-            <div class="profile-talent">
-              <dt>Thiên phú</dt>
-              <dd><strong id="profile-talent"></strong><small id="profile-talent-detail"></small></dd>
-            </div>
-          </dl>
-          <button type="button" id="enter-world">Vào thế giới</button>
-          <button type="button" class="secondary" id="back-from-profile">Chọn nhân vật khác</button>
-        </section>
-        <p id="sync-status" role="status" aria-live="polite"></p>
-        <p id="lobby-status" role="status"></p>
-      </section>
-    </main>
-    <div id="game-container" hidden></div>
-    <div id="game-loading" class="game-loading" role="status" aria-live="polite" hidden>
-      <div class="loading-emblem" aria-hidden="true"></div>
-      <strong>TIÊN ĐẠO</strong>
-      <span>Đang mở lối vào thế giới…</span>
-    </div>
-    <script type="module" src="/src/login.js"></script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

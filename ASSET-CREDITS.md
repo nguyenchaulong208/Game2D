@@ -1,5 +1,10 @@
 # Asset credits
 
+## Bộ UI do người dùng cung cấp
+
+- `public/assets/ui/world/van-chau.png`: nền Vân Châu dùng trong khung web làm lại, tham chiếu `Assets/UI/assets.json`.
+- Được người dùng cung cấp trong bộ asset dự án; chưa xác minh nguồn gốc và quyền phân phối. Chỉ sử dụng thử local, cần xác nhận trước khi công khai/phát hành.
+
 ## Fusion Pixel Font
 
 - `public/assets/fonts/fusion-pixel/fusion-pixel-10px-proportional-latin.ttf.woff2`

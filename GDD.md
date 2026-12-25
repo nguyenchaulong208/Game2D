@@ -83,18 +83,25 @@ Game tiên hiệp 2D phong cách pixel/thủy mặc chơi trên trình duyệt w
 
 **Cảnh giới**
 
-| Đại cảnh | Số bậc | Ghi chú |
-| --- | --- | --- |
-| Luyện Khí | 9 tầng | Mốc thưởng nhanh, MVP |
-| Trúc Cơ, Kim Đan | 4 bậc mỗi cảnh | MVP; cảnh sau Kim Đan để update sau |
+Theo thiết kế `Canh Gioi/Canh-Gioi.json` trong bộ asset: mỗi đại cảnh có **9 tầng**, chia thành Sơ kỳ (tầng 1–3), Trung kỳ (tầng 1–3) và Hậu kỳ (tầng 1–3). Chỉ số tầng nội bộ từ 1 đến 9; chẳng hạn tầng nội bộ 4 hiển thị là **Trung kỳ · Tầng 1**. Chuyển kỳ sau tầng nội bộ 3 và 6; sau tầng 9 là chuyển đại cảnh.
 
-**Công thức tu vi**
+| Thứ tự | Đại cảnh | Phạm vi |
+| --- | --- | --- |
+| 1–3 | Luyện Khí → Trúc Cơ → Kim Đan | Phàm giới; phạm vi MVP dự kiến |
+| 4–9 | Nguyên Anh → Hóa Thần → Luyện Hư → Hợp Thể → Đại Thừa → Độ Kiếp | Phàm giới; nội dung mở rộng |
+| 10–16 | Chân Tiên → Thiên Tiên → Kim Tiên → Thái Ất Kim Tiên → Đại La Kim Tiên → Tiên Tôn → Tiên Đế | Tiên giới; nội dung mở rộng |
+
+Nhân vật bắt đầu tại Luyện Khí Sơ kỳ tầng 1. Phi thăng diễn ra khi chuyển từ Độ Kiếp sang Chân Tiên; giới hạn thiết kế là Tiên Đế Hậu kỳ tầng 3, tương ứng tầng tổng thứ 144. Danh mục này không có nghĩa toàn bộ 16 đại cảnh đã có nội dung hoặc asset hoàn chỉnh.
+
+**Dữ liệu cũ:** tệp thiết kế đề xuất ánh xạ bậc Trúc Cơ/Kim Đan cũ 1, 2, 3, 4 sang tầng nội bộ mới 1, 4, 7, 9; Luyện Khí giữ nguyên tầng 1–9. Đây là phương án chuyển đổi cần thiết kế và kiểm tra riêng, chưa tự thay đổi nhân vật đã lưu.
+
+**Công thức tu vi — cần rà soát lại theo cấu trúc 9 tầng**
 
 ```
 TuViCan(n) = 100 * 1.35^(n-1)
 ```
 
-Bậc cuối ×3 (nút thắt trước đột phá lớn). Dùng `Number.MAX_SAFE_INTEGER` (long).
+Bậc cuối ×3 (nút thắt trước đột phá lớn). Công thức trên là đề xuất GDD cũ; các ngưỡng trong JSON asset cũng là đề xuất, chưa chọn làm ngưỡng chính thức. Cần chốt cách đánh số `n`, làm tròn, ngưỡng và giới hạn số trước khi triển khai hoặc chuyển save.
 
 **Linh căn**
 
